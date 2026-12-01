@@ -1,54 +1,54 @@
 {
-  "snapshotDate": "2026-11-29",
+  "snapshotDate": "2026-12-01",
   "source": "rtk gain history.db",
   "scope": "global",
   "summary": {
-    "commands": 689893,
-    "inputTokens": 2003582402,
-    "outputTokens": 1010243584,
-    "savedTokens": 993385406,
-    "savedPct": 49.58
+    "commands": 690868,
+    "inputTokens": 1994610427,
+    "outputTokens": 1002418333,
+    "savedTokens": 992239355,
+    "savedPct": 49.75
   },
   "rows": [
     {
       "family": "read",
       "display": "rtk read",
       "shortLabel": "read",
-      "n": 120889,
-      "savedTokens": 480250522,
+      "n": 121226,
+      "savedTokens": 479972155,
       "typPct": 13.1
     },
     {
       "family": "grep",
       "display": "rtk grep",
       "shortLabel": "grep",
-      "n": 179452,
-      "savedTokens": 238233622,
+      "n": 180104,
+      "savedTokens": 238795455,
       "typPct": 20.8
     },
     {
       "family": "rg",
       "display": "rtk rg",
       "shortLabel": "rg",
-      "n": 6204,
-      "savedTokens": 81100110,
-      "typPct": 17.4
+      "n": 6172,
+      "savedTokens": 78665214,
+      "typPct": 17.3
     },
     {
       "family": "ls",
       "display": "rtk ls -la",
       "shortLabel": "ls",
-      "n": 152,
-      "savedTokens": 36785714,
+      "n": 153,
+      "savedTokens": 36806931,
       "typPct": 67.8
     },
     {
       "family": "diff",
       "display": "rtk diff",
       "shortLabel": "diff",
-      "n": 1435,
-      "savedTokens": 17216100,
-      "typPct": 63.4
+      "n": 1440,
+      "savedTokens": 17256592,
+      "typPct": 63.5
     },
     {
       "family": "git show",
@@ -66,29 +66,13 @@
     "typPct": 95.7
   },
   "caveman": {
-    "sessions": 875,
-    "replies": 124191,
-    "outputTokens": 104253914,
+    "sessions": 609,
+    "replies": 69492,
+    "outputTokens": 54274448,
     "assumedReduction": 0.5,
-    "estSavedTokens": 104253914
+    "estSavedTokens": 54274448
   },
   "daily": [
-    {
-      "date": "2026-10-31",
-      "commands": 12200,
-      "inputTokens": 22295150,
-      "outputTokens": 14315571,
-      "savedTokens": 7980508,
-      "savedPct": 35.79
-    },
-    {
-      "date": "2026-11-01",
-      "commands": 23360,
-      "inputTokens": 43179195,
-      "outputTokens": 17990049,
-      "savedTokens": 25190046,
-      "savedPct": 58.34
-    },
     {
       "date": "2026-11-02",
       "commands": 7281,
@@ -307,11 +291,27 @@
     },
     {
       "date": "2026-11-29",
-      "commands": 2655,
-      "inputTokens": 4344986,
-      "outputTokens": 3299760,
-      "savedTokens": 1045849,
-      "savedPct": 24.07
+      "commands": 3261,
+      "inputTokens": 4942029,
+      "outputTokens": 3795265,
+      "savedTokens": 1147434,
+      "savedPct": 23.22
+    },
+    {
+      "date": "2026-11-30",
+      "commands": 822,
+      "inputTokens": 3819060,
+      "outputTokens": 2024792,
+      "savedTokens": 1794410,
+      "savedPct": 46.99
+    },
+    {
+      "date": "2026-12-01",
+      "commands": 4346,
+      "inputTokens": 7933964,
+      "outputTokens": 6057010,
+      "savedTokens": 1877597,
+      "savedPct": 23.67
     }
   ]
 }
