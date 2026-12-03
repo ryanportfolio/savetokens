@@ -1,37 +1,37 @@
 {
-  "snapshotDate": "2026-12-01",
+  "snapshotDate": "2026-12-03",
   "source": "rtk gain history.db",
   "scope": "global",
   "summary": {
-    "commands": 690868,
-    "inputTokens": 1994610427,
-    "outputTokens": 1002418333,
-    "savedTokens": 992239355,
-    "savedPct": 49.75
+    "commands": 687757,
+    "inputTokens": 1978979701,
+    "outputTokens": 994048270,
+    "savedTokens": 984978588,
+    "savedPct": 49.77
   },
   "rows": [
     {
       "family": "read",
       "display": "rtk read",
       "shortLabel": "read",
-      "n": 121226,
-      "savedTokens": 479972155,
+      "n": 120983,
+      "savedTokens": 468359942,
       "typPct": 13.1
     },
     {
       "family": "grep",
       "display": "rtk grep",
       "shortLabel": "grep",
-      "n": 180104,
-      "savedTokens": 238795455,
-      "typPct": 20.8
+      "n": 178598,
+      "savedTokens": 237939911,
+      "typPct": 20.7
     },
     {
       "family": "rg",
       "display": "rtk rg",
       "shortLabel": "rg",
-      "n": 6172,
-      "savedTokens": 78665214,
+      "n": 6165,
+      "savedTokens": 78664940,
       "typPct": 17.3
     },
     {
@@ -46,49 +46,33 @@
       "family": "diff",
       "display": "rtk diff",
       "shortLabel": "diff",
-      "n": 1440,
-      "savedTokens": 17256592,
+      "n": 1437,
+      "savedTokens": 17248518,
       "typPct": 63.5
     },
     {
-      "family": "git show",
-      "display": "rtk git show",
-      "shortLabel": "show",
+      "family": "git diff",
+      "display": "rtk git diff --cached",
+      "shortLabel": "diff",
       "n": 2,
-      "savedTokens": 3720028,
-      "typPct": 99.2
+      "savedTokens": 3992558,
+      "typPct": 98.8
     }
   ],
   "gitDiffTop": {
     "display": "rtk git diff --cached",
     "n": 2,
-    "savedTokens": 1885522,
-    "typPct": 95.7
+    "savedTokens": 3992558,
+    "typPct": 98.8
   },
   "caveman": {
-    "sessions": 609,
-    "replies": 69492,
-    "outputTokens": 54274448,
+    "sessions": 622,
+    "replies": 70099,
+    "outputTokens": 54628326,
     "assumedReduction": 0.5,
-    "estSavedTokens": 54274448
+    "estSavedTokens": 54628326
   },
   "daily": [
-    {
-      "date": "2026-11-02",
-      "commands": 7281,
-      "inputTokens": 21092446,
-      "outputTokens": 8985279,
-      "savedTokens": 12107741,
-      "savedPct": 57.4
-    },
-    {
-      "date": "2026-11-03",
-      "commands": 5866,
-      "inputTokens": 8317817,
-      "outputTokens": 5217954,
-      "savedTokens": 3100550,
-      "savedPct": 37.28
-    },
     {
       "date": "2026-11-04",
       "commands": 6840,
@@ -307,11 +291,27 @@
     },
     {
       "date": "2026-12-01",
-      "commands": 4346,
-      "inputTokens": 7933964,
-      "outputTokens": 6057010,
-      "savedTokens": 1877597,
-      "savedPct": 23.67
+      "commands": 4474,
+      "inputTokens": 8196917,
+      "outputTokens": 6228879,
+      "savedTokens": 1968685,
+      "savedPct": 24.02
+    },
+    {
+      "date": "2026-12-02",
+      "commands": 63,
+      "inputTokens": 16073,
+      "outputTokens": 13782,
+      "savedTokens": 2315,
+      "savedPct": 14.4
+    },
+    {
+      "date": "2026-12-03",
+      "commands": 1108,
+      "inputTokens": 10223443,
+      "outputTokens": 4553245,
+      "savedTokens": 5670463,
+      "savedPct": 55.47
     }
   ]
 }
