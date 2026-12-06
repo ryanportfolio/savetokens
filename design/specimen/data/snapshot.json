@@ -1,45 +1,45 @@
 {
-  "snapshotDate": "2026-12-05",
+  "snapshotDate": "2026-12-06",
   "source": "rtk gain history.db",
   "scope": "global",
   "summary": {
-    "commands": 688550,
-    "inputTokens": 1979599135,
-    "outputTokens": 993633060,
-    "savedTokens": 986013395,
-    "savedPct": 49.81
+    "commands": 685064,
+    "inputTokens": 1974690553,
+    "outputTokens": 990189533,
+    "savedTokens": 984548212,
+    "savedPct": 49.86
   },
   "rows": [
     {
       "family": "read",
       "display": "rtk read",
       "shortLabel": "read",
-      "n": 121073,
-      "savedTokens": 469292749,
+      "n": 120664,
+      "savedTokens": 468239871,
       "typPct": 13.1
     },
     {
       "family": "grep",
       "display": "rtk grep",
       "shortLabel": "grep",
-      "n": 178761,
-      "savedTokens": 237973425,
+      "n": 177486,
+      "savedTokens": 237755030,
       "typPct": 20.7
     },
     {
       "family": "rg",
       "display": "rtk rg",
       "shortLabel": "rg",
-      "n": 6147,
-      "savedTokens": 78661301,
-      "typPct": 17.3
+      "n": 6023,
+      "savedTokens": 78803394,
+      "typPct": 17.5
     },
     {
       "family": "ls",
       "display": "rtk ls -la",
       "shortLabel": "ls",
-      "n": 153,
-      "savedTokens": 36806931,
+      "n": 152,
+      "savedTokens": 36625848,
       "typPct": 67.8
     },
     {
@@ -66,21 +66,13 @@
     "typPct": 98.8
   },
   "caveman": {
-    "sessions": 650,
-    "replies": 72208,
-    "outputTokens": 55893951,
+    "sessions": 663,
+    "replies": 73459,
+    "outputTokens": 56755292,
     "assumedReduction": 0.5,
-    "estSavedTokens": 55893951
+    "estSavedTokens": 56755292
   },
   "daily": [
-    {
-      "date": "2026-11-06",
-      "commands": 11263,
-      "inputTokens": 30046896,
-      "outputTokens": 26890786,
-      "savedTokens": 3156892,
-      "savedPct": 10.51
-    },
     {
       "date": "2026-11-07",
       "commands": 9969,
@@ -312,6 +304,14 @@
       "outputTokens": 67324,
       "savedTokens": 8,
       "savedPct": 0.01
+    },
+    {
+      "date": "2026-12-06",
+      "commands": 20,
+      "inputTokens": 187227,
+      "outputTokens": 37892,
+      "savedTokens": 149335,
+      "savedPct": 79.76
     }
   ]
 }
