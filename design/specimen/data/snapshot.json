@@ -1,5 +1,5 @@
 {
-  "snapshotDate": "2026-12-06",
+  "snapshotDate": "2026-12-08",
   "source": "rtk gain history.db",
   "scope": "global",
   "summary": {
@@ -66,11 +66,11 @@
     "typPct": 98.8
   },
   "caveman": {
-    "sessions": 663,
-    "replies": 73459,
-    "outputTokens": 56755292,
+    "sessions": 697,
+    "replies": 75856,
+    "outputTokens": 58583574,
     "assumedReduction": 0.5,
-    "estSavedTokens": 56755292
+    "estSavedTokens": 58583574
   },
   "daily": [
     {
