@@ -1,38 +1,38 @@
 {
-  "snapshotDate": "2026-12-09",
+  "snapshotDate": "2026-12-10",
   "source": "rtk gain history.db",
   "scope": "global",
   "summary": {
-    "commands": 685064,
-    "inputTokens": 1974690553,
-    "outputTokens": 990189533,
-    "savedTokens": 984548212,
-    "savedPct": 49.86
+    "commands": 681938,
+    "inputTokens": 1968764191,
+    "outputTokens": 984919411,
+    "savedTokens": 983891830,
+    "savedPct": 49.98
   },
   "rows": [
     {
       "family": "read",
       "display": "rtk read",
       "shortLabel": "read",
-      "n": 120664,
-      "savedTokens": 468239871,
-      "typPct": 13.1
+      "n": 120090,
+      "savedTokens": 468093631,
+      "typPct": 13.2
     },
     {
       "family": "grep",
       "display": "rtk grep",
       "shortLabel": "grep",
-      "n": 177486,
-      "savedTokens": 237755030,
+      "n": 176455,
+      "savedTokens": 237389372,
       "typPct": 20.7
     },
     {
       "family": "rg",
       "display": "rtk rg",
       "shortLabel": "rg",
-      "n": 6023,
-      "savedTokens": 78803394,
-      "typPct": 17.5
+      "n": 5880,
+      "savedTokens": 78778697,
+      "typPct": 17.6
     },
     {
       "family": "ls",
@@ -66,21 +66,13 @@
     "typPct": 98.8
   },
   "caveman": {
-    "sessions": 714,
-    "replies": 78258,
-    "outputTokens": 60229482,
+    "sessions": 731,
+    "replies": 79714,
+    "outputTokens": 61200970,
     "assumedReduction": 0.5,
-    "estSavedTokens": 60229482
+    "estSavedTokens": 61200970
   },
   "daily": [
-    {
-      "date": "2026-11-07",
-      "commands": 9969,
-      "inputTokens": 43733907,
-      "outputTokens": 10805048,
-      "savedTokens": 32929474,
-      "savedPct": 75.3
-    },
     {
       "date": "2026-11-08",
       "commands": 8861,
@@ -312,6 +304,14 @@
       "outputTokens": 37892,
       "savedTokens": 149335,
       "savedPct": 79.76
+    },
+    {
+      "date": "2026-12-10",
+      "commands": 7,
+      "inputTokens": 103,
+      "outputTokens": 102,
+      "savedTokens": 1,
+      "savedPct": 0.97
     }
   ]
 }

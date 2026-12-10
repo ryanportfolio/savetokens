@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Token-saving techniques for AI coding agents | savetokens.tips</title>
-<meta name="description" content="Token-saving techniques for AI coding agents: 49.9% token reduction measured across 685,064 real commands. Measured numbers in green, estimates marked with a tilde.">
+<meta name="description" content="Token-saving techniques for AI coding agents: 50.0% token reduction measured across 681,938 real commands. Measured numbers in green, estimates marked with a tilde.">
 <meta name="author" content="Ryan">
 <link rel="canonical" href="https://savetokens.tips/">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23F6F4EE'/%3E%3Ctext x='8' y='12' font-family='monospace' font-size='9' font-weight='600' text-anchor='middle' fill='%2316171A'%3EST%3C/text%3E%3C/svg%3E">
 <meta property="og:title" content="Token-saving techniques for AI coding agents | savetokens.tips">
-<meta property="og:description" content="Token-saving techniques for AI coding agents: 49.9% token reduction measured across 685,064 real commands. Measured numbers in green, estimates marked with a tilde.">
+<meta property="og:description" content="Token-saving techniques for AI coding agents: 50.0% token reduction measured across 681,938 real commands. Measured numbers in green, estimates marked with a tilde.">
 <meta property="og:image" content="https://savetokens.tips/renders/desktop-1440.png">
 <meta property="og:image:width" content="1440">
 <meta property="og:image:height" content="900">
@@ -42,10 +42,10 @@
       "@type": "TechArticle",
       "@id": "https://savetokens.tips/#article",
       "headline": "Token-saving techniques for AI coding agents",
-      "description": "Token-saving techniques for AI coding agents, with measured figures from logged raw-versus-filtered token deltas: 49.9% typical reduction across 685,064 real commands, snapshot 2026-12-09. Estimates carry no before-and-after log and are marked with a tilde.",
+      "description": "Token-saving techniques for AI coding agents, with measured figures from logged raw-versus-filtered token deltas: 50.0% typical reduction across 681,938 real commands, snapshot 2026-12-10. Estimates carry no before-and-after log and are marked with a tilde.",
       "url": "https://savetokens.tips/",
       "datePublished": "2026-07-18",
-      "dateModified": "2026-12-09",
+      "dateModified": "2026-12-10",
       "author": {
         "@id": "https://savetokens.tips/#author"
       },
@@ -74,7 +74,7 @@
           "name": "How much does filtering command output reduce token usage?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Measured across 685,064 real commands in the snapshot dated 2026-12-09: routing shell output through the RTK filter reduced output tokens by 49.9 percent overall, 984.5 million tokens saved. Per-command savings range from 13.1 percent for file reads to 98.8 percent for one large git diff --cached. Every number's sample count and source is in the table on this page."
+            "text": "Measured across 681,938 real commands in the snapshot dated 2026-12-10: routing shell output through the RTK filter reduced output tokens by 50.0 percent overall, 983.9 million tokens saved. Per-command savings range from 13.2 percent for file reads to 98.8 percent for one large git diff --cached. Every number's sample count and source is in the table on this page."
           }
         },
         {
@@ -90,7 +90,7 @@
           "name": "Which commands save the most tokens?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Commands with large raw output filter best: git diff --cached saved 98.8 percent (n=2), ls -la saved 67.8 percent (n=152), diff saved 63.5 percent (n=1437). Figures with n at or below 3 are single observations, not distributions. High-frequency commands save a lower percentage but large absolute totals: file reads saved 13.1 percent, 468.2 million tokens, across 120,664 runs."
+            "text": "Commands with large raw output filter best: git diff --cached saved 98.8 percent (n=2), ls -la saved 67.8 percent (n=152), diff saved 63.5 percent (n=1437). Figures with n at or below 3 are single observations, not distributions. High-frequency commands save a lower percentage but large absolute totals: file reads saved 13.2 percent, 468.1 million tokens, across 120,090 runs."
           }
         },
         {
@@ -771,15 +771,15 @@
       <!-- LIVE:hero-stats -->
       <div class="stat">
         <span class="badge">RTK</span>
-        <span class="fig fig-m" data-figure data-kind="measured"><span class="tag">measured</span><span class="val num">49.9</span><span class="unit">%</span></span>
+        <span class="fig fig-m" data-figure data-kind="measured"><span class="tag">measured</span><span class="val num">50.0</span><span class="unit">%</span></span>
         <p class="what">of output tokens removed across every command routed through the filter.</p>
-        <p class="src">rtk gain, snapshot 2026-12-09, 685,064 commands</p>
+        <p class="src">rtk gain, snapshot 2026-12-10, 681,938 commands</p>
       </div>
       <div class="stat">
         <span class="badge">RTK</span>
-        <span class="fig fig-m" data-figure data-kind="measured"><span class="tag">measured</span><span class="val num">984.5M</span></span>
+        <span class="fig fig-m" data-figure data-kind="measured"><span class="tag">measured</span><span class="val num">983.9M</span></span>
         <p class="what">tokens saved in total by filtering command output before the agent reads it.</p>
-        <p class="src">rtk gain, snapshot 2026-12-09, global scope</p>
+        <p class="src">rtk gain, snapshot 2026-12-10, global scope</p>
       </div>
       <a class="stat stat-link" href="/stk/">
         <span class="badge">STK</span>
@@ -813,23 +813,23 @@
           <!-- LIVE:table-rows -->
           <tr class="row-m">
             <td class="cmd" data-label="Command">rtk read</td>
-            <td class="n" data-label="Output tokens saved"><span class="fig fig-m" data-figure data-kind="measured"><span class="tag">measured</span><span class="val num">13.1</span></span>%</td>
-            <td class="n" data-label="Total saved">468.2M</td>
-            <td class="n" data-label="Sample">n=120,664</td>
+            <td class="n" data-label="Output tokens saved"><span class="fig fig-m" data-figure data-kind="measured"><span class="tag">measured</span><span class="val num">13.2</span></span>%</td>
+            <td class="n" data-label="Total saved">468.1M</td>
+            <td class="n" data-label="Sample">n=120,090</td>
             <td class="note" data-label="Notes">Biggest total saver in the log</td>
           </tr>
           <tr class="row-m">
             <td class="cmd" data-label="Command">rtk grep</td>
             <td class="n" data-label="Output tokens saved"><span class="fig fig-m" data-figure data-kind="measured"><span class="tag">measured</span><span class="val num">20.7</span></span>%</td>
-            <td class="n" data-label="Total saved">237.8M</td>
-            <td class="n" data-label="Sample">n=177,486</td>
+            <td class="n" data-label="Total saved">237.4M</td>
+            <td class="n" data-label="Sample">n=176,455</td>
             <td class="note" data-label="Notes">The most frequent command in the log</td>
           </tr>
           <tr class="row-m">
             <td class="cmd" data-label="Command">rtk rg</td>
-            <td class="n" data-label="Output tokens saved"><span class="fig fig-m" data-figure data-kind="measured"><span class="tag">measured</span><span class="val num">17.5</span></span>%</td>
+            <td class="n" data-label="Output tokens saved"><span class="fig fig-m" data-figure data-kind="measured"><span class="tag">measured</span><span class="val num">17.6</span></span>%</td>
             <td class="n" data-label="Total saved">78.8M</td>
-            <td class="n" data-label="Sample">n=6,023</td>
+            <td class="n" data-label="Sample">n=5,880</td>
             <td class="note" data-label="Notes">&nbsp;</td>
           </tr>
           <tr class="row-m">
@@ -856,15 +856,15 @@
           <tr>
             <td class="cmd" data-label="Command">caveman replies (terse prompting)</td>
             <td class="n" data-label="Output tokens saved"><span class="fig fig-e" data-figure data-kind="estimated"><span class="tag">estimate</span><span class="val num">~50</span></span>%</td>
-            <td class="n" data-label="Total saved">~60M</td>
-            <td class="n" data-label="Sample">714 sessions</td>
+            <td class="n" data-label="Total saved">~61M</td>
+            <td class="n" data-label="Sample">731 sessions</td>
             <td class="note" data-label="Notes">Estimate: assumed 2x prose baseline, no before-and-after log. See <a href="/guide#caveman">caveman mode</a></td>
           </tr>
           <tr class="row-m totals">
             <td class="cmd" data-label="Command">All commands</td>
-            <td class="n" data-label="Output tokens saved"><span class="fig fig-m" data-figure data-kind="measured"><span class="tag">measured</span><span class="val num">49.9</span></span>%</td>
-            <td class="n" data-label="Total saved">984.5M</td>
-            <td class="n" data-label="Sample">n=685,064</td>
+            <td class="n" data-label="Output tokens saved"><span class="fig fig-m" data-figure data-kind="measured"><span class="tag">measured</span><span class="val num">50.0</span></span>%</td>
+            <td class="n" data-label="Total saved">983.9M</td>
+            <td class="n" data-label="Sample">n=681,938</td>
             <td class="note" data-label="Notes">Everything routed through the filter</td>
           </tr>
 <!-- END:table-rows -->
@@ -903,13 +903,13 @@
         <!-- LIVE:chart-points -->
         <!-- measured points: x = 110 + 172 * log10(n), y = 250 - 2.3 * pct.
              Marker area encodes sample confidence: r = 2.5 + 1.5 * log10(n).
-             Generated from data/snapshot.json, snapshot 2026-12-09. -->
-        <circle class="pt-m" cx="690" cy="220" r="10.1"/><!-- read 13.1% n=120664 -->
-        <text class="ptlbl" x="682" y="222" text-anchor="end">read, n=120,664</text>
-        <circle class="pt-m" cx="690" cy="202" r="10.4"/><!-- grep 20.7% n=177486 -->
-        <text class="ptlbl" x="682" y="194" text-anchor="end">grep, n=177,486</text>
-        <circle class="pt-m" cx="690" cy="210" r="8.2"/><!-- rg 17.5% n=6023 -->
-        <text class="ptlbl" x="682" y="208" text-anchor="end">rg, n=6,023</text>
+             Generated from data/snapshot.json, snapshot 2026-12-10. -->
+        <circle class="pt-m" cx="690" cy="220" r="10.1"/><!-- read 13.2% n=120090 -->
+        <text class="ptlbl" x="682" y="222" text-anchor="end">read, n=120,090</text>
+        <circle class="pt-m" cx="690" cy="202" r="10.4"/><!-- grep 20.7% n=176455 -->
+        <text class="ptlbl" x="682" y="194" text-anchor="end">grep, n=176,455</text>
+        <circle class="pt-m" cx="690" cy="210" r="8.2"/><!-- rg 17.6% n=5880 -->
+        <text class="ptlbl" x="682" y="208" text-anchor="end">rg, n=5,880</text>
         <circle class="pt-m" cx="485" cy="94" r="5.8"/><!-- ls 67.8% n=152 -->
         <text class="ptlbl" x="493" y="86" text-anchor="start">ls, n=152</text>
         <circle class="pt-m" cx="653" cy="104" r="7.2"/><!-- diff 63.5% n=1437 -->
@@ -968,7 +968,7 @@
         <div class="biglabel">Tokens saved on one large diff</div>
         <div class="big fig-m" style="font-size:1.5rem;margin-top:10px"><span class="fig fig-m" data-figure data-kind="measured"><span class="tag">measured</span><span class="val num">4.0M</span></span></div>
         <div class="biglabel">Absolute tokens saved</div>
-        <p class="src">rtk gain, snapshot 2026-12-09, n=2</p>
+        <p class="src">rtk gain, snapshot 2026-12-10, n=2</p>
       </div>
       <div class="prose">
         <p>A full git diff of a large change can send millions of characters to the model, most of which the agent never reads line by line. Filtered, the same diff came back 98.8 percent smaller: 4.0 million tokens the agent never had to read.</p>
@@ -1048,7 +1048,7 @@
         </div>
         <div class="qa-a">
           <!-- LIVE:faq-q1 -->
-      <p>Measured across 685,064 real commands in the snapshot dated <span class="num">2026-12-09</span>: routing shell output through the RTK filter reduced output tokens by 49.9 percent overall, 984.5 million tokens saved. Per-command savings range from 13.1 percent for file reads to 98.8 percent for one large git diff --cached. Every number's sample count and source is in the table above.</p>
+      <p>Measured across 681,938 real commands in the snapshot dated <span class="num">2026-12-10</span>: routing shell output through the RTK filter reduced output tokens by 50.0 percent overall, 983.9 million tokens saved. Per-command savings range from 13.2 percent for file reads to 98.8 percent for one large git diff --cached. Every number's sample count and source is in the table above.</p>
 <!-- END:faq-q1 -->
         </div>
       </div>
@@ -1069,7 +1069,7 @@
         </div>
         <div class="qa-a">
           <!-- LIVE:faq-q3 -->
-      <p>Commands with large raw output filter best: git diff --cached saved 98.8 percent (n=2), ls -la saved 67.8 percent (n=152), diff saved 63.5 percent (n=1437). Figures with n at or below 3 are single observations, not distributions. High-frequency commands save a lower percentage but large absolute totals: file reads saved 13.1 percent, 468.2 million tokens, across 120,664 runs.</p>
+      <p>Commands with large raw output filter best: git diff --cached saved 98.8 percent (n=2), ls -la saved 67.8 percent (n=152), diff saved 63.5 percent (n=1437). Figures with n at or below 3 are single observations, not distributions. High-frequency commands save a lower percentage but large absolute totals: file reads saved 13.2 percent, 468.1 million tokens, across 120,090 runs.</p>
 <!-- END:faq-q3 -->
         </div>
       </div>
@@ -1087,7 +1087,7 @@
 
   <footer class="footer">
     <!-- LIVE:footer-note -->
-    <p>Updated 2026-12-09. All measured figures are a dated sample: snapshot 2026-12-09 from rtk gain logs, global scope, values revise as samples grow. Estimates are labeled and printed with a tilde. No number here is invented.</p>
+    <p>Updated 2026-12-10. All measured figures are a dated sample: snapshot 2026-12-10 from rtk gain logs, global scope, values revise as samples grow. Estimates are labeled and printed with a tilde. No number here is invented.</p>
 <!-- END:footer-note -->
     <p><a href="/guide">Practical token-saving guide</a> · <a href="/about">About this site</a> · <a href="https://fullbuild.ai"><strong>fullbuild.ai</strong></a></p>
   </footer>
