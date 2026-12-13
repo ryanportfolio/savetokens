@@ -1,13 +1,13 @@
 {
-  "snapshotDate": "2026-12-12",
+  "snapshotDate": "2026-12-13",
   "source": "rtk gain history.db",
   "scope": "global",
   "summary": {
-    "commands": 679609,
-    "inputTokens": 1956728251,
-    "outputTokens": 973195695,
-    "savedTokens": 983579521,
-    "savedPct": 50.27
+    "commands": 679676,
+    "inputTokens": 1956970813,
+    "outputTokens": 973412927,
+    "savedTokens": 983604851,
+    "savedPct": 50.26
   },
   "rows": [
     {
@@ -30,8 +30,8 @@
       "family": "rg",
       "display": "rtk rg",
       "shortLabel": "rg",
-      "n": 5899,
-      "savedTokens": 78817273,
+      "n": 5944,
+      "savedTokens": 78842050,
       "typPct": 17.6
     },
     {
@@ -66,21 +66,13 @@
     "typPct": 98.8
   },
   "caveman": {
-    "sessions": 761,
-    "replies": 81794,
-    "outputTokens": 62472028,
+    "sessions": 765,
+    "replies": 81997,
+    "outputTokens": 62575895,
     "assumedReduction": 0.5,
-    "estSavedTokens": 62472028
+    "estSavedTokens": 62575895
   },
   "daily": [
-    {
-      "date": "2026-11-10",
-      "commands": 13235,
-      "inputTokens": 27073696,
-      "outputTokens": 20562948,
-      "savedTokens": 6511579,
-      "savedPct": 24.05
-    },
     {
       "date": "2026-11-11",
       "commands": 10262,
@@ -307,11 +299,19 @@
     },
     {
       "date": "2026-12-12",
-      "commands": 76,
-      "inputTokens": 61129,
-      "outputTokens": 23329,
-      "savedTokens": 37800,
-      "savedPct": 61.84
+      "commands": 106,
+      "inputTokens": 269509,
+      "outputTokens": 224086,
+      "savedTokens": 45423,
+      "savedPct": 16.85
+    },
+    {
+      "date": "2026-12-13",
+      "commands": 44,
+      "inputTokens": 34692,
+      "outputTokens": 16973,
+      "savedTokens": 17719,
+      "savedPct": 51.08
     }
   ]
 }
