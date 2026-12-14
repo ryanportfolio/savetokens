@@ -1,12 +1,12 @@
 {
-  "snapshotDate": "2026-12-13",
+  "snapshotDate": "2026-12-14",
   "source": "rtk gain history.db",
   "scope": "global",
   "summary": {
-    "commands": 679676,
-    "inputTokens": 1956970813,
-    "outputTokens": 973412927,
-    "savedTokens": 983604851,
+    "commands": 679626,
+    "inputTokens": 1956838485,
+    "outputTokens": 973282369,
+    "savedTokens": 983603075,
     "savedPct": 50.26
   },
   "rows": [
@@ -14,7 +14,7 @@
       "family": "read",
       "display": "rtk read",
       "shortLabel": "read",
-      "n": 119628,
+      "n": 119626,
       "savedTokens": 468013994,
       "typPct": 13.2
     },
@@ -22,16 +22,16 @@
       "family": "grep",
       "display": "rtk grep",
       "shortLabel": "grep",
-      "n": 176059,
-      "savedTokens": 237291853,
+      "n": 176046,
+      "savedTokens": 237289710,
       "typPct": 20.7
     },
     {
       "family": "rg",
       "display": "rtk rg",
       "shortLabel": "rg",
-      "n": 5944,
-      "savedTokens": 78842050,
+      "n": 5947,
+      "savedTokens": 78843222,
       "typPct": 17.6
     },
     {
@@ -66,21 +66,13 @@
     "typPct": 98.8
   },
   "caveman": {
-    "sessions": 765,
-    "replies": 81997,
-    "outputTokens": 62575895,
+    "sessions": 780,
+    "replies": 83090,
+    "outputTokens": 63437170,
     "assumedReduction": 0.5,
-    "estSavedTokens": 62575895
+    "estSavedTokens": 63437170
   },
   "daily": [
-    {
-      "date": "2026-11-11",
-      "commands": 10262,
-      "inputTokens": 22857172,
-      "outputTokens": 11441645,
-      "savedTokens": 11416162,
-      "savedPct": 49.95
-    },
     {
       "date": "2026-11-12",
       "commands": 9468,
@@ -307,11 +299,19 @@
     },
     {
       "date": "2026-12-13",
-      "commands": 44,
-      "inputTokens": 34692,
-      "outputTokens": 16973,
-      "savedTokens": 17719,
-      "savedPct": 51.08
+      "commands": 51,
+      "inputTokens": 37262,
+      "outputTokens": 18371,
+      "savedTokens": 18891,
+      "savedPct": 50.7
+    },
+    {
+      "date": "2026-12-14",
+      "commands": 1,
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "savedTokens": 0,
+      "savedPct": 0
     }
   ]
 }

@@ -13,11 +13,11 @@
 Source for [savetokens.tips](https://savetokens.tips): token-saving techniques for AI coding agents (Claude Code, Codex), published as a component datasheet. Measured figures come from per-command before-and-after token logs and refresh daily; estimates carry no log and print gray with a tilde. No number on the site is invented.
 
 <!-- LIVE:readme-figures -->
-> **Current characterization** (snapshot 2026-12-13, global scope)
+> **Current characterization** (snapshot 2026-12-14, global scope)
 >
 > | | |
 > |---|---|
-> | **[M] 50.3%** | of output tokens removed by filtering command output before the agent reads it. rtk gain, 679,676 commands, 983.6M tokens saved |
+> | **[M] 50.3%** | of output tokens removed by filtering command output before the agent reads it. rtk gain, 679,626 commands, 983.6M tokens saved |
 > | **[E] ~50%** | shorter replies with caveman mode. Deliberately lowballed target, est ~63M tokens, no before-and-after log |
 <!-- END:readme-figures -->
 
