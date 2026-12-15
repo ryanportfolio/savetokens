@@ -53,7 +53,7 @@ The site borrows a hard convention from real datasheets: production-tested figur
 
 The refresh runs by hand. Its daily scheduled task was disabled on 2026-12-15, when the RTK readings were withdrawn, and stays off until a new measured source exists.
 
-1. [`export-snapshot.mjs`](design/specimen/scripts/export-snapshot.mjs) scans the local Claude Code session logs (`~/.claude/projects/**/*.jsonl`) for the caveman estimate and writes [`data/snapshot.json`](design/specimen/data/snapshot.json): the snapshot date and that estimate, nothing else (also served publicly as the machine-readable feed).
+1. [`export-snapshot.mjs`](design/specimen/scripts/export-snapshot.mjs) scans the local Claude Code session logs (`~/.claude/projects/**/*.jsonl`) and STK's own log for the caveman and STK estimates and writes [`data/snapshot.json`](design/specimen/data/snapshot.json): the snapshot date and those estimates, nothing else (also served publicly as the machine-readable feed).
 2. [`apply-snapshot.mjs`](design/specimen/scripts/apply-snapshot.mjs) injects it into `index.html`, `guide.html`, `llms.txt`, and this README through `LIVE` region markers. Figures inside those markers are generated; edit the templates, never the output.
 3. [`verify.mjs`](design/specimen/verify.mjs) is the release gate: stale figures, a missing tilde, or a mislabeled kind fails the build.
 4. [`daily-refresh.ps1`](scripts/daily-refresh.ps1) runs the three above, commits, and pushes; merging to `main` auto-deploys.

@@ -325,9 +325,10 @@ if (!existsSync(GUIDE_FILE)) {
 // reads are counted. Neither has a before-and-after on the bill, so each must
 // carry the estimate kind, tag, and tilde. A token count is not allowed here:
 // it does not carry over to another person's sessions.
-for (const id of ["stk-outline", "stk-kept"]) {
+const stkSnapshot = JSON.parse(readFileSync(join(HERE, "data", "snapshot.json"), "utf8")).stk ?? {};
+for (const [id, field] of [["stk-outline", "outlineReductionMedian"], ["stk-kept", "keptOutMean"]]) {
   const stkSlot = html.match(
-    new RegExp(`<span class="fig (fig-[mes])" data-figure data-kind="([a-z]+)" id="${id}"[^>]*><span class="tag">([a-z ]+)</span><span class="val num">([^<]*)</span>`)
+    new RegExp(`<span class="fig (fig-[mes])" data-figure data-kind="([a-z]+)" id="${id}"[^>]*><span class="tag">([a-z ]+)</span><span class="val num">([^<]*)</span><span class="unit">%</span>`)
   );
   if (!stkSlot) {
     errors.push(`STK figure: #${id} slot not found in index.html.`);
@@ -338,8 +339,11 @@ for (const id of ["stk-outline", "stk-kept"]) {
     errors.push(`STK figure #${id}: must be an estimate (fig-e, data-kind="estimated", tag "estimate"), found ${kindClass}/${dataKind}/${tagWord}.`);
   }
   const pct = /^~(\d{1,3})$/.exec(val);
+  const expected = Math.round(stkSnapshot[field] * 100);
   if (!pct || Number(pct[1]) > 100) {
     errors.push(`STK figure #${id}: expected a whole percentage like "~35", found "${val}". Run apply-snapshot.mjs.`);
+  } else if (Number(pct[1]) !== expected) {
+    errors.push(`STK figure #${id}: page shows ${val}% but snapshot.json gives ~${expected}%. Run apply-snapshot.mjs.`);
   } else {
     notes.push(`STK figure #${id} server-rendered as estimate: ${val}%.`);
   }

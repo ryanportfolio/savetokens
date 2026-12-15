@@ -101,7 +101,7 @@
   <h2>How the estimates are computed</h2>
   <p>Caveman: characters in the agent's text blocks, converted at an assumed 3.5 characters per token, as a share of all output tokens in sessions with caveman mode on. Text blocks include any code shown in a reply.</p>
   <p>STK outline size: one minus outline bytes over file bytes for each clamped read in STK's own log, median across clamps.</p>
-  <p>STK share that stays out: for each clamp found in a Claude Code session, the part of the file still unread after the outline and after later reads of the same file, mean across clamps. Codex sessions are not covered, and the extra turn a clamp costs is not counted.</p>
+  <p>STK share that stays out: for each clamp found in a Claude Code session, the part of the file's lines still unread after the outline and after later reads of the same file with the Read tool, mean across clamps. A file printed by a shell command is not counted as read back, so the figure can run high. Codex sessions are not covered, and the extra turn a clamp costs is not counted.</p>
   <p>None of these is a saving on the bill. Counts and the snapshot date are in the home page footer.</p>
 
   <h2>Corrections</h2>

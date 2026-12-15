@@ -1,7 +1,8 @@
 // export-snapshot.mjs - write data/snapshot.json from Claude Code session logs.
-// Output holds two things: snapshotDate (local YYYY-MM-DD) and the caveman
-// estimate, summed from ~/.claude/projects/**/*.jsonl. Both are estimates, not
-// measured savings: no before-and-after on the bill exists yet.
+// Output holds snapshotDate (local YYYY-MM-DD), the caveman estimate summed
+// from ~/.claude/projects/**/*.jsonl, and the STK estimates from those same
+// transcripts plus STK's own log. All are estimates, not measured savings: no
+// before-and-after on the bill exists yet.
 // RTK `rtk gain` readings were withdrawn on 2026-12-15 and are no longer read.
 // No dependencies beyond Node built-ins.
 
@@ -34,7 +35,7 @@ const snapshotDate = [
 // The earlier "~50% saved" estimate was withdrawn on 2026-12-15: it treated
 // every output token as prose and assumed a 2x baseline.
 const CHARS_PER_TOKEN = 3.5;
-const SCAN_VERSION = 4;
+const SCAN_VERSION = 6;
 const PROJECTS_DIR = process.env.CLAUDE_PROJECTS_DIR || join(homedir(), ".claude", "projects");
 const CACHE_FILE = join(
   process.env.LOCALAPPDATA || join(homedir(), ".local", "share"),
@@ -66,7 +67,7 @@ async function scanFile(path) {
   let out = 0;
   let text = 0;
   const seen = new Set();
-  // STK read clamps (see stkEstimate below): Read calls waiting for their
+  // STK read clamps (see "STK estimates" below): Read calls waiting for their
   // result, and the latest clamp per file path in this transcript.
   const pendingReads = new Map();
   const openClamps = new Map();
@@ -81,18 +82,37 @@ async function scanFile(path) {
         const blocks = JSON.parse(line)?.message?.content;
         for (const block of Array.isArray(blocks) ? blocks : []) {
           if (block?.type === "tool_use" && block.name === "Read") {
-            pendingReads.set(block.id, normPath(block.input?.file_path));
+            if (typeof block.id !== "string" || !block.id || typeof block.input?.file_path !== "string") continue;
+            const offset = Number(block.input?.offset);
+            pendingReads.set(block.id, { file: normPath(block.input.file_path), start: offset > 0 ? offset : 1 });
+            // A Read whose result never arrives (interrupt, crash) must not
+            // stay pending forever: keep only the most recent calls.
+            if (pendingReads.size > 32) pendingReads.delete(pendingReads.keys().next().value);
           } else if (block?.type === "tool_result" && pendingReads.has(block.tool_use_id)) {
-            const file = pendingReads.get(block.tool_use_id);
+            const { file, start } = pendingReads.get(block.tool_use_id);
             pendingReads.delete(block.tool_use_id);
             const body = blockText(block.content);
-            const clamp = STK_CLAMP.exec(body);
+            // A clamp is the hook's denial of that Read: an error result that
+            // carries the STK header. File content that merely quotes the
+            // header is an ordinary read.
+            const clamp = block.is_error ? STK_CLAMP.exec(body) : null;
             if (clamp) {
-              const rec = { fileBytes: Number(clamp[1]) * 1024, outline: body.length, back: 0 };
-              clamps.push(rec);
+              const rec = { fileBytes: Number(clamp[1]) * 1024, lines: Number(clamp[2]), outline: Buffer.byteLength(body), ranges: [] };
+              // The same file clamped again before any read of it is one
+              // clamp, not two: drop the earlier, untouched record.
+              const prev = openClamps.get(file);
+              if (prev && prev.ranges.length === 0) {
+                const at = clamps.indexOf(prev);
+                if (at >= 0) clamps.splice(at, 1);
+              }
+              // A size STK reports as 0.0 KB cannot be turned into a share.
+              if (rec.fileBytes > 0 && rec.lines > 0) clamps.push(rec);
               openClamps.set(file, rec);
             } else if (openClamps.has(file) && !block.is_error) {
-              openClamps.get(file).back += body.length;
+              // Record which lines came back, so the same lines read twice
+              // count once. One output line is one file line.
+              const count = body.split("\n").length;
+              openClamps.get(file).ranges.push([start, start + count]);
             }
           }
         }
@@ -136,16 +156,24 @@ async function scanFile(path) {
       out += Number(m[1]);
     }
   }
-  // Per clamp: the share of the file that later reads brought back (capped at
-  // the whole file; Read output carries line-number prefixes, so this counts a
-  // little high), and the share that stayed out after the outline and that
-  // read-back.
+  // Per clamp: the share of the file's lines that later Read calls brought back
+  // (overlapping ranges merged, capped at the file's line count), and the share
+  // that stayed out after the outline and that read-back.
   let stkKept = 0;
   let stkMostBack = 0;
   for (const c of clamps) {
-    if (!(c.fileBytes > 0)) continue;
-    const back = Math.min(1, c.back / c.fileBytes);
-    stkKept += Math.max(0, 1 - back - Math.min(1, c.outline / c.fileBytes));
+    let covered = 0;
+    let reach = 0;
+    for (const [from, to] of c.ranges.sort((a, b) => a[0] - b[0])) {
+      const start = Math.max(from, reach, 1);
+      const end = Math.min(to, c.lines + 1);
+      if (end > start) covered += end - start;
+      reach = Math.max(reach, end);
+    }
+    const back = Math.min(1, covered / c.lines);
+    // Not floored at zero: a file read back whole after its outline put more
+    // into the chat than a plain read, and that counts against the mean.
+    stkKept += 1 - back - Math.min(1, c.outline / c.fileBytes);
     if (back >= 0.6) stkMostBack++;
   }
   return { caveman, out, text, replies: seen.size, stkN: clamps.length, stkKept, stkMostBack };
@@ -160,8 +188,12 @@ async function scanFile(path) {
 //    1 - outline share - share of the file that later Read calls on the same
 //    file brought back; mean over clamps. Codex sessions are not covered.
 // Neither counts the extra turn a clamp costs.
-const STK_CLAMP = /stk clamp: .*?, ([\d.]+) KB, \d+ lines/;
-const STK_STATS_FILE = join(process.env.LOCALAPPDATA || join(homedir(), ".local", "share"), "stk", "stats.jsonl");
+const STK_CLAMP = /stk clamp: .*?, ([\d.]+) KB, (\d+) lines/;
+// STK writes its log under STK_DATA_DIR when that is set.
+const STK_STATS_FILE = join(
+  process.env.STK_DATA_DIR || join(process.env.LOCALAPPDATA || join(homedir(), ".local", "share"), "stk"),
+  "stats.jsonl"
+);
 const normPath = (p) => String(p ?? "").replace(/\\/g, "/").toLowerCase();
 const blockText = (c) =>
   typeof c === "string" ? c : Array.isArray(c) ? c.map((b) => (typeof b?.text === "string" ? b.text : "")).join("\n") : "";
@@ -172,13 +204,18 @@ function stkOutlineReduction() {
     if (!line.includes('"clamp"')) continue;
     try {
       const o = JSON.parse(line);
-      if (o.kind === "clamp" && o.file_bytes > 0 && o.sent_bytes >= 0) reductions.push(1 - Math.min(1, o.sent_bytes / o.file_bytes));
+      const ok = (v) => typeof v === "number" && Number.isFinite(v);
+      if (o.kind === "clamp" && ok(o.file_bytes) && o.file_bytes > 0 && ok(o.sent_bytes) && o.sent_bytes >= 0) {
+        reductions.push(1 - Math.min(1, o.sent_bytes / o.file_bytes));
+      }
     } catch {
       // Skip a cut-off line.
     }
   }
   reductions.sort((a, b) => a - b);
-  return { clamps: reductions.length, median: reductions.length ? reductions[Math.floor((reductions.length - 1) / 2)] : 0 };
+  const n = reductions.length;
+  const median = n === 0 ? 0 : n % 2 ? reductions[(n - 1) / 2] : (reductions[n / 2 - 1] + reductions[n / 2]) / 2;
+  return { clamps: n, median };
 }
 
 async function cavemanEstimate() {
@@ -237,6 +274,11 @@ async function cavemanEstimate() {
   };
 }
 
+// Check the STK log before the long transcript scan, so a missing log fails
+// at once with a clear message.
+if (!existsSync(STK_STATS_FILE)) {
+  throw new Error(`STK log not found at ${STK_STATS_FILE}; the STK figures cannot be computed`);
+}
 const scanned = await cavemanEstimate();
 const caveman = scanned.caveman;
 // An empty scan (missing or unreadable projects folder, or a changed log

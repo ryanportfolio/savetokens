@@ -2,8 +2,8 @@
 // Rewrites the estimate figures on index.html, guide.html, llms.txt, and the
 // repo-root README.md from the snapshot, using <!-- LIVE:key --> ... <!-- END:key --> region markers for
 // HTML blocks and JSON parsing for the JSON-LD graphs. It also writes the STK
-// hero figure (fetched from STK's gain.json) and regenerates sitemap.xml with
-// git-history lastmod dates. Idempotent: running twice produces identical
+// card (two percentages from the snapshot's stk block) and regenerates
+// sitemap.xml with git-history lastmod dates. Idempotent: running twice produces identical
 // output for unchanged inputs. verify.mjs remains the release gate and must
 // pass after this script runs.
 //

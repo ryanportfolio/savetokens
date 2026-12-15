@@ -2,17 +2,17 @@
   "snapshotDate": "2026-12-15",
   "caveman": {
     "sessions": 793,
-    "replies": 83590,
-    "outputTokens": 63961915,
-    "proseChars": 11647359,
+    "replies": 83622,
+    "outputTokens": 64015661,
+    "proseChars": 11649953,
     "charsPerToken": 3.5,
     "proseShare": 0.052
   },
   "stk": {
-    "outlineClamps": 6424,
+    "outlineClamps": 6425,
     "outlineReductionMedian": 0.9592,
-    "followedClamps": 2035,
-    "keptOutMean": 0.392,
-    "readMostBackShare": 0.5764
+    "followedClamps": 1537,
+    "keptOutMean": 0.2109,
+    "readMostBackShare": 0.7274
   }
 }
