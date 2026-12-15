@@ -23,14 +23,17 @@ const snapshotDate = [
   String(now.getDate()).padStart(2, "0"),
 ].join("-");
 
-// ---------- Caveman estimate (deliberately lowballed) ----------
-// Logged side: assistant output tokens summed from Claude Code session
+// ---------- Caveman estimate: how much of the output is chat prose ----------
+// A reply style can only shorten chat prose. This measures how big that part
+// is: characters in assistant text blocks, converted at an assumed
+// CHARS_PER_TOKEN, as a share of all assistant output tokens (which also cover
+// tool-call arguments and thinking). Summed from Claude Code session
 // transcripts (~/.claude/projects/**/*.jsonl), counting only sessions where the
-// caveman style was active. Estimated side: the baseline is assumed to be 2x
-// the caveman output, i.e. ~50% prose reduction, so estimated tokens saved
-// equals the tokens actually spent. No counterfactual exists; the figure
-// stays [E].
-const CAVEMAN_REDUCTION = 0.5;
+// caveman style was active. The conversion rate is assumed and no
+// before-and-after exists, so the figure stays [E].
+// The earlier "~50% saved" estimate was withdrawn on 2026-12-15: it treated
+// every output token as prose and assumed a 2x baseline.
+const CHARS_PER_TOKEN = 3.5;
 const PROJECTS_DIR = process.env.CLAUDE_PROJECTS_DIR || join(homedir(), ".claude", "projects");
 const CACHE_FILE = join(
   process.env.LOCALAPPDATA || join(homedir(), ".local", "share"),
@@ -60,6 +63,7 @@ async function scanFile(path) {
   // message id before summing.
   let caveman = false;
   let out = 0;
+  let text = 0;
   const seen = new Set();
   const rl = createInterface({ input: createReadStream(path, { encoding: "utf8" }), crlfDelay: Infinity });
   for await (const line of rl) {
@@ -72,6 +76,20 @@ async function scanFile(path) {
     if (line.includes('"type":"assistant"')) {
       const m = line.match(/"output_tokens":\s*(\d+)/);
       if (!m) continue;
+      // Text blocks: a message's blocks arrive on separate lines, so count
+      // them on every line, before the per-message token dedupe below.
+      if (line.includes('"type":"text"')) {
+        try {
+          const content = JSON.parse(line)?.message?.content;
+          if (Array.isArray(content)) {
+            for (const block of content) {
+              if (block?.type === "text" && typeof block.text === "string") text += block.text.length;
+            }
+          }
+        } catch {
+          // A cut-off line carries no countable text.
+        }
+      }
       const id = line.match(/"id":\s*"(msg_[^"]+)"/);
       const key = id ? id[1] : `line-${seen.size}-${m[1]}`;
       if (seen.has(key)) continue;
@@ -79,7 +97,7 @@ async function scanFile(path) {
       out += Number(m[1]);
     }
   }
-  return { caveman, out, replies: seen.size };
+  return { caveman, out, text, replies: seen.size };
 }
 
 async function cavemanEstimate() {
@@ -91,6 +109,7 @@ async function cavemanEstimate() {
   }
   const next = {};
   let outputTokens = 0;
+  let proseChars = 0;
   let replies = 0;
   let sessions = 0;
   for (const file of listJsonl(PROJECTS_DIR)) {
@@ -103,7 +122,8 @@ async function cavemanEstimate() {
     const key = file;
     const hit = cache[key];
     let rec;
-    if (hit && hit.mtimeMs === st.mtimeMs && hit.size === st.size) rec = hit;
+    // Records cached before the prose count existed lack `text`: rescan them.
+    if (hit && hit.mtimeMs === st.mtimeMs && hit.size === st.size && typeof hit.text === "number") rec = hit;
     else {
       try {
         rec = { mtimeMs: st.mtimeMs, size: st.size, ...(await scanFile(file)) };
@@ -114,6 +134,7 @@ async function cavemanEstimate() {
     next[key] = rec;
     if (rec.caveman && rec.out > 0) {
       outputTokens += rec.out;
+      proseChars += rec.text;
       replies += rec.replies;
       sessions++;
     }
@@ -123,8 +144,8 @@ async function cavemanEstimate() {
   } catch {
     // Cache is an optimization only; a failed write must not block the export.
   }
-  const estSavedTokens = Math.round((outputTokens * CAVEMAN_REDUCTION) / (1 - CAVEMAN_REDUCTION));
-  return { sessions, replies, outputTokens, assumedReduction: CAVEMAN_REDUCTION, estSavedTokens };
+  const proseShare = outputTokens > 0 ? proseChars / CHARS_PER_TOKEN / outputTokens : 0;
+  return { sessions, replies, outputTokens, proseChars, charsPerToken: CHARS_PER_TOKEN, proseShare: Number(proseShare.toFixed(4)) };
 }
 
 const caveman = await cavemanEstimate();
@@ -139,5 +160,5 @@ const snapshot = { snapshotDate, caveman };
 mkdirSync(OUT_DIR, { recursive: true });
 writeFileSync(OUT_FILE, JSON.stringify(snapshot, null, 2) + "\n");
 console.log(
-  `snapshot ${snapshotDate}: caveman est ~${caveman.estSavedTokens} tokens over ${caveman.sessions} sessions -> ${OUT_FILE}`
+  `snapshot ${snapshotDate}: chat prose ${(caveman.proseShare * 100).toFixed(1)}% of ${caveman.outputTokens} output tokens over ${caveman.sessions} sessions -> ${OUT_FILE}`
 );

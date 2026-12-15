@@ -12,7 +12,7 @@
 
 Source for [savetokens.tips](https://savetokens.tips): token-saving techniques for AI coding agents (Claude Code, Codex), published as a component datasheet. A measured figure needs a before-and-after on the bill from the author's own logs; none qualifies today, so the measured slots stay empty. Estimates carry no such log and print gray with a tilde. No number on the site is invented.
 
-**Correction, 2026-12-15.** Earlier versions showed RTK's `rtk gain` counter readings as measured savings, but that counter measures how much shell output it trimmed, not the bill, and paired tests found no saving they could tell apart from noise: [JetBrains](https://blog.jetbrains.com/ai/2026/07/rtk-claude-code-token-savings/) saw median cost per task rise 7.6% at low effort and no difference at high effort, and [Quesma](https://quesma.com/blog/does-rtk-make-ai-coding-cheaper/) found per-task cost flat with Claude Fable (total bill 5% lower, almost all from one task). Those readings are withdrawn and RTK is no longer recommended; no published test covers rtk 1.3.0 or its API proxy mode.
+**Correction, 2026-12-15.** Earlier versions showed RTK's `rtk gain` counter readings as measured savings, but that counter measures how much shell output it trimmed, not the bill, and paired tests found no saving they could tell apart from noise: [JetBrains](https://blog.jetbrains.com/ai/2026/07/rtk-claude-code-token-savings/) saw median cost per task rise 7.6% at low effort and no difference at high effort, and [Quesma](https://quesma.com/blog/does-rtk-make-ai-coding-cheaper/) found per-task cost flat with Claude Fable (total bill 5% lower, almost all from one task). Those readings are withdrawn and RTK is no longer recommended; no published test covers rtk 1.3.0 or its API proxy mode. The "~50% saved" caveman estimate is withdrawn too: it assumed a 2x baseline and counted every output token as prose.
 
 <!-- LIVE:readme-figures -->
 > **Current figures** (snapshot 2026-12-15)
@@ -20,7 +20,7 @@ Source for [savetokens.tips](https://savetokens.tips): token-saving techniques f
 > | | |
 > |---|---|
 > | **[M] none** | no measured figure at present. RTK counter readings were withdrawn on 2026-12-15: the counter measures output size, not the bill |
-> | **[E] ~50%** | shorter replies with caveman mode. Deliberately lowballed target, est ~64M tokens, no before-and-after log |
+> | **[E] ~5%** | of what the agent writes is chat prose, the only part caveman mode can shorten. text length / 3.5 over 63.8 million output tokens, 791 sessions, no before-and-after log |
 <!-- END:readme-figures -->
 
 <a href="https://savetokens.tips"><img src="design/specimen/renders/desktop-1440.png" alt="The savetokens.tips home page, laid out as an engineering datasheet"></a>

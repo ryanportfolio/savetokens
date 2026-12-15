@@ -767,6 +767,7 @@
     <p class="lede">Token-saving techniques for AI coding agents are the habits and tools that shrink how much the model reads and writes, without losing anything it needs.</p>
     <div class="callout" id="correction">
       <p><strong>Correction, 2026-12-15.</strong> This page showed <s>50.3%</s> and <s>983.6M tokens</s> as measured savings from the RTK output filter. Those were counter readings, not savings on the bill, and they are withdrawn. RTK is no longer recommended here: <a href="#numbers">what the tests found</a>.</p>
+      <p style="margin-top:10px">The <s>~50%</s> caveman estimate is withdrawn too. It assumed a baseline and counted every output token as prose. Chat prose is a small part of what the agent writes, so a terse reply style changes the bill very little.</p>
     </div>
 
     <p class="stats-lead">Estimates from my sessions:</p>
@@ -775,9 +776,9 @@
       <!-- LIVE:hero-stats -->
       <a class="stat stat-link" href="/guide#caveman">
         <span class="badge">Caveman</span>
-        <span class="fig fig-e" data-figure data-kind="estimated"><span class="tag">estimate</span><span class="val num">~50</span><span class="unit">%</span></span>
-        <p class="what">shorter replies with caveman mode, a terse reply style.</p>
-        <p class="src">assumed 2x prose baseline, est ~64M tokens across 788 sessions, snapshot 2026-12-15, no before-and-after log</p>
+        <span class="fig fig-e" data-figure data-kind="estimated"><span class="tag">estimate</span><span class="val num">~5</span><span class="unit">%</span></span>
+        <p class="what">of what the agent writes is chat prose, the only part a terse reply style such as caveman mode can shorten.</p>
+        <p class="src">text length / 3.5 over 63.8 million output tokens, 791 sessions, snapshot 2026-12-15, no before-and-after log</p>
       </a>
       <a class="stat stat-link" href="/stk/">
         <span class="badge">STK</span>
@@ -912,7 +913,7 @@
           </tr>
           <tr>
             <td data-label="Technique">Caveman mode: compressed agent replies</td>
-            <td data-label="Status">In use, estimate only</td>
+            <td data-label="Status">In use, small effect on cost</td>
             <td data-label="Where it is covered"><a href="/guide#caveman">Guide, caveman mode</a></td>
           </tr>
           <tr>

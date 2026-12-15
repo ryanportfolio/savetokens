@@ -33,15 +33,14 @@ const tokProse = (x) =>
   x >= 1e6 ? (x / 1e6).toFixed(1) + " million" : x >= 1e3 ? (x / 1e3).toFixed(1) + " thousand" : String(x);
 // Estimates print coarse: whole millions/thousands, always with the tilde.
 const estTok = (x) => "~" + (x >= 1e6 ? Math.round(x / 1e6) + "M" : x >= 1e3 ? Math.round(x / 1e3) + "K" : String(x));
-const estProse = (x) =>
-  "roughly " + (x >= 1e6 ? Math.round(x / 1e6) + " million" : x >= 1e3 ? Math.round(x / 1e3) + " thousand" : String(x));
-// Caveman design target percent, deliberately lowballed (0.5 -> "~50").
-const cavePct = Math.round(cave.assumedReduction * 100);
-const caveMult = (1 / (1 - cave.assumedReduction)).toFixed(0); // 0.5 -> "2"
+// Share of output tokens that is chat prose, the only part a reply style can
+// shorten. Printed coarse, as a whole percent with a tilde (0.049 -> "~5").
+const prosePct = Math.max(1, Math.round(cave.proseShare * 100));
+const proseSrc = `text length / ${cave.charsPerToken} over ${tokProse(cave.outputTokens)} output tokens, ${cnt(cave.sessions)} sessions`;
 
 // ---------- shared copy ----------
-const caveFaqLead = `The logged caveman replies total ${tokProse(cave.outputTokens)} tokens across ${cnt(cave.sessions)} sessions. Against an assumed ${caveMult}x prose baseline that is an estimated saving of ${estProse(cave.estSavedTokens)} tokens, with no before-and-after log behind it.`;
-const caveFaqStyle = `The style compresses wording, but caveats, code, and error strings are preserved exactly.`;
+const caveFaqLead = `Little, on the bill. Caveman mode shortens chat prose, and chat prose is roughly ${prosePct} percent of the tokens the agent writes in my sessions (${tokProse(cave.outputTokens)} output tokens across ${cnt(cave.sessions)} sessions, estimated from text length, with no before-and-after log behind it). Tool calls and thinking make up the rest.`;
+const caveFaqStyle = `It is still worth using for replies that are quicker to read: caveats, code, and error strings are preserved exactly. An earlier version of this guide estimated about 50 percent saved. That figure assumed a baseline and is withdrawn.`;
 // Joined form feeds the FAQPage JSON-LD; the visible FAQ renders it as two paragraphs.
 const caveFaq = `${caveFaqLead} ${caveFaqStyle}`;
 
@@ -108,9 +107,9 @@ index = replaceBlock(
   "hero-stats",
   `      <a class="stat stat-link" href="/guide#caveman">
         <span class="badge">Caveman</span>
-        <span class="fig fig-e" data-figure data-kind="estimated"><span class="tag">estimate</span><span class="val num">~${cavePct}</span><span class="unit">%</span></span>
-        <p class="what">shorter replies with caveman mode, a terse reply style.</p>
-        <p class="src">assumed ${caveMult}x prose baseline, est ${estTok(cave.estSavedTokens)} tokens across ${cnt(cave.sessions)} sessions, snapshot ${DATE}, no before-and-after log</p>
+        <span class="fig fig-e" data-figure data-kind="estimated"><span class="tag">estimate</span><span class="val num">~${prosePct}</span><span class="unit">%</span></span>
+        <p class="what">of what the agent writes is chat prose, the only part a terse reply style such as caveman mode can shorten.</p>
+        <p class="src">${proseSrc}, snapshot ${DATE}, no before-and-after log</p>
       </a>
       <a class="stat stat-link" href="/stk/">
         <span class="badge">STK</span>
@@ -151,9 +150,9 @@ guide = replaceBlock(
   "guide-hero-caveman",
   `      <div class="stat">
         <span class="badge">Estimate</span>
-        <span class="fig fig-e" data-figure data-kind="estimated"><span class="tag">estimate</span><span class="val num">~${cavePct}</span><span class="unit">%</span></span>
-        <p class="what">shorter replies with caveman mode.</p>
-        <p class="src">assumed ${caveMult}x prose baseline, est ${estTok(cave.estSavedTokens)} saved, no before-and-after log</p>
+        <span class="fig fig-e" data-figure data-kind="estimated"><span class="tag">estimate</span><span class="val num">~${prosePct}</span><span class="unit">%</span></span>
+        <p class="what">of what the agent writes is chat prose, the only part caveman mode can shorten.</p>
+        <p class="src">${proseSrc}, no before-and-after log</p>
       </div>`,
   "guide.html"
 );
@@ -162,7 +161,7 @@ guide = replaceBlock(
 guide = replaceBlock(
   guide,
   "guide-caveman-target",
-  `      <p>On ultra you can expect <span class="fig fig-e" data-figure data-kind="estimated"><span class="tag">estimate</span><span class="val num">~${cavePct}</span></span>% less tokens.</p>`,
+  `      <p>It will not move the bill much: in my sessions chat prose is <span class="fig fig-e" data-figure data-kind="estimated"><span class="tag">estimate</span><span class="val num">~${prosePct}</span></span>% of what the agent writes, and tool calls and thinking are the rest. Use it because short replies are quicker to read.</p>`,
   "guide.html"
 );
 
@@ -203,7 +202,7 @@ readme = replaceBlock(
 > | | |
 > |---|---|
 > | **[M] none** | no measured figure at present. RTK counter readings were withdrawn on 2026-12-15: the counter measures output size, not the bill |
-> | **[E] ~${cavePct}%** | shorter replies with caveman mode. Deliberately lowballed target, est ${estTok(cave.estSavedTokens)} tokens, no before-and-after log |`,
+> | **[E] ~${prosePct}%** | of what the agent writes is chat prose, the only part caveman mode can shorten. ${proseSrc}, no before-and-after log |`,
   "README.md"
 );
 writeFileSync(readmePath, lf(readme));
@@ -265,4 +264,4 @@ ${pages.map(([loc, lastmod]) => `  <url>\n    <loc>${loc}</loc>\n    <lastmod>${
 `
 );
 
-console.log(`applied snapshot ${DATE}: caveman est ${estTok(cave.estSavedTokens)}, STK ${stk.fig}, no measured figures`);
+console.log(`applied snapshot ${DATE}: chat prose ~${prosePct}% of output, STK ${stk.fig}, no measured figures`);

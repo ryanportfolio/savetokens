@@ -79,7 +79,7 @@
           "name": "How much does caveman mode save?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "The logged caveman replies total 63.6 million tokens across 788 sessions. Against an assumed 2x prose baseline that is an estimated saving of roughly 64 million tokens, with no before-and-after log behind it. The style compresses wording, but caveats, code, and error strings are preserved exactly."
+            "text": "Little, on the bill. Caveman mode shortens chat prose, and chat prose is roughly 5 percent of the tokens the agent writes in my sessions (63.8 million output tokens across 791 sessions, estimated from text length, with no before-and-after log behind it). Tool calls and thinking make up the rest. It is still worth using for replies that are quicker to read: caveats, code, and error strings are preserved exactly. An earlier version of this guide estimated about 50 percent saved. That figure assumed a baseline and is withdrawn."
           }
         },
         {
@@ -664,9 +664,9 @@
       <!-- LIVE:guide-hero-caveman -->
       <div class="stat">
         <span class="badge">Estimate</span>
-        <span class="fig fig-e" data-figure data-kind="estimated"><span class="tag">estimate</span><span class="val num">~50</span><span class="unit">%</span></span>
-        <p class="what">shorter replies with caveman mode.</p>
-        <p class="src">assumed 2x prose baseline, est ~64M saved, no before-and-after log</p>
+        <span class="fig fig-e" data-figure data-kind="estimated"><span class="tag">estimate</span><span class="val num">~5</span><span class="unit">%</span></span>
+        <p class="what">of what the agent writes is chat prose, the only part caveman mode can shorten.</p>
+        <p class="src">text length / 3.5 over 63.8 million output tokens, 791 sessions, no before-and-after log</p>
       </div>
 <!-- END:guide-hero-caveman -->
     </div>
@@ -680,7 +680,7 @@
       <ol>
         <li><strong>Compact early, then cut over to a fresh session.</strong> Run <code>/compact</code> once the context window is about 40% full, while plenty of the task is left. If you find yourself compacting a 3rd time, start a new session instead and hand the work over with a <a href="#copy">handoff-audit prompt</a> so the fresh session can verify it independently.</li>
         <li><strong>Run <code>/clear</code> between unrelated tasks.</strong> Anything left over keeps being reread.</li>
-        <li><strong>Keep <a href="#caveman">caveman mode</a> turned on.</strong></li>
+        <li><strong>Before a break of an hour or more, <code>/compact</code> or hand off.</strong> Coming back to a big, cold session <a href="#cache">re-caches the whole chat</a>.</li>
       </ol>
     </div>
   </section>
@@ -741,7 +741,7 @@
       <ul>
         <li><strong>Work in bursts.</strong> Reply before the cache expires.</li>
         <li><strong>Before a longer break, <code>/clear</code> or <code>/compact</code>.</strong> Otherwise the whole chat gets re-cached when you come back.</li>
-        <li><strong>Short transcripts make cold starts cheap.</strong> The <a href="#caveman">caveman skill</a> shrinks the penalty when the cache does expire.</li>
+        <li><strong>Short transcripts make cold starts cheap.</strong> A compacted or fresh session has less to re-cache when the cache does expire.</li>
       </ul>
     </div>
   </section>
@@ -750,9 +750,9 @@
   <section class="section" id="caveman">
     <h2>Caveman mode: shorter replies, same facts</h2>
     <div class="prose">
-      <p>Caveman mode is a standing instruction that makes the agent's replies drastically shorter without losing technical content.</p>
+      <p>Caveman mode is a standing instruction that makes the agent's replies shorter without losing technical content.</p>
       <!-- LIVE:guide-caveman-target -->
-      <p>On ultra you can expect <span class="fig fig-e" data-figure data-kind="estimated"><span class="tag">estimate</span><span class="val num">~50</span></span>% less tokens.</p>
+      <p>It will not move the bill much: in my sessions chat prose is <span class="fig fig-e" data-figure data-kind="estimated"><span class="tag">estimate</span><span class="val num">~5</span></span>% of what the agent writes, and tool calls and thinking are the rest. Use it because short replies are quicker to read.</p>
 <!-- END:guide-caveman-target -->
     </div>
 
@@ -1054,8 +1054,8 @@ Wrap each part in its own tag: &lt;audit_target&gt;, &lt;claims&gt;,
         </div>
         <div class="qa-a">
           <!-- LIVE:guide-faq-caveman -->
-      <p>The logged caveman replies total 63.6 million tokens across 788 sessions. Against an assumed 2x prose baseline that is an estimated saving of roughly 64 million tokens, with no before-and-after log behind it.</p>
-      <p>The style compresses wording, but caveats, code, and error strings are preserved exactly.</p>
+      <p>Little, on the bill. Caveman mode shortens chat prose, and chat prose is roughly 5 percent of the tokens the agent writes in my sessions (63.8 million output tokens across 791 sessions, estimated from text length, with no before-and-after log behind it). Tool calls and thinking make up the rest.</p>
+      <p>It is still worth using for replies that are quicker to read: caveats, code, and error strings are preserved exactly. An earlier version of this guide estimated about 50 percent saved. That figure assumed a baseline and is withdrawn.</p>
 <!-- END:guide-faq-caveman -->
         </div>
       </div>
