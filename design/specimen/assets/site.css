@@ -411,7 +411,8 @@ html:not(.plates-on) .panel > .label:first-child { visibility: hidden; }
 .readout dd { color: var(--ink); font-weight: 600; text-align: right; white-space: nowrap; }
 /* On a narrow phone a long value wraps instead of pushing the page sideways. */
 @media (max-width: 479px) { .readout dd { white-space: normal; } }
-.readout-cap { margin: 0.5rem 0 0; }
+/* Empty until there is an event or a pointer to report; the line keeps its room so nothing jumps. */
+.readout-cap { margin: 0.5rem 0 0; min-height: 1.5em; }
 
 /* ---------- Section frame ----------
    Three tracks: a rail for the section label, the narrow text column, and a
@@ -476,9 +477,6 @@ html:not(.plates-on) .panel > .label:first-child { visibility: hidden; }
 /* ---------- Notice: a ruled box for one rule (the guide's caveman rule) ---------- */
 .notice {
   border: 2px solid var(--ink);
-  display: grid;
-  grid-template-columns: var(--rail) minmax(0, 1fr);
-  column-gap: 2.5rem;
   padding: 1.25rem 1.5rem 1.35rem;
 }
 .notice .label { color: var(--ink); font-weight: 700; padding-top: 0.25rem; }

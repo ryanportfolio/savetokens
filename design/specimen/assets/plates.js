@@ -343,8 +343,9 @@
       var c = cursorX === null ? Math.max(0, Math.min(N, filled) - 1) : clamp(Math.round(cursorX - X0), 0, N - 1);
       var w = cursorX === null ? (filled > 0 ? words(cur, c) : null) : readAt(c);
       for (var i = 0; i < outs.length; i++) setText(outs[i], w ? w[i] : 'blank');
-      setText(outMode, cursorX === null ? 'At the pen' : 'At the cursor');
-      if (outEvent) setText(outEvent, lastEvent ? 'Last event: ' + lastEvent : 'No event fired yet');
+      // The caption says something only when there is something to say.
+      setText(outMode, cursorX === null ? '' : 'At the cursor');
+      if (outEvent) setText(outEvent, lastEvent ? 'Last event: ' + lastEvent : '');
       if (cursorX !== null) {
         for (var k = 0; k < 4; k++) {
           var arr = c < filled ? cur : hasOld && c >= filled + GAP ? old : null;
@@ -533,12 +534,6 @@
     });
 
     var out = doc.querySelector('[data-readout="b"]');
-    if (out && !$('[data-b-pass]', out)) {
-      var hint = doc.createElement('span');
-      hint.setAttribute('data-b-pass', '');
-      hint.textContent = 'A hairline reads the dots in table order';
-      out.appendChild(hint);
-    }
     var outIdle = out ? out.innerHTML : '';
     function cellText(tr, i) { return tr.children[i] ? tr.children[i].textContent.replace(/\s+/g, ' ').trim() : ''; }
 

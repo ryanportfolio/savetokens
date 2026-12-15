@@ -6,20 +6,22 @@ The site is one engineering datasheet for token-saving techniques, in three page
 
 ## 1. Document structure
 
-The three pages share one top bar (the site name, the section links, the Pause control on pages with a plate, the Invert control), one stylesheet and one script. Section numbers are part of the design.
+The three pages share one top bar (the site name, the section links, the Pause control on pages with a plate, the Invert control), one stylesheet and one script.
+
+Text is kept to what a reader needs (owner, 2026-12-15: "as little text as possible"). There are no facts strips under the plates, no numbered section labels above the titles, no captions over the event buttons and no host names beside links. A label stays only where it names a figure, keys a chart, or reports an event.
 
 1.1 Home (`index.html`), top to bottom:
-- Plate A and its facts strip.
+- Plate A.
 - The recommendations: a ruled block labelled "Recommended" with four numbered rows, each a link to where the point is covered (three session habits from the guide, and skipping output filtering with RTK). It sits above the page title so it is on the first screen.
 - The page title, beside the scope's three event buttons and its readout.
 - The estimates, each in a number drum, and two link rows.
-- 01 The tests (`#numbers`): plate B, the 4 / 0 / 3 tally beside the title, the "Not recommended for new designs" stamp, and the table of other people's test results.
-- 02 Why (`#how`): the block diagram of the RTK filter.
+- The tests (`#numbers`): plate B with one line that keys the chart, the 4 / 0 / 3 tally beside the title, the "Not recommended for new designs" stamp, and the table of other people's test results.
+- Why (`#how`): the block diagram of the RTK filter.
 - A strip of punched tape that links to the guide.
-- 03 Techniques (`#techniques`) and 04 FAQ (`#faq`).
+- Techniques (`#techniques`) and FAQ (`#faq`).
 - The footer, a revision strip.
 
-1.2 Guide (`guide.html`): plate C and its facts strip, the page title beside the tape's three event buttons and its readout, one estimate, "If you only do three things", then eight numbered sections: 01 Why, 02 Basics, 03 Cache, 04 Caveman, 05 Copy, 06 Advanced, 07 FAQ, 08 Reading.
+1.2 Guide (`guide.html`): plate C, the page title beside the tape's three event buttons and its readout, one estimate, "If you only do three things", then eight sections: Why, Basics, Cache, Caveman, Copy, Advanced, FAQ, Reading.
 
 1.3 About (`about.html`): what the site is, how the figures are labelled, how the estimates are computed.
 
