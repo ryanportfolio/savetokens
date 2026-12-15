@@ -211,7 +211,6 @@
       </svg>
       <script>__vb(document.currentScript.previousElementSibling)</script>
     </figure>
-    <div class="strip"><span class="strip-inner"><span>Datasheet</span><span>One session on the bench</span><span>Timing not to scale</span></span></div>
     <!-- The site's recommendations, on the first screen. Each row links to where it is covered. -->
     <div class="reco">
       <p class="label" id="reco-label">Recommended</p>
@@ -229,7 +228,6 @@
         <p class="lede">Token-saving techniques for AI coding agents are the habits and tools that shrink how much the model reads and writes, without losing anything it needs.</p>
       </div>
       <aside class="panel needs-js" aria-label="Scope controls and readout">
-        <p class="label">Fire an event on the scope</p>
         <div class="evrow">
           <button type="button" class="evbtn" data-event="clear" data-for="a">/clear</button>
           <button type="button" class="evbtn" data-event="compact" data-for="a">/compact</button>
@@ -241,7 +239,7 @@
           <dt><span class="ch">3</span>Cache</dt><dd data-ch="2">warm</dd>
           <dt><span class="ch">4</span>Cost per turn</dt><dd data-ch="3">idle</dd>
         </dl>
-        <p class="label readout-cap"><span data-readout-mode>At the pen</span> / <span data-readout-event>No event fired yet</span></p>
+        <p class="label readout-cap"><span data-readout-mode></span> <span data-readout-event></span></p>
         <p class="sr-only" aria-live="polite" data-say="a"></p>
         <p class="sr-only" id="plate-a-keys">With the plate in focus, the left and right arrow keys move a cursor across the scope screen. Home and End jump to its edges, Escape hides it. The readout gives the four traces at the cursor.</p>
       </aside>
@@ -274,11 +272,10 @@
       <div class="rows wide">
         <a class="row" href="https://github.com/ryanportfolio/STK">
           <p><strong>Session Token Killer</strong> is open source: one binary that hooks Claude Code and Codex, clamping oversized file reads to a short outline.</p>
-          <span class="label meta">STK / github.com/ryanportfolio/STK <svg class="arr" viewBox="0 0 14 10" aria-hidden="true" focusable="false"><path d="M1 5h11.5M8 1l4.5 4-4.5 4"/></svg></span>
+          <span class="label meta"><svg class="arr" viewBox="0 0 14 10" aria-hidden="true" focusable="false"><path d="M1 5h11.5M8 1l4.5 4-4.5 4"/></svg></span>
         </a>
         <div class="row">
           <p><strong><a href="/guide">Practical guide</a>:</strong> daily habits, cache timing, caveman mode for shorter replies, and copy-paste rules for your agent.</p>
-          <span class="label meta">savetokens.tips/guide</span>
         </div>
       </div>
     </div>
@@ -326,8 +323,7 @@
       </svg>
       <script>__vb(document.currentScript.previousElementSibling)</script>
     </figure>
-    <div class="strip"><span class="strip-inner"><span>Cost with RTK, six results on the chart</span><span data-b-scale>Every grid row is the same step in cost</span><span>The heavy line is no change</span></span></div>
-    <div class="strip readline"><span class="strip-inner" data-readout="b"><span>Above the line costs more</span></span></div>
+    <div class="strip"><span class="strip-inner"><span>Heavy line: no change. Above it, RTK cost more.</span></span></div>
 
     <div class="section">
       <div class="titlerow">
@@ -338,7 +334,6 @@
           <div><dt class="label">Higher cost in a setup</dt><dd class="num">3</dd></div>
         </dl>
       </div>
-      <p class="label rail">01 / The tests</p>
       <div class="prose">
         <p>Four paired tests ran the same coding tasks with and without the RTK output filter and compared the cost. None found a saving it could tell apart from noise, and three found a higher cost in at least one setup.</p>
       </div>
@@ -403,7 +398,6 @@
   <!-- ===================== HOW IT WORKS ===================== -->
   <section class="section" id="how" data-tip-entry>
     <div class="scale"></div>
-    <p class="seclabel label"><span>02</span><span>Why</span></p>
     <h2>Why the counter is not the bill</h2>
     <div class="prose">
       <p>A proxy called <a href="https://github.com/rtk-ai/rtk">RTK</a> sits between the agent and the shell. The command runs normally; RTK condenses the raw output before the agent reads it, and a counter (rtk gain) logs the difference.</p>
@@ -442,7 +436,6 @@
   <!-- ===================== TECHNIQUES ===================== -->
   <section class="section" id="techniques">
     <div class="scale"></div>
-    <p class="seclabel label"><span>03</span><span>Techniques</span></p>
     <h2>Techniques at a glance</h2>
     <div class="tablewrap wide">
       <table class="plain techs">
@@ -488,7 +481,6 @@
   <!-- ===================== FAQ ===================== -->
   <section class="section faq" id="faq">
     <div class="scale"></div>
-    <p class="seclabel label"><span>04</span><span>FAQ</span></p>
     <h2>Frequently asked questions</h2>
     <div class="faqlist">
       <div class="qa" id="faq-how-much">

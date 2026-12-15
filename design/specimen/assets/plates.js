@@ -343,8 +343,9 @@
       var c = cursorX === null ? Math.max(0, Math.min(N, filled) - 1) : clamp(Math.round(cursorX - X0), 0, N - 1);
       var w = cursorX === null ? (filled > 0 ? words(cur, c) : null) : readAt(c);
       for (var i = 0; i < outs.length; i++) setText(outs[i], w ? w[i] : 'blank');
-      setText(outMode, cursorX === null ? 'At the pen' : 'At the cursor');
-      if (outEvent) setText(outEvent, lastEvent ? 'Last event: ' + lastEvent : 'No event fired yet');
+      // The caption says something only when there is something to say.
+      setText(outMode, cursorX === null ? '' : 'At the cursor');
+      if (outEvent) setText(outEvent, lastEvent ? 'Last event: ' + lastEvent : '');
       if (cursorX !== null) {
         for (var k = 0; k < 4; k++) {
           var arr = c < filled ? cur : hasOld && c >= filled + GAP ? old : null;
@@ -509,8 +510,7 @@
 
     // The scale: percent per minor grid row, the finest step on a fixed ladder
     // that keeps every dot on the paper and inside the pen arm's reach. It places
-    // the dots and is printed nowhere: the strip under the plate states the scale
-    // in words, and the six values stay in the table.
+    // the dots and is printed nowhere: the six values stay in the table.
     var REACH = 88;
     var lo = Math.min.apply(null, read.map(function (d) { return d.v; }));
     var hi = Math.max.apply(null, read.map(function (d) { return d.v; }));
@@ -533,12 +533,6 @@
     });
 
     var out = doc.querySelector('[data-readout="b"]');
-    if (out && !$('[data-b-pass]', out)) {
-      var hint = doc.createElement('span');
-      hint.setAttribute('data-b-pass', '');
-      hint.textContent = 'A hairline reads the dots in table order';
-      out.appendChild(hint);
-    }
     var outIdle = out ? out.innerHTML : '';
     function cellText(tr, i) { return tr.children[i] ? tr.children[i].textContent.replace(/\s+/g, ' ').trim() : ''; }
 
@@ -823,9 +817,9 @@
     var zoneOut = out ? $('[data-c-zone]', out.parentNode) : null;
     var zoneIdle = zoneOut ? zoneOut.textContent : '';
     var ZONE = {
-      back: 'Under the pointer: earlier turns, on their way back to the read head',
-      head: 'Under the pointer: at the read head, being read again this turn',
-      out: 'Under the pointer: read once more, dropping into the basket until the next turn'
+      back: 'Earlier turns, on their way back',
+      head: 'At the head: reread this turn',
+      out: 'Just read, dropping to the basket'
     };
     var buttons = $$('button[data-event][data-for="c"]');
 

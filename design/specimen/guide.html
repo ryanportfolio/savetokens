@@ -275,7 +275,6 @@
       </svg>
       <script>__vb(document.currentScript.previousElementSibling)</script>
     </figure>
-    <div class="strip"><span class="strip-inner"><span>Guide</span><span>Why long sessions get expensive</span><span>One loop, read every turn</span></span></div>
 
     <div class="hero-head">
       <div>
@@ -283,7 +282,6 @@
         <p class="lede"><strong>Every word in your session gets reread on every turn.</strong></p>
       </div>
       <aside class="panel needs-js" aria-label="Tape controls and readout">
-        <p class="label">Shorten the loop</p>
         <div class="evrow">
           <button type="button" class="evbtn" data-event="clear" data-for="c">/clear</button>
           <button type="button" class="evbtn" data-event="compact" data-for="c">/compact</button>
@@ -294,7 +292,7 @@
           <dt>Read on each turn</dt><dd data-c="1">the whole session</dd>
           <dt>Basket</dt><dd data-c="2">overflowing</dd>
         </dl>
-        <p class="label readout-cap" data-c-zone>The loop grows back as the session goes on</p>
+        <p class="label readout-cap" data-c-zone></p>
         <p class="sr-only" aria-live="polite" data-say="c"></p>
       </aside>
     </div>
@@ -324,7 +322,6 @@
   <!-- ===================== WHY ===================== -->
   <section class="section" id="why">
     <div class="scale"></div>
-    <p class="seclabel label"><span>01</span><span>Why</span></p>
     <h2>Why long sessions get expensive</h2>
     <div class="prose">
       <p>Every time you send a message, the whole conversation goes with it: your prompts, the agent's replies, and every line of tool output.</p>
@@ -336,7 +333,6 @@
   <!-- ===================== BASICS ===================== -->
   <section class="section" id="basics">
     <div class="scale"></div>
-    <p class="seclabel label"><span>02</span><span>Basics</span></p>
     <h2>Clear, compact, or start fresh?</h2>
 
     <div class="moves wide">
@@ -370,7 +366,6 @@
   <!-- ===================== CACHE WINDOW ===================== -->
   <section class="section" id="cache">
     <div class="scale"></div>
-    <p class="seclabel label"><span>03</span><span>Cache</span></p>
     <h2>The cache window</h2>
     <div class="prose">
       <p>Cached rereads cost a tenth of the input price or less. Every read restarts the clock.</p>
@@ -399,7 +394,6 @@
   <!-- ===================== CAVEMAN ===================== -->
   <section class="section" id="caveman">
     <div class="scale"></div>
-    <p class="seclabel label"><span>04</span><span>Caveman</span></p>
     <h2 class="long">Caveman mode: shorter replies, same facts</h2>
     <div class="prose">
       <p>Caveman mode is a standing instruction that makes the agent's replies shorter without losing technical content.</p>
@@ -434,7 +428,6 @@
     </div>
 
     <div class="notice quiet honesty wide">
-      <p class="label">Rule</p>
       <div class="notice-body">
         <p><strong>The rule that makes it safe: accuracy first, brevity second.</strong> A fact, caveat, or qualifier is never dropped to save tokens; only the wording compresses.</p>
       </div>
@@ -444,7 +437,6 @@
   <!-- ===================== COPY BLOCKS ===================== -->
   <section class="section" id="copy">
     <div class="scale"></div>
-    <p class="seclabel label"><span>05</span><span>Copy</span></p>
     <h2>Copy these into your agent</h2>
     <div class="prose">
       <p>Each block below is a prompt you paste into your agent; it installs the skill for you.</p>
@@ -544,7 +536,6 @@ Wrap each part in its own tag: &lt;audit_target&gt;, &lt;claims&gt;,
   <!-- ===================== ADVANCED ===================== -->
   <section class="section" id="advanced">
     <div class="scale"></div>
-    <p class="seclabel label"><span>06</span><span>Advanced</span></p>
     <h2 class="long">Advanced: models, subagents, workflows</h2>
     <div class="prose">
       <p>Once the basics are habit, the next savings come from routing work to the right place. These matter most on big projects and long working days.</p>
@@ -683,7 +674,6 @@ Wrap each part in its own tag: &lt;audit_target&gt;, &lt;claims&gt;,
   <!-- ===================== FAQ ===================== -->
   <section class="section faq" id="faq">
     <div class="scale"></div>
-    <p class="seclabel label"><span>07</span><span>FAQ</span></p>
     <h2>Frequently asked questions</h2>
     <div class="faqlist">
       <div class="qa" id="faq-compounding">
@@ -762,14 +752,13 @@ Wrap each part in its own tag: &lt;audit_target&gt;, &lt;claims&gt;,
   <!-- ===================== FURTHER READING ===================== -->
   <section class="section" id="reading">
     <div class="scale"></div>
-    <p class="seclabel label"><span>08</span><span>Reading</span></p>
     <h2>Further reading</h2>
     <ul class="rows wide">
-      <li class="row"><p><a href="https://corewise.academy/guides/stop-hitting-your-token-limit/">Stop Hitting Your Token Limit</a> (CoreWise Academy): the same problem worked from the budget side. Audit your usage, cut consumption, downshift models for routine work, and weigh the riskier tactics honestly. Covers caveman mode and output filtering too.</p><span class="label meta">corewise.academy</span></li>
-      <li class="row"><p><a href="https://code.claude.com/docs/en/best-practices">Claude Code best practices</a> (Anthropic): the vendor's own guidance on context management, instruction files, and workflow.</p><span class="label meta">code.claude.com</span></li>
-      <li class="row"><p><a href="https://github.com/ryanportfolio/Harness-Firmware/tree/main/.claude/skills/smart-compact">/smart-compact</a>: a Claude Code mod that writes custom <code>/compact</code> instructions from the session, then compacts with them.</p><span class="label meta">github.com</span></li>
-      <li class="row"><p><a href="/stk">STK</a>: a hook for Claude Code and Codex that clamps oversized file reads to a short outline, with live counters and methodology.</p><span class="label meta">savetokens.tips/stk</span></li>
-      <li class="row"><p><a href="https://axi.md">AXI</a>: design rules for agent-facing command-line tools, with drop-in replacements for GitHub and browser work that return less output to begin with.</p><span class="label meta">axi.md</span></li>
+      <li class="row"><p><a href="https://corewise.academy/guides/stop-hitting-your-token-limit/">Stop Hitting Your Token Limit</a> (CoreWise Academy): the same problem worked from the budget side. Audit your usage, cut consumption, downshift models for routine work, and weigh the riskier tactics honestly. Covers caveman mode and output filtering too.</p></li>
+      <li class="row"><p><a href="https://code.claude.com/docs/en/best-practices">Claude Code best practices</a> (Anthropic): the vendor's own guidance on context management, instruction files, and workflow.</p></li>
+      <li class="row"><p><a href="https://github.com/ryanportfolio/Harness-Firmware/tree/main/.claude/skills/smart-compact">/smart-compact</a>: a Claude Code mod that writes custom <code>/compact</code> instructions from the session, then compacts with them.</p></li>
+      <li class="row"><p><a href="/stk">STK</a>: a hook for Claude Code and Codex that clamps oversized file reads to a short outline, with live counters and methodology.</p></li>
+      <li class="row"><p><a href="https://axi.md">AXI</a>: design rules for agent-facing command-line tools, with drop-in replacements for GitHub and browser work that return less output to begin with.</p></li>
     </ul>
   </section>
 
