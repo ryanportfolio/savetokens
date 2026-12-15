@@ -130,6 +130,11 @@ h1 {
   margin: 0;
   text-wrap: balance;
 }
+/* If a web font fails to load (the head script then sets .font-failed), the fallback
+   face is wider and has no width axis: the title may break a long word
+   ("savetokens.tips") instead of pushing the page sideways. Not applied while the
+   fonts are still loading, where it would add a line and then take it away. */
+html.font-failed h1 { overflow-wrap: break-word; }
 /* Section title: the second level. It opens a section under the steel rule
    and its numbered label. */
 .section > h2, .titlerow h2 {
@@ -204,6 +209,12 @@ nav.toc a.guide-link { color: var(--ink); }
 /* Controls that need the script stay out of the page until it runs. The head
    script sets .js on the root element before first paint. */
 html:not(.js) .needs-js { display: none !important; }
+/* A control never shows before it works. Invert and Menu are wired by the head
+   script. The event buttons, Pause and the copy buttons get their handlers from
+   plates.js, which sets .plates-on when it has attached them; until then they
+   hold their place and stay out of sight, so nothing moves when they appear. */
+html:not(.plates-on) .evbtn, html:not(.plates-on) .copybtn, html:not(.plates-on) [data-plates-pause],
+html:not(.plates-on) .panel > .label:first-child { visibility: hidden; }
 .menubtn { display: none; }
 @media (max-width: 899px) {
   .topbar-inner { position: relative; gap: 0.5rem; }
@@ -253,11 +264,11 @@ html:not(.js) .needs-js { display: none !important; }
    both sit on the first screen. */
 .hero > .plate[data-plate="a"] { height: clamp(15rem, min(82.5rem, 100vw - 2 * var(--gutter)) / var(--ar), max(17rem, 100vh - 25.5rem)); }
 .plate svg { display: block; width: 100%; height: 100%; }
-/* The focus ring is two lines, because it crosses both the cream print and the page
-   beside it: print ink at the edge, the page's ink just inside. On either ground, in
-   either theme, one of the two stands out. */
+/* The focus ring is two lines, because it crosses the cream print, the cobalt machine
+   and the dark linework: print ink at the edge, the print's cream just inside, the
+   same pair in both themes. On any of those grounds one of the two stands out. */
 .plate svg:focus-visible { outline: 2px solid var(--print-ink); outline-offset: -2px; }
-.plate:has(svg:focus-visible) { outline: 2px solid var(--ink); outline-offset: -4px; }
+.plate:has(svg:focus-visible) { outline: 2px solid var(--print); outline-offset: -4px; }
 .plate + .strip, .plate-band + .strip { border-top: 1px solid var(--ink); }
 @media (max-width: 639px) {
   .plate, .hero > .plate[data-plate="a"] { height: max(15.125rem, 100vw / var(--ar-s)); }
@@ -760,6 +771,20 @@ figure.cachescale { margin: 1.5rem 0 1.75rem; border-top: 1px solid var(--ink); 
    weight of the letters beside it. */
 .arr { display: inline-block; width: 0.98em; height: 0.7em; vertical-align: baseline; overflow: visible; fill: none; stroke: currentColor; stroke-width: 1.25; stroke-linecap: butt; stroke-linejoin: miter; }
 strong .arr, b .arr { stroke-width: 1.6; }
+/* A quoted example keeps the arrow its author typed: the drawn arrow is for the eye,
+   and the character beside it (.arr-ch) is what a selection copies and a screen reader
+   reads. That character is set in a face of this site's own with one glyph, an arrow
+   with no outline and no width (scripts/build-arrow-face.mjs), so it paints nothing,
+   takes no room, and no system font is called on. Size 0 holds that if the face fails. */
+@font-face {
+  font-family: "Savetokens Arrow";
+  font-display: block;
+  src: url(/assets/fonts/savetokens-arrow.otf) format("opentype");
+  unicode-range: U+2192;
+}
+.arr-ch { font-family: "Savetokens Arrow"; font-size: 0; }
+/* Keeps a short name on one line ("GPT-5.6"). */
+.nb { white-space: nowrap; }
 /* Read by assistive technology, not drawn: the result of an event press, and the hint for the scope's cursor keys. */
 .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
 .copyblock { border-top: 1px solid var(--ink); border-bottom: 1px solid var(--ink); margin: 1.75rem 0 0.75rem; }

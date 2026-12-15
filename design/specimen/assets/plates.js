@@ -26,42 +26,9 @@
     return function () { s = (Math.imul(s, 1664525) + 1013904223) >>> 0; return s / 4294967296; };
   }
 
-  /* ---------- Page chrome ---------- */
-  (function theme() {
-    var btn = doc.getElementById('themebtn');
-    if (!btn) return;
-    function current() {
-      var attr = root.getAttribute('data-theme');
-      if (attr) return attr;
-      return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-    }
-    btn.addEventListener('click', function () {
-      var next = current() === 'dark' ? 'light' : 'dark';
-      root.setAttribute('data-theme', next);
-      try { localStorage.setItem('theme', next); } catch (e) {}
-    });
-  })();
-
-  (function menu() {
-    var btn = doc.getElementById('menubtn');
-    var toc = doc.getElementById('site-toc');
-    if (!btn || !toc) return;
-    function setOpen(open) {
-      toc.classList.toggle('open', open);
-      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
-      btn.textContent = open ? 'Close' : 'Menu';
-    }
-    btn.addEventListener('click', function (e) {
-      e.stopPropagation();
-      setOpen(!toc.classList.contains('open'));
-    });
-    toc.addEventListener('click', function (e) { if (e.target.tagName === 'A') setOpen(false); });
-    doc.addEventListener('click', function (e) {
-      if (toc.classList.contains('open') && !toc.contains(e.target)) setOpen(false);
-    });
-    doc.addEventListener('keydown', function (e) { if (e.key === 'Escape') setOpen(false); });
-  })();
-
+  /* ---------- Page chrome ----------
+     Invert and Menu are wired by the script in each page's head, so they work
+     from the first paint, before this file has arrived. */
   (function scrollspy() {
     var links = $$('nav.toc a[href^="#"]');
     if (!links.length) return;
@@ -464,6 +431,19 @@
     // Keyboard: focus the plate, then the arrow keys walk the cursor across the screen.
     svg.setAttribute('tabindex', '0');
     if (doc.getElementById('plate-a-keys')) svg.setAttribute('aria-describedby', 'plate-a-keys');
+    // To assistive technology the focused plate is a slider: its value is the cursor's
+    // column and its value text is the four traces there. Both are written on a key
+    // press only, so the sweep and the pointer stay silent.
+    svg.setAttribute('role', 'slider');
+    svg.setAttribute('aria-valuemin', '0');
+    svg.setAttribute('aria-valuemax', String(N - 1));
+    function tell() {
+      svg.setAttribute('aria-valuenow', String(cursorX === null ? 0 : Math.round(cursorX - X0)));
+      svg.setAttribute('aria-valuetext', cursorX === null ? 'Cursor hidden' : outs.map(function (dd) {
+        return dd.previousElementSibling.lastChild.nodeValue + ': ' + dd.textContent;
+      }).join(', '));
+    }
+    tell();
     svg.addEventListener('keydown', function (e) {
       var stepX = e.shiftKey ? 40 : 8;
       var at = cursorX === null ? X0 + Math.min(N, filled) - 1 : cursorX;
@@ -474,8 +454,9 @@
       else if (e.key === 'Escape') hideCursor();
       else return;
       e.preventDefault();
+      tell();
     });
-    svg.addEventListener('blur', hideCursor);
+    svg.addEventListener('blur', function () { hideCursor(); tell(); });
 
     return {
       el: fig,
@@ -1261,4 +1242,7 @@
       sync();
     });
   }
+  // Last step: every handler above is attached, so the controls that need this
+  // file may show (site.css keeps them hidden, in their place, until this class).
+  root.classList.add('plates-on');
 })();

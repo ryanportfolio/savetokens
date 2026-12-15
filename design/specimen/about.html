@@ -33,6 +33,8 @@
 <script>
   // Before first paint: apply the stored manual theme (system preference rules
   // when nothing is stored), and give each plate the crop for this screen width.
+  // Invert and Menu are wired here, not in plates.js, so they work as soon as
+  // they are on screen.
   (function () {
     try {
       var t = localStorage.getItem('theme');
@@ -47,6 +49,31 @@
         if (mq.addEventListener) mq.addEventListener('change', set); else mq.addListener(set);
       } catch (e) {}
     };
+    var d = document, root = d.documentElement;
+    function setMenu(open) {
+      var toc = d.getElementById('site-toc'), btn = d.getElementById('menubtn');
+      if (!toc || !btn) return;
+      toc.classList.toggle('open', open);
+      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      btn.textContent = open ? 'Close' : 'Menu';
+    }
+    d.addEventListener('click', function (e) {
+      var t = e.target, toc = d.getElementById('site-toc');
+      if (!t.closest) return;
+      if (t.closest('#themebtn')) {
+        var now = root.getAttribute('data-theme') || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+        var next = now === 'dark' ? 'light' : 'dark';
+        root.setAttribute('data-theme', next);
+        try { localStorage.setItem('theme', next); } catch (err) {}
+      }
+      if (!toc) return;
+      if (t.closest('#menubtn')) setMenu(!toc.classList.contains('open'));
+      else if (toc.classList.contains('open') && (!toc.contains(t) || t.closest('a'))) setMenu(false);
+    });
+    d.addEventListener('keydown', function (e) { if (e.key === 'Escape') setMenu(false); });
+    // A web font that fails leaves a wider fallback face: site.css then lets the
+    // title break a long word instead of pushing the page sideways.
+    if (d.fonts && d.fonts.addEventListener) d.fonts.addEventListener('loadingerror', function () { root.classList.add('font-failed'); });
   })();
 </script>
 <script src="/assets/plates.js" defer></script>

@@ -589,24 +589,25 @@ if (!errors.some((e) => /assets|plates|event buttons|pause control|another origi
       // by check S8 of the acceptance script (check.mjs). So are the ways to hide the
       // notice that name none of these classes: a tag-only selector (div, p), a changed
       // colour variable, a script.
+      // Changed 2026-12-15, round 5, after a review showed the pin failing harmless edits
+      // and blaming the notice for them: a reordered class list, a space removed from a
+      // selector list, a rule for another element inside .lead, and plate A's height.
+      // Since then a class list is compared as a set, selectors are compared with their
+      // whitespace normalised, and a rule is pinned only when it styles the notice, a
+      // thing inside it, or an element around it (see pins() below). Each message ends
+      // with the constant to edit when the change is meant.
       const NOTICE_TAG = '<div class="notice-body" id="correction">';
       const NOTICE_CHAIN = ["<main>", '<section class="hero">', '<div class="lead">', '<div class="notice wide">'];
-      // Every rule in site.css whose selector names a class of the notice or of its chain
-      // (notice-body, notice, wide, lead, hero) or #correction, with the properties it
-      // declares, in file order. Produced from site.css by the parser below, not typed in.
+      // Every rule in site.css that pins() selects, with the properties it declares, in
+      // file order. Produced from site.css by the parser below, not typed in.
       const NOTICE_CSS = [
-        [".hero > .plate[data-plate=\"a\"]", "height"],
-        ["@media (max-width: 639px) .plate, .hero > .plate[data-plate=\"a\"]", "height"],
         [".section, .lead", "column-gap display grid-template-columns margin scroll-margin-top width"],
         [".lead", "margin-top"],
         [".section > *, .lead > *", "grid-column min-width"],
         [".section > .wide, .lead > .wide, .section > h2, .section > .scale", "grid-column"],
-        [".section > .rail, .lead > .rail", "grid-column"],
-        [".section > .margin, .lead > .margin", "grid-column"],
         ["@media (max-width: 1099px) .section, .lead", "grid-template-columns margin-top"],
         ["@media (max-width: 1099px) .lead", "margin-top"],
         ["@media (max-width: 1099px) .section > *, .lead > *, .section > .rail, .lead > .rail, .section > .margin, .lead > .margin", "grid-column"],
-        ["@media (max-width: 1099px) .section > .rail, .lead > .rail", "margin-bottom"],
         [".notice", "border column-gap display grid-template-columns padding"],
         [".notice .label", "color font-weight padding-top"],
         [".notice-body", "max-width scroll-margin-top"],
@@ -614,26 +615,59 @@ if (!errors.some((e) => /assets|plates|event buttons|pause control|another origi
         [".notice.quiet", "border-width"],
         ["@media (max-width: 1099px) .notice", "grid-template-columns padding row-gap"],
         [".section > .moves, .section > .tablewrap + .notice", "margin-top"],
-        [".lead > h2.steps-title", "color padding-top"],
-        ["@media (max-width: 1099px) .lead > h2.steps-title", "padding-top"],
       ];
+      // A new rule that declares nothing but these is let through: they add room below
+      // an element and cannot hide, shrink, recolour or move it.
+      const ROOM_BELOW = ["padding-bottom"];
+      // An opening tag in a form that can be compared: name, then attributes in
+      // alphabetical order, the class list sorted and without repeats.
+      const tagForm = (tag) => {
+        const m = tag.match(/^<([\w-]+)([^>]*)>$/);
+        if (!m) return tag;
+        const attrs = [...m[2].matchAll(/([\w:-]+)(?:\s*=\s*("[^"]*"|'[^']*'|[^\s"'>]+))?/g)].map(([, k, v]) => {
+          if (v === undefined) return k.toLowerCase();
+          const val = v.replace(/^["']|["']$/g, "");
+          return k.toLowerCase() + '="' + (k.toLowerCase() === "class" ? [...new Set(val.trim().split(/\s+/))].sort().join(" ") : val) + '"';
+        });
+        return "<" + [m[1].toLowerCase(), ...attrs.sort()].join(" ") + ">";
+      };
       // 1. the notice's own opening tag: tag name, class list, no other attribute
-      if (open[0] !== NOTICE_TAG) errors.push(`#correction: the notice's opening tag is ${open[0]} and must be exactly ${NOTICE_TAG}. A new class or attribute on it can hide or demote the notice.`);
+      if (tagForm(open[0]) !== tagForm(NOTICE_TAG)) errors.push(`#correction: the notice's opening tag is ${open[0]} and must be ${NOTICE_TAG} (the order of classes is free). A new class or attribute on it can hide or demote the notice. If the change is meant, update NOTICE_TAG.`);
       // 2. the elements around it, from <main> inward, each by its whole opening tag
       const mainAt = stack.map((s) => s.name).lastIndexOf("main");
       const chain = mainAt < 0 ? [] : stack.slice(mainAt).map((s) => s.tag);
-      if (chain.join(" ") !== NOTICE_CHAIN.join(" ")) errors.push(`#correction: the notice sits inside ${chain.join(" ") || "no <main>"} and must sit inside exactly ${NOTICE_CHAIN.join(" ")}.`);
+      if (chain.map(tagForm).join(" ") !== NOTICE_CHAIN.map(tagForm).join(" ")) errors.push(`#correction: the notice sits inside ${chain.join(" ") || "no <main>"} and must sit inside ${NOTICE_CHAIN.join(" ")} (the order of classes is free). If the change is meant, update NOTICE_CHAIN.`);
       for (const s of stack) {
-        if (/^(details|dialog|template|noscript)$/i.test(s.name)) errors.push(`#correction: the notice is inside a <${s.name}> element.`);
-        if (/\s(hidden|inert|style)(?=[\s>=])/i.test(s.tag)) errors.push(`#correction: an element around the notice carries hidden, inert or an inline style (${s.tag.slice(0, 80)}).`);
+        if (/^(details|dialog|template|noscript)$/i.test(s.name)) errors.push(`#correction: the notice is inside a <${s.name}> element. No constant allows this: if it is meant, change this check (verify.mjs, section 12 d) in the same commit.`);
+        if (/\s(hidden|inert|style)(?=[\s>=])/i.test(s.tag)) errors.push(`#correction: an element around the notice carries hidden, inert or an inline style (${s.tag.slice(0, 80)}). No constant allows this: if it is meant, change this check (verify.mjs, section 12 d) in the same commit.`);
       }
       // 3. its place in the page: first-screen line, notice, estimates, tests
       const at = { line: html.indexOf('<p class="corrline">'), notice: open.index, estimates: html.indexOf("<!-- LIVE:hero-stats -->"), tests: html.search(/<section\b[^>]*\bid="numbers"/) };
       if (!(at.line >= 0 && at.line < at.notice && at.notice < at.estimates && at.estimates < at.tests)) {
-        errors.push(`#correction: the page order must be the first-screen line, the notice, the estimates, then the tests (#numbers). Offsets found: line ${at.line}, notice ${at.notice}, estimates ${at.estimates}, tests ${at.tests}.`);
+        errors.push(`#correction: the page order must be the first-screen line, the notice, the estimates, then the tests (#numbers). Offsets found: line ${at.line}, notice ${at.notice}, estimates ${at.estimates}, tests ${at.tests}. No constant allows another order: if it is meant, change this check (verify.mjs, section 12 d) in the same commit.`);
       }
-      // 4. what site.css declares for the classes on that chain
-      const TOUCHES = /(?:^|[^\w-])\.(?:notice-body|notice|wide|lead|hero)(?![\w-])|#correction(?![\w-])/;
+      // 4. what site.css declares for the notice and for the elements around it
+      // pins(): does this rule style the notice, a thing inside it, or an element of its
+      // chain? Yes when any selector in its list (a) names .notice-body, .notice or
+      // #correction anywhere, or (b) names .wide, .lead or .hero and ends on one of
+      // them, or on a bare tag or "*" (".lead > *", ".hero div": these can match the
+      // notice's own frame). No when it names one of those three only as an ancestor
+      // of another named element (".hero > .plate[data-plate]", ".lead .stats-lead"):
+      // that rule styles the other element.
+      const NOTICE_NAMES = /(?:\.notice-body|\.notice|#correction)(?![\w-])/;
+      const CHAIN_NAMES = /\.(?:wide|lead|hero)(?![\w-])/;
+      const pins = (selectors) => {
+        let flat = selectors.replace(/\[[^\]]*\]/g, "[]");
+        if (NOTICE_NAMES.test(flat)) return true;
+        // fold each :not(), :is(), :has() argument away, keeping only whether it named a chain class
+        for (let prev = ""; prev !== flat; ) { prev = flat; flat = flat.replace(/\(([^()]*)\)/g, (m, inner) => (CHAIN_NAMES.test(inner) ? "<.lead>" : "<>")); }
+        return flat.split(",").some((sel) => {
+          if (!CHAIN_NAMES.test(sel)) return false;
+          const subject = sel.trim().split(/\s*[>+~]\s*|\s+/).pop();
+          return CHAIN_NAMES.test(subject) || !/[.#\[]/.test(subject);
+        });
+      };
+      const selForm = (sel) => sel.replace(/\s+/g, " ").replace(/\s*([,>+~])\s*/g, "$1").trim();
       const rulesOf = (source) => {
         const out = [];
         const walk = (block, media) => {
@@ -647,7 +681,7 @@ if (!errors.some((e) => /assets|plates|event buttons|pause control|another origi
             const head = block.slice(i, brace).replace(/\s+/g, " ").trim();
             const body = block.slice(brace + 1, j - 1);
             if (/^@(media|supports)\b/.test(head)) walk(body, (media ? media + " " : "") + head);
-            else if (!head.startsWith("@")) out.push([(media ? media + " " : "") + head, body]);
+            else if (!head.startsWith("@")) out.push([(media ? media + " " : "") + head, body, head]);
             i = j;
           }
         };
@@ -655,24 +689,26 @@ if (!errors.some((e) => /assets|plates|event buttons|pause control|another origi
         return out;
       };
       const propsOf = (body) => [...new Set(body.replace(/"[^"]*"|'[^']*'/g, '""').split(";").map((d) => d.split(":")[0].trim().toLowerCase()).filter(Boolean))].sort().join(" ");
-      const pinned = NOTICE_CSS.map(([sel, props]) => ({ sel, props }));
-      for (const [sel, body] of rulesOf(css)) {
-        if (!TOUCHES.test(sel)) continue;
+      const pinned = NOTICE_CSS.map(([sel, props]) => ({ sel, key: selForm(sel), props }));
+      for (const [sel, body, selectors] of rulesOf(css)) {
+        if (!pins(selectors)) continue;
         const props = propsOf(body);
-        const same = pinned.findIndex((p) => p.sel === sel && p.props === props);
+        const key = selForm(sel);
+        const same = pinned.findIndex((p) => p.key === key && p.props === props);
         if (same >= 0) { pinned.splice(same, 1); continue; }
-        const old = pinned.findIndex((p) => p.sel === sel);
+        const old = pinned.findIndex((p) => p.key === key);
         if (old < 0) {
-          errors.push(`#correction: site.css has a rule this check does not know, on a class of the notice or of the elements around it: "${sel}" declares ${props || "nothing"}. If it is meant, add it to NOTICE_CSS.`);
+          if (props && props.split(" ").every((p) => ROOM_BELOW.includes(p))) continue;
+          errors.push(`#correction: site.css has a rule this check does not know, for the notice or an element around it: "${sel}" declares ${props || "nothing"}. If the change is meant, add the rule to NOTICE_CSS.`);
           continue;
         }
         const was = pinned.splice(old, 1)[0].props.split(" ");
         const now = props.split(" ");
         const added = now.filter((p) => !was.includes(p));
         const gone = was.filter((p) => !now.includes(p));
-        errors.push(`#correction: site.css rule "${sel}" changed its declared properties${added.length ? `; new: ${added.join(", ")}` : ""}${gone.length ? `; removed: ${gone.join(", ")}` : ""}. If it is meant, update NOTICE_CSS.`);
+        errors.push(`#correction: site.css rule "${sel}" changed its declared properties${added.length ? `; new: ${added.join(", ")}` : ""}${gone.length ? `; removed: ${gone.join(", ")}` : ""}. If the change is meant, update the rule in NOTICE_CSS.`);
       }
-      for (const p of pinned) errors.push(`#correction: site.css no longer has the rule "${p.sel}" (${p.props}). If it is meant, remove it from NOTICE_CSS.`);
+      for (const p of pinned) errors.push(`#correction: site.css no longer has the rule "${p.sel}" (${p.props}). If the change is meant, remove the rule from NOTICE_CSS.`);
     }
   }
   const costCells = [...html.matchAll(/<td class="n cost"[^>]*>([^<]+)<\/td>/g)].map((m) => Number(m[1].replace(/&minus;|−/g, "-").replace(/[%+\s]/g, "")));
