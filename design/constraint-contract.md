@@ -6,6 +6,10 @@ This document governs both the production site and any design specimen or mockup
 
 > **Note, 2026-12-15.** Where this contract names RTK (`rtk gain`) as the measuring instrument or the 2026-07-18 snapshot as the real numbers, read it as withdrawn. The RTK counter measures how much shell output it trimmed, not the bill, so its readings no longer count as measured. A measured figure now requires a before-and-after on the bill from the author's own logs. No figure qualifies at present; every measured slot renders the no-data state, which Sections 8.3 and 9 already make legal. The accent rule is unchanged: the accent color appears only on measured values.
 
+> **Note, 2026-12-15 (lift).** The owner changed two things that day and this contract was amended to match. First, IBM Plex is replaced by Archivo and a monospace, self-hosted (Section 4; the monospace was JetBrains Mono that morning and Geist Mono from the second review round the same day). Second, one more colour is allowed: cobalt blue, for the machines in the three engraved plates and for the controls that drive them (Section 3.7). Sections 2.14 to 2.19 give the new elements their meanings. The honesty rules are unchanged: the accent green still marks measured values only, none qualifies today, and nothing is drawn in it.
+
+> **Note, 2026-12-15 (recommendations).** The owner removed the correction notice, the first-screen correction line and the struck figures from the site that day. The site states its recommendations without reference to earlier statements; no rule in this contract requires a notice of a changed figure. What counts as measured is unchanged.
+
 ## 1. Scope and precedence
 
 1.1 These rules bind all pages, components, print stylesheets, and generated specimens.
@@ -42,19 +46,32 @@ Nothing on the page is decorative. Every line, rule, box, mark, and label carrie
 
 2.12 Revision strip (ruled rows at the document foot). Ties a revision letter to a snapshot date and is the authoritative version record. The masthead may carry a current-revision field that mirrors the strip's latest row; no other element states a version.
 
-2.13 Any gradient, blur, glow, shadow-for-depth, floating shape, or symmetric ornament is prohibited. These carry no datasheet meaning and are anti-slop tells.
+2.13 Any gradient, blur, glow, shadow-for-depth, floating shape, or symmetric ornament is prohibited. These carry no datasheet meaning and are anti-slop tells. The hatching and stipple inside a plate (2.14) are engraved linework in the art, not page effects, and are allowed.
+
+2.14 Plate (added 2026-12-15). An engraving of a bench instrument, shown as one inline SVG whose `viewBox` is in the plate's own pixels. Three exist: A, a chip under test wired to an oscilloscope (home, top); B, a struck-out tally counter beside a strip-chart recorder (home, "What the tests found"); C, a paper-tape reader with one loop of tape (guide, top). A plate is a figure, not decoration: each one pictures a claim the text beside it makes. In the light theme the page paper is the plate's cream and the plate's drafting grid continues to the edge of the window. In the dark theme a plate stays a cream print with a 1 px rule. A plate never carries a caption, a headline or a number inside the art.
+
+2.15 Live layer (added 2026-12-15). The one part of a plate that works: the scope traces on A, the six dots and the reading hairline on B with the pen carriage that lays the dots, the moving feed holes on C and the tape itself when its loop is shortened. The pen carriage and the three prints of plate C are engraved art moved or revealed by the script, never redrawn by it. It is drawn in the same user space as the engraving, in ink sampled from the plate's linework, at the plate's line weight, so it reads as part of the print. A live layer shows states and events, or values read from the page at run time. It never shows a number of its own. The dots on B take their position from the "Cost with RTK" cells of the table under the plate, on a linear scale (the heavy line is zero; the script picks the step per minor grid row that keeps every dot on the paper and inside the pen arm's reach; the strip under the plate states the scale in words and prints no number). On plate C the pile is the full print laid over the short print one drawn fold at a time, in step with the tape feed; the short print's tape runs in and out along its own path; the empty print, whose basket is a different drawing, changes in one frame and only when the pile has gone. One print is never faded over another (2.13). The scope and the tape are not to scale and say so in the strip under the plate. Under `prefers-reduced-motion` a live layer shows its finished state and does not move.
+
+2.16 Facts strip (added 2026-12-15). One line of small spaced mono capitals directly under a plate, facts separated by slashes, with a thin rule under it. It names what the plate shows and states its scale or the lack of one. It is the plate's only caption.
+
+2.17 Machine control (added 2026-12-15). A button that makes a plate do something: the three event buttons under plate A and plate C (`/clear`, `/compact`, new session) and the one pause control in the top bar, which stops every plate on the page. Each is a real button, works from the keyboard, and shows the ink focus ring. Plate A, which takes the focus for its keyboard cursor, shows the ring as two lines, the print's ink and the print's cream, so one of them stands out on the cream print, on the cobalt machine and on the dark linework alike. Its pressed state is cobalt (3.7), and an event button stays cobalt while its event is still on the plate. Machine controls need the page script (`assets/plates.js`), so they hold their place and stay hidden until it has attached their handlers; without it each plate shows its finished state and its text alternative describes that state.
+
+2.18 Section rule as a scale (amends 2.1, 2026-12-15). The heavy rule that opens a section carries ruler ticks under it: one every 8 px, a long one every 40. It still means "a section starts here" and is still used once per section. The same tick language draws the cache-window scale in the guide, where a bar's length is the stated window on a one-hour rule.
+
+2.19 Number drum (added 2026-12-15). The window an estimate figure sits in: a ruled box with the digits spaced like wheels and the unit in its own cell. It changes nothing about the figure's kind: an estimate in a drum is still gray, still carries its tilde and its word tag (Section 6).
 
 ## 3. Color
 
-The site is one ink on paper plus exactly one accent. The accent has one meaning and a hard usage budget.
+The site is one ink on paper plus exactly one accent, and since 2026-12-15 one machine colour (3.7). The accent has one meaning and a hard usage budget.
 
-3.1 Named palette (light).
-- Paper (page background): `#F6F4EE`, a warm off-white printing stock.
-- Ink (primary text, heavy rules, table frames): `#16171A`.
-- Graphite (secondary text, provenance chips, footnotes): `#55585E`.
-- Rule (thin column and row rules, hairlines): `#C9C7BE`.
-- Faint (zebra fill, panel fill): `#E9E6DD`.
+3.1 Named palette (light). (Values retuned to the plates on 2026-12-15; the roles are unchanged.)
+- Paper (page background): `#FDF1DC`, the cream of the plates, so a plate sits in the page without a box. Every plate is tone-matched to this value when it is exported.
+- Ink (primary text, heavy rules, table frames): `#15161C`.
+- Graphite (secondary text, provenance chips, footnotes): `#595B62`.
+- Rule (thin column and row rules, hairlines): `#D8C9AE`.
+- Faint (zebra fill, panel fill): `#F6E8D0`.
 - Measured (the one accent): `#147A5C`.
+- Machine (cobalt, see 3.7): `#0A3FCF`, sampled from the machine bodies in the plates.
 
 3.2 Named palette (dark). Same roles, inverted stock.
 - Paper: `#141519`.
@@ -63,6 +80,7 @@ The site is one ink on paper plus exactly one accent. The accent has one meaning
 - Rule: `#3A3C41`.
 - Faint: `#1E2025`.
 - Measured: `#3FB489` (lightened so its contrast against dark paper matches the light-mode ratio).
+- Machine: `#6A8DFF` for controls on the dark page. Inside a plate the cobalt, the ink and the cream are the print's own and do not change with the theme.
 
 3.3 The accent Measured means one thing only: this number is production tested and has a real counterfactual behind it. It appears on measured numeric values, on measured data points and traces in performance curves, and on the measured-row leading marker. Nowhere else. The bracket kind tag itself ([M], [E], [S]) prints in Ink or Graphite, never in the accent; the tag is the grayscale channel and the accent belongs to the value.
 
@@ -72,27 +90,26 @@ The site is one ink on paper plus exactly one accent. The accent has one meaning
 
 3.6 Color is a redundant reinforcement of the measured signal, never its sole carrier. The site must remain fully readable and fully distinguishable in grayscale (Section 6.5).
 
+3.7 Machine cobalt (added 2026-12-15). Cobalt means "this is the machine". It appears in three places only: the machine bodies inside the plates, the pressed state of a machine control (2.17), and the mark that links a table row to its dot on plate B (the ring on the dot, the square marker on the row). Cobalt is never a number, never a link, never a heading, never a focus ring, and never stands for "measured" or "good". A figure printed in cobalt is a bug.
+
 ## 4. Type system
 
-One family group, three roles, one numeric rule. Concrete choices below self-host as static font files with system fallbacks.
+One grotesque with a width axis, one monospace, one numeric rule. (Amended 2026-12-15: IBM Plex is replaced. The site never shipped the Plex files, so visitors saw system fonts.)
 
-4.1 Families.
-- Sans (body prose, section titles, table header labels): IBM Plex Sans. Fallback stack: `IBM Plex Sans, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif`.
-- Sans Condensed (section header bars, table column labels): IBM Plex Sans Condensed. Fallback: `IBM Plex Sans Condensed, IBM Plex Sans, Arial Narrow, sans-serif`.
-- Mono (all numeric cells, part numbers, provenance chips, test conditions, footnotes): IBM Plex Mono. Fallback: `IBM Plex Mono, ui-monospace, SFMono-Regular, Consolas, Liberation Mono, monospace`.
+4.1 Families. Both ship as self-hosted variable WOFF2 files, Latin subset, in `design/specimen/assets/fonts/`, preloaded, with `font-display: swap`. Each is held in one CSS variable in `assets/site.css`, so a swap is one line plus its `@font-face` block.
+- Sans (`--font-sans`: titles, body prose, question and tactic headings): Archivo, weights 100 to 900, width 62 to 125 percent. Fallback stack: `Archivo, Segoe UI, Roboto, Helvetica, Arial, sans-serif`. Titles narrow with the window through the width axis (100 percent on a desktop, 86 on a tablet, 70 on a phone) so a line still holds twelve characters or more.
+- Mono (`--font-mono`: every number, readout, strip, stamp, label, table header, code and copy block): Geist Mono, weights 100 to 900. Fallback: `Geist Mono, ui-monospace, SFMono-Regular, Consolas, Liberation Mono, monospace`. Chosen over JetBrains Mono because its minus sign reads longer than its hyphen in the tests table. The owner's pick of the pair is still open, which is why the family sits in one variable.
+- Both are under the SIL Open Font License 1.1; the licence texts sit beside the files.
 
-4.2 No display face, no expressive or branded face, appears anywhere. A datasheet earns trust by looking uniform and unmarketed.
+4.2 No expressive or branded face appears anywhere. A datasheet earns trust by looking uniform and unmarketed. Titles are the same grotesque as the body, heavier and larger, never a second family.
 
 4.3 Tabular figures are mandatory for every number that sits in a column. Mono is fixed width by nature; where Sans shows figures in a column, apply `font-variant-numeric: tabular-nums lining-nums`. Percent columns and token-count columns must align digit for digit.
 
-4.4 Type scale (concrete, rem at a 21px root). The direction document may add intermediate steps but not change these anchors.
-- Masthead part number: Mono, 1.75rem, weight 600.
-- Section title: Sans, 1.125rem, weight 600.
-- Section header bar label: Sans Condensed, 0.8125rem, weight 600, uppercase, letter-spacing 0.08em.
-- Body prose: Sans, 0.9375rem, weight 400, line-height 1.5.
-- Table column label: Sans Condensed, 0.6875rem, weight 600, uppercase.
-- Numeric cell value: Mono, 0.875rem, weight 500 for measured, weight 400 for estimated.
-- Provenance chip and footnote: Mono, 0.6875rem, weight 400, Graphite.
+4.4 Type scale (amended twice on 2026-12-15; rem at a 16px root). Four levels: display, section title, body and mono label. Mono also runs at a few sizes outside them: the brand in the top bar (0.875rem), the guide's copy blocks (0.8125rem), and table numbers and code at close to the body size.
+- Display (the page's one `h1`, nothing else): Sans, weight 800, `clamp(3.25rem, 1.6rem + 3.4vw, 4.25rem)`, line-height 0.98. It is at least three times the body size at every width.
+- Section title (every section `h2` on the home page and the guide): Sans, weight 800, 0.6 of the display size, line-height 1.04. The about page's `h2` headings are set at the body size, weight 700. It opens a section under the steel rule (2.18) and the section's numbered label. Counts shown beside a title (the tally over the tests table) and the command on the guide link use Mono at this size.
+- Body (prose, table cells, question and tactic headings at weight 700): Sans, 1.125rem on a desktop, 1.0625rem on a tablet, 1rem on a phone, line-height 1.55.
+- Mono label (strips, table headers, readouts, stamps, section labels, buttons, footer): Mono, 0.75rem (0.71875rem on a phone), weight 500, uppercase, letter-spacing 0.1em. Two exceptions: an event button keeps the case of the command it fires (`/clear`) at weight 600 and letter-spacing 0.04em, and on a phone the top-bar buttons tighten to 0.06em. Numbers in table cells and code inside prose are Mono at close to the body size.
 
 4.5 Headings never end with a period (also a copy rule, Section 7).
 

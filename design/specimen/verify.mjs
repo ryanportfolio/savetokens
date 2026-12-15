@@ -18,10 +18,10 @@ const OG_IMAGE_FILE = join(HERE, "renders", "desktop-1440.png");
 const EXPECTED_TIP_ENTRIES = 1; // one complete how-it-works entry
 const EXPECTED_FIG_SLOTS = 3; // hero 3: caveman estimate + two STK estimates (outline size, share that stays out)
 const EXPECTED_DATA_FIGURES = 3; // every figure slot declares data-figure + data-kind
-// No figure qualifies as measured at present. The RTK counter readings were
-// withdrawn on 2026-12-15 (the counter measures output size, not the bill), so
-// any fig-m slot is an error until a source with a real before-and-after on the
-// bill exists. Raise this, and the slot counts, together with that source.
+// No figure qualifies as measured at present: RTK's counter measures output
+// size, not the bill. Any fig-m slot is an error until a source with a real
+// before-and-after on the bill exists. Raise this, and the slot counts,
+// together with that source.
 const EXPECTED_MEASURED_SLOTS = 0;
 // The dated label is bound to the committed snapshot, so a stale apply run
 // (HTML not regenerated after a new export) fails this gate.
@@ -129,11 +129,14 @@ if (dataFigCount !== EXPECTED_DATA_FIGURES) {
 // figure when the STK showpiece replaced the vendor-spec hero card; if a
 // fig-s slot returns, restore that check with it.
 // The "measured in production" statement retired with the RTK figures on
-// 2026-12-15; restore that check when a measured slot returns. Until then the
-// page must say the old readings are withdrawn.
+// 2026-12-15; restore that check when a measured slot returns.
+// 2026-12-15: the owner removed the correction notice and every reference to
+// earlier statements. This section used to require the word "withdrawn" on the
+// home page; that assertion is removed. The page's position on RTK is checked
+// as a recommendation instead, in section 12 ("Not recommended" in the
+// techniques table and the RTK row of the recommendations block).
 if (!html.includes("no before-and-after log")) errors.push('Provenance statement "no before-and-after log" missing.');
-if (!/\bwithdrawn\b/.test(visibleFlat)) errors.push('Provenance statement: the withdrawal notice ("withdrawn") is missing.');
-if (!errors.some((e) => e.includes("Provenance statement"))) notes.push("Estimate provenance and withdrawal notice present.");
+if (!errors.some((e) => e.includes("Provenance statement"))) notes.push("Estimate provenance present.");
 
 // ---------- 7. Deterministic GEO 100/100 release contract ----------
 // These thresholds mirror geo-audit v1.3.0, the engine behind willaicite.com.
@@ -424,6 +427,182 @@ for (const rule of [...(vercel.rewrites ?? []), ...(vercel.redirects ?? [])]) {
   }
 }
 if (/^(?:robots\.txt|sitemap\.xml)$/m.test(deployIgnore)) errors.push(".vercelignore excludes robots.txt or sitemap.xml.");
+
+// ---------- 11. Shared assets and plates (added with the 2026-12-15 lift) ----------
+// Why this section exists: before the lift each page carried its own <style>
+// and no local files. Now the three pages share one stylesheet, one script,
+// two font files and the plate art under assets/. A missing or excluded file
+// would ship a page in fallback fonts or with an empty plate, and a remote
+// URL would break the rule that nothing is requested from another origin.
+// Nothing above this line was loosened to make room for it.
+const ASSETS_DIR = join(HERE, "assets");
+const PAGE_FILES = [["index.html", html], ["guide.html", existsSync(GUIDE_FILE) ? readFileSync(GUIDE_FILE, "utf8") : ""], ["about.html", existsSync(ABOUT_FILE) ? readFileSync(ABOUT_FILE, "utf8") : ""]];
+const cssFile = join(ASSETS_DIR, "site.css");
+const jsFile = join(ASSETS_DIR, "plates.js");
+const css = existsSync(cssFile) ? readFileSync(cssFile, "utf8") : "";
+const js = existsSync(jsFile) ? readFileSync(jsFile, "utf8") : "";
+if (!css) errors.push("assets/site.css missing.");
+if (!js) errors.push("assets/plates.js missing.");
+if (/^assets\/?$/m.test(deployIgnore)) errors.push(".vercelignore excludes assets/.");
+const localRefs = new Set();
+for (const [name, source] of PAGE_FILES) {
+  if (!source) continue;
+  // Subresources only: links in <a> may point anywhere, files the page loads may not.
+  for (const tag of source.match(/<(?:link|script|img|image|source|video|audio|iframe)\b[^>]*>/gi) ?? []) {
+    if (/\brel\s*=\s*["'](?:canonical|icon)["']/i.test(tag)) continue;
+    // data-href-alt (round 2): the fallback file of a plate print that loads on demand. Added so it is checked like the rest.
+    for (const m of tag.matchAll(/\b(?:href|src|data-href|data-href-alt|srcset)\s*=\s*["']([^"']+)["']/gi)) {
+      const ref = m[1];
+      if (/^(?:https?:)?\/\//i.test(ref)) errors.push(`${name}: loads a file from another origin (${ref}). Fonts, art and script are served from assets/.`);
+      else if (ref.startsWith("/assets/")) localRefs.add(ref);
+    }
+    for (const m of tag.matchAll(/setAttribute\('href','([^']+)'\)/g)) localRefs.add(m[1]);
+  }
+  if (!source.includes('href="/assets/site.css"')) errors.push(`${name}: shared stylesheet /assets/site.css is not linked.`);
+  if (!source.includes('src="/assets/plates.js"')) errors.push(`${name}: shared script /assets/plates.js is not loaded.`);
+  if (/<style\b/i.test(source)) errors.push(`${name}: carries its own <style> block. Styles live in assets/site.css so the three pages stay one site.`);
+}
+for (const m of css.matchAll(/url\(\s*["']?([^"')]+)["']?\s*\)/g)) {
+  if (m[1].startsWith("data:")) continue;
+  if (/^(?:https?:)?\/\//i.test(m[1])) errors.push(`assets/site.css: loads a file from another origin (${m[1]}).`);
+  else if (m[1].startsWith("/assets/")) localRefs.add(m[1]);
+}
+for (const ref of localRefs) {
+  if (!existsSync(join(HERE, ref.replace(/^\//, "")))) errors.push(`Referenced file ${ref} does not exist under design/specimen/.`);
+}
+// Plates and their controls (the DOM contract the page script relies on).
+const countOf = (source, re) => (source.match(re) ?? []).length;
+for (const [name, source, wantPlates] of [["index.html", PAGE_FILES[0][1], ["a", "b"]], ["guide.html", PAGE_FILES[1][1], ["c"]], ["about.html", PAGE_FILES[2][1], []]]) {
+  if (!source) continue;
+  const found = [...source.matchAll(/<figure class="plate" data-plate="([abc])"/g)].map((m) => m[1]);
+  if (found.join() !== wantPlates.join()) errors.push(`${name}: expected plates [${wantPlates.join(", ")}], found [${found.join(", ")}].`);
+  const events = countOf(source, /<button\b[^>]*\bdata-event="(?:clear|compact|new)"/g);
+  const pauses = countOf(source, /<button\b[^>]*\bdata-plates-pause\b/g);
+  // Plate B is driven by the table, not by buttons, so each page with a plate carries one set of three.
+  if (events !== (wantPlates.length ? 3 : 0)) errors.push(`${name}: expected ${wantPlates.length ? 3 : 0} event buttons, found ${events}.`);
+  if (pauses !== (wantPlates.length ? 1 : 0)) errors.push(`${name}: expected ${wantPlates.length ? 1 : 0} pause control, found ${pauses}.`);
+}
+// The accent stays reserved: outside its definitions, --measured may be used
+// only by the measured value class and the measured row marker (direction 3.2).
+const measuredUses = [...css.matchAll(/([^{}]*)\{([^{}]*var\(--measured\)[^{}]*)\}/g)].map((m) => m[1].trim());
+for (const selector of measuredUses) {
+  if (!/^(?:\.fig-m \.val|table\.plain tr\.row-m td:first-child::before)$/.test(selector)) {
+    errors.push(`assets/site.css: --measured is used by "${selector}". It may colour measured values and the measured row marker only.`);
+  }
+}
+if (/#147A5C|#3FB489/i.test(js)) errors.push("assets/plates.js: carries the measured accent colour. Live marks are ink or cobalt, never green.");
+// Copy rules on the strings the lift added: the about page and the words the
+// script prints into readouts are user-visible text too.
+const aboutVisible = PAGE_FILES[2][1].replace(/<style[\s\S]*?<\/style>/gi, "").replace(/<script[\s\S]*?<\/script>/gi, "").replace(/<[^>]+>/g, " ");
+if (aboutVisible.includes(EM_DASH)) errors.push("about.html: em dash (U+2014) found in visible text.");
+if (js.includes(EM_DASH)) errors.push("assets/plates.js: em dash (U+2014) found. Readout strings are user-visible text.");
+if (!errors.some((e) => /assets|plates|event buttons|pause control|another origin|<style>|Referenced file|about\.html: em dash/.test(e))) {
+  notes.push(`Shared assets: ${localRefs.size} local files referenced and present, no file loaded from another origin, plates a and b on the home page and c on the guide, accent unused outside its two reserved selectors.`);
+}
+
+// ---------- 12. Recommendations, no reference to earlier statements, the tests table and the plate stills ----------
+// 2026-12-15: the owner removed the correction notice and every reference to earlier
+// statements. His words: "we don't need 'correction' and crossing things out, lets just
+// put the actual recommendations and best practices and not reference what we've said
+// before about it."
+// Removed from this section with the feature they tested, each for that reason:
+// - the first-screen correction line (p.corrline): its dated label, its three struck
+//   figures, its link to the notice, its wording and its place before the page title;
+// - the full notice (#correction): that it exists and is not hidden, its dated label,
+//   its three struck figures, and its text against the constant NOTICE_AT_6D917B4;
+// - the pinned notice structure: the constants NOTICE_TAG, NOTICE_CHAIN, NOTICE_CSS and
+//   ROOM_BELOW, and the checks of the notice's tag, the elements around it, its place
+//   in the page and the site.css rules for its classes.
+// In their place:
+// (a) the home page carries its recommendations before the page title, each row a link
+//     that resolves, and states its position on RTK ("Not recommended");
+// (b) no page, llms.txt or generated README region refers to an earlier statement
+//     (contract v5, check S20): no struck-through element, no line-through, none of
+//     the terms in EARLIER_TERMS;
+// (c) the tests table keeps its six rows and its source links.
+// Kept unchanged from round 2: plate B's six dots are also written into the markup, so
+// a page without the script shows what its text alternative says. Those copies are
+// figures on the page, so they must equal the "Cost with RTK" cells of the table.
+// Nothing above this line was loosened to make room for it.
+{
+  // (a) The recommendations block.
+  const reco = html.match(/<ol class="reco-list"[^>]*>([\s\S]*?)<\/ol>/);
+  if (!reco) errors.push("Recommendations: the block (ol.reco-list) is missing from index.html.");
+  else {
+    if (html.indexOf(reco[0]) > html.indexOf("<h1")) errors.push("Recommendations: the block must come before the page title so it sits on the first screen.");
+    const items = (reco[1].match(/<li\b/g) ?? []).length;
+    const rows = [...reco[1].matchAll(/<li>\s*<a href="([^"]+)">([\s\S]*?)<\/a>\s*<\/li>/g)].map((m) => ({ href: m[1], text: tagText(m[2]) }));
+    if (items !== 4 || rows.length !== 4) errors.push(`Recommendations: expected 4 rows, each one link, found ${items} rows and ${rows.length} links.`);
+    for (const row of rows) {
+      const [path, id] = row.href.split("#");
+      const target = path === "" ? html : path === "/guide" ? PAGE_FILES[1][1] : null;
+      if (target === null || !id || !new RegExp(`\\bid="${id}"`).test(target)) errors.push(`Recommendations: "${row.text}" links to ${row.href}, which is not a section of the home page or the guide.`);
+    }
+    const rtk = rows.find((row) => /\bRTK\b/.test(row.text));
+    if (!rtk || rtk.href !== "#numbers" || !rtk.text.startsWith("Skip output filtering with RTK.")) errors.push('Recommendations: one row must open "Skip output filtering with RTK." and link to the tests (#numbers).');
+  }
+  const rtkRow = [...html.matchAll(/<tr>([\s\S]*?)<\/tr>/g)].map((m) => m[1]).find((row) => /data-label="Technique">[^<]*\(RTK\)/.test(row));
+  if (!rtkRow || !/<span class="notrec">Not recommended<\/span>/.test(rtkRow)) errors.push('RTK recommendation: the techniques table must list output filtering with RTK as "Not recommended".');
+  if (!/RTK output filtering is not recommended/.test(meta("description") ?? "")) errors.push('RTK recommendation: the meta description must say that RTK output filtering is not recommended.');
+
+  // (b) Nothing refers to an earlier statement. The terms are those of contract v5, check
+  // S20. A term is looked for in what a reader or a crawler is given: the text between
+  // tags (JSON-LD included, other scripts and comments left out) and the attributes that
+  // carry words. Path data and other geometry are not text, so a coordinate such as
+  // "450.3" does not count. If a later snapshot gives an estimate between ~50 and ~59,
+  // the "~50" term will stop this gate: narrow that one term then, in the same commit.
+  const EARLIER_TERMS = ["correction", "corrected", "withdrawn", "retracted", "no longer", "used to show", "this page showed", "earlier version", "previously", "for the record", "50.3", "983.6", "679,626", "~50", "about 50 percent", "2x baseline"];
+  const readable = (source) => {
+    const kept = source.replace(/<!--[\s\S]*?-->/g, " ").replace(/<script\b(?![^>]*application\/ld\+json)[\s\S]*?<\/script>/gi, " ").replace(/<style\b[\s\S]*?<\/style>/gi, " ");
+    const words = [...kept.matchAll(/\s(?:content|alt|title|aria-label|placeholder)\s*=\s*"([^"]*)"/gi)].map((m) => m[1]);
+    return (kept.replace(/<[^>]+>/g, " ") + " " + words.join(" ")).replace(/&nbsp;/g, " ").replace(/\s+/g, " ").toLowerCase();
+  };
+  const LLMS_FILE = join(HERE, "llms.txt");
+  const README_FILE = join(HERE, "..", "..", "README.md");
+  const readmeRegion = existsSync(README_FILE) ? (readFileSync(README_FILE, "utf8").match(/<!-- LIVE:readme-figures -->([\s\S]*?)<!-- END:readme-figures -->/)?.[1] ?? "") : "";
+  const texts = [
+    ...PAGE_FILES.map(([name, source]) => [name, readable(source)]),
+    ["llms.txt", existsSync(LLMS_FILE) ? readFileSync(LLMS_FILE, "utf8").toLowerCase() : ""],
+    ["README.md (generated region)", readmeRegion.toLowerCase()],
+  ];
+  for (const [name, text] of texts) {
+    for (const term of EARLIER_TERMS) {
+      if (text.includes(term)) errors.push(`Earlier statements: ${name} contains "${term}". The site states its recommendations without reference to what it said before.`);
+    }
+  }
+  for (const [name, source] of PAGE_FILES) {
+    const struck = source.match(/<(s|del|strike)\b[^>]*>/i);
+    if (struck) errors.push(`Earlier statements: ${name} has a struck-through element (${struck[0]}).`);
+    if (/line-through/i.test(source)) errors.push(`Earlier statements: ${name} uses line-through.`);
+    if (/#correction\b|\bid="correction"/.test(source)) errors.push(`Earlier statements: ${name} still carries or links to the removed #correction anchor.`);
+  }
+  if (/line-through/i.test(css)) errors.push("Earlier statements: assets/site.css uses line-through.");
+  // The words the script prints into readouts are page text too. Words only: its numbers are geometry.
+  for (const term of EARLIER_TERMS.filter((t) => /^[a-z ]+$/.test(t))) {
+    if (js.toLowerCase().includes(term)) errors.push(`Earlier statements: assets/plates.js contains "${term}".`);
+  }
+
+  // (c) The tests table: six rows, four of which open with a link to their source (two studies fill two rows each).
+  const testsSection = html.match(/<section\b[^>]*\bid="numbers"[\s\S]*?<\/section>/)?.[0] ?? "";
+  const testRows = [...(testsSection.match(/<tbody>([\s\S]*?)<\/tbody>/)?.[1] ?? "").matchAll(/<tr>([\s\S]*?)<\/tr>/g)].map((m) => m[1]);
+  const sourced = testRows.filter((row) => /<td data-label="Test"><a href="https:\/\/[^"]+">/.test(row)).length;
+  if (testRows.length !== 6) errors.push(`Tests table: expected 6 body rows under "What the tests found", found ${testRows.length}.`);
+  if (sourced !== 4) errors.push(`Tests table: expected 4 rows that open with a link to their source, found ${sourced}.`);
+
+  const costCells = [...html.matchAll(/<td class="n cost"[^>]*>([^<]+)<\/td>/g)].map((m) => Number(m[1].replace(/&minus;|−/g, "-").replace(/[%+\s]/g, "")));
+  const still = html.match(/<!-- STILL:b -->([\s\S]*?)<!-- \/STILL:b -->/);
+  const stillDots = still ? [...still[1].matchAll(/<circle\b[^>]*\bdata-dot\b[^>]*>/g)].map((m) => ({ v: Number((m[0].match(/data-value="([^"]+)"/) ?? [])[1]), row: Number((m[0].match(/data-row="([^"]+)"/) ?? [])[1]), cy: Number((m[0].match(/\bcy="([^"]+)"/) ?? [])[1]) })) : [];
+  if (costCells.length !== 6) errors.push(`Tests table: expected 6 "Cost with RTK" cells, found ${costCells.length}.`);
+  if (stillDots.length !== costCells.length) errors.push(`Plate B still: ${stillDots.length} dots in the markup, ${costCells.length} rows in the table. Rerun the still export after changing the table.`);
+  else {
+    stillDots.forEach((d, i) => { if (d.v !== costCells[i] || d.row !== i) errors.push(`Plate B still: dot ${i + 1} carries ${d.v}, the table row says ${costCells[i]}.`); });
+    const byValue = [...stillDots].sort((p, q) => p.v - q.v);
+    for (let i = 1; i < byValue.length; i++) if (!(byValue[i].cy < byValue[i - 1].cy)) errors.push("Plate B still: dot heights do not follow the values (a higher cost must sit higher on the paper).");
+  }
+  if (!errors.some((e) => /Recommendations|RTK recommendation|Earlier statements|Plate B still|Tests table/.test(e))) {
+    notes.push(`Recommendations block before the page title: 4 rows, each a link that resolves; RTK listed as "Not recommended"; no struck-through element, no line-through and none of ${EARLIER_TERMS.length} terms about earlier statements in the three pages, llms.txt or the generated README region; tests table: ${testRows.length} rows, ${sourced} source links; plate B still: ${stillDots.length} dots equal the table's cost cells.`);
+  }
+}
 
 // ---------- Report ----------
 if (errors.length) {

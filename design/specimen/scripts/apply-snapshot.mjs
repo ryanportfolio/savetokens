@@ -7,9 +7,9 @@
 // output for unchanged inputs. verify.mjs remains the release gate and must
 // pass after this script runs.
 //
-// The site carries no measured figure at present. The RTK counter readings it
-// used to inject were withdrawn on 2026-12-15: the counter measures output
-// size, not the bill. Only estimates (caveman, STK) are generated here.
+// The site carries no measured figure at present: RTK's counter measures
+// output size, not the bill, so its readings are not injected. Only estimates
+// (caveman, STK) are generated here.
 
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
@@ -43,7 +43,7 @@ const proseSrc = `text-block length / ${cave.charsPerToken} over ${tokProse(cave
 
 // ---------- shared copy ----------
 const caveFaqLead = `Not measured here. With caveman mode on, reply text is roughly ${prosePct} percent of the tokens the agent writes in my sessions (${tokProse(cave.outputTokens)} output tokens across ${cnt(cave.sessions)} sessions, estimated from text length). Tool calls and thinking make up the rest, and a reply style does not shorten those. How long the replies would be without it is not logged, so the saving is unknown: there is no before-and-after log behind it.`;
-const caveFaqStyle = `It is still worth using for replies that are quicker to read: caveats, code, and error strings are preserved exactly. An earlier version of this guide estimated about 50 percent saved. That figure assumed a baseline and is withdrawn.`;
+const caveFaqStyle = `It is still worth using for replies that are quicker to read: caveats, code, and error strings are preserved exactly.`;
 // Joined form feeds the FAQPage JSON-LD; the visible FAQ renders it as two paragraphs.
 const caveFaq = `${caveFaqLead} ${caveFaqStyle}`;
 
@@ -98,18 +98,25 @@ const stk = {
 index = replaceBlock(
   index,
   "hero-stats",
-  `      <a class="stat stat-link" href="/guide#caveman">
-        <span class="badge">Caveman</span>
+  // Markup: three small figures in one ruled row (2026-12-15 lift). Each number
+  // sits in a drum window and stays an estimate: gray, tilde, word tag.
+  `      <a class="figcell" href="/guide#caveman">
+        <span class="label figname">Caveman</span>
         <span class="fig fig-e" data-figure data-kind="estimated"><span class="tag">estimate</span><span class="val num">~${prosePct}</span><span class="unit">%</span></span>
         <p class="what">of what the agent writes is reply text, with caveman mode on. Tool calls and thinking are the rest. The saving from the style is not measured.</p>
       </a>
-      <a class="stat stat-link" href="/stk/">
-        <span class="badge">STK</span>
-        <span class="fig fig-e" data-figure data-kind="estimated" id="stk-outline"><span class="tag">estimate</span><span class="val num">~${stk.outlinePct}</span><span class="unit">%</span></span>
-        <p class="what">smaller: the outline STK sends in place of an oversized file read.</p>
-        <span class="fig fig-e" data-figure data-kind="estimated" id="stk-kept" style="margin-top:14px"><span class="tag">estimate</span><span class="val num">~${stk.keptPct}</span><span class="unit">%</span></span>
-        <p class="what">of the file stays out of the chat in the end. In about ${stk.backOfTen} of 10 clamps the agent reads most of the file back.</p>
-        <p class="src"><strong>STK &middot; Session Token Killer &#8594;</strong></p>
+      <a class="figlink" href="/stk/">
+        <div class="figcell">
+          <span class="label figname">STK</span>
+          <span class="fig fig-e" data-figure data-kind="estimated" id="stk-outline"><span class="tag">estimate</span><span class="val num">~${stk.outlinePct}</span><span class="unit">%</span></span>
+          <p class="what">smaller: the outline STK sends in place of an oversized file read.</p>
+        </div>
+        <div class="figcell">
+          <span class="label figname">STK</span>
+          <span class="fig fig-e" data-figure data-kind="estimated" id="stk-kept"><span class="tag">estimate</span><span class="val num">~${stk.keptPct}</span><span class="unit">%</span></span>
+          <p class="what">of the file stays out of the chat in the end. In about ${stk.backOfTen} of 10 clamps the agent reads most of the file back.</p>
+        </div>
+        <p class="src label"><strong>STK &middot; Session Token Killer <svg class="arr" viewBox="0 0 14 10" aria-hidden="true" focusable="false"><path d="M1 5h11.5M8 1l4.5 4-4.5 4"/></svg></strong></p>
       </a>`,
   "index.html"
 );
@@ -141,8 +148,8 @@ guide = patchJsonLd(guide, (node, type) => {
 guide = replaceBlock(
   guide,
   "guide-hero-caveman",
-  `      <div class="stat">
-        <span class="badge">Estimate</span>
+  `      <div class="figcell">
+        <span class="label figname">Estimate</span>
         <span class="fig fig-e" data-figure data-kind="estimated"><span class="tag">estimate</span><span class="val num">~${prosePct}</span><span class="unit">%</span></span>
         <p class="what">of what the agent writes is reply text, with caveman mode on. The saving from the style is not measured.</p>
       </div>`,
@@ -179,7 +186,7 @@ writeFileSync(join(ROOT, "guide.html"), lf(guide));
 let llms = readFileSync(join(ROOT, "llms.txt"), "utf8");
 llms = llms.replace(
   /^> .*$/m,
-  `> Token-saving techniques for AI coding agents (Claude Code, Codex): session habits, cache timing and terse replies. The site carries no measured figure at present. RTK counter readings once shown as measured savings were withdrawn on 2026-12-15 after independent tests found no saving they could tell apart from noise. Estimates carry no before-and-after log and are marked with a tilde, snapshot ${DATE}.`
+  `> Token-saving techniques for AI coding agents (Claude Code, Codex): session habits, cache timing and terse replies. The site carries no measured figure at present. Output filtering with RTK is not recommended, because independent paired tests found no saving they could tell apart from noise. Estimates carry no before-and-after log and are marked with a tilde, snapshot ${DATE}.`
 );
 writeFileSync(join(ROOT, "llms.txt"), lf(llms));
 
@@ -193,7 +200,7 @@ readme = replaceBlock(
 >
 > | | |
 > |---|---|
-> | **[M] none** | no measured figure at present. RTK counter readings were withdrawn on 2026-12-15: the counter measures output size, not the bill |
+> | **[M] none** | no measured figure at present. RTK's counter measures output size, not the bill, so its readings do not count |
 > | **[E] ~${prosePct}%** | of what the agent writes is reply text, with caveman mode on. The saving from the style is not measured. ${proseSrc}, no before-and-after log |`,
   "README.md"
 );
