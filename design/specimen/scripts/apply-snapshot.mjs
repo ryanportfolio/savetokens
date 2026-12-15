@@ -98,18 +98,25 @@ const stk = {
 index = replaceBlock(
   index,
   "hero-stats",
-  `      <a class="stat stat-link" href="/guide#caveman">
-        <span class="badge">Caveman</span>
+  // Markup: three small figures in one ruled row (2026-12-15 lift). Each number
+  // sits in a drum window and stays an estimate: gray, tilde, word tag.
+  `      <a class="figcell" href="/guide#caveman">
+        <span class="label figname">Caveman</span>
         <span class="fig fig-e" data-figure data-kind="estimated"><span class="tag">estimate</span><span class="val num">~${prosePct}</span><span class="unit">%</span></span>
         <p class="what">of what the agent writes is reply text, with caveman mode on. Tool calls and thinking are the rest. The saving from the style is not measured.</p>
       </a>
-      <a class="stat stat-link" href="/stk/">
-        <span class="badge">STK</span>
-        <span class="fig fig-e" data-figure data-kind="estimated" id="stk-outline"><span class="tag">estimate</span><span class="val num">~${stk.outlinePct}</span><span class="unit">%</span></span>
-        <p class="what">smaller: the outline STK sends in place of an oversized file read.</p>
-        <span class="fig fig-e" data-figure data-kind="estimated" id="stk-kept" style="margin-top:14px"><span class="tag">estimate</span><span class="val num">~${stk.keptPct}</span><span class="unit">%</span></span>
-        <p class="what">of the file stays out of the chat in the end. In about ${stk.backOfTen} of 10 clamps the agent reads most of the file back.</p>
-        <p class="src"><strong>STK &middot; Session Token Killer &#8594;</strong></p>
+      <a class="figlink" href="/stk/">
+        <div class="figcell">
+          <span class="label figname">STK</span>
+          <span class="fig fig-e" data-figure data-kind="estimated" id="stk-outline"><span class="tag">estimate</span><span class="val num">~${stk.outlinePct}</span><span class="unit">%</span></span>
+          <p class="what">smaller: the outline STK sends in place of an oversized file read.</p>
+        </div>
+        <div class="figcell">
+          <span class="label figname">STK</span>
+          <span class="fig fig-e" data-figure data-kind="estimated" id="stk-kept"><span class="tag">estimate</span><span class="val num">~${stk.keptPct}</span><span class="unit">%</span></span>
+          <p class="what">of the file stays out of the chat in the end. In about ${stk.backOfTen} of 10 clamps the agent reads most of the file back.</p>
+        </div>
+        <p class="src label"><strong>STK &middot; Session Token Killer &#8594;</strong></p>
       </a>`,
   "index.html"
 );
@@ -141,8 +148,8 @@ guide = patchJsonLd(guide, (node, type) => {
 guide = replaceBlock(
   guide,
   "guide-hero-caveman",
-  `      <div class="stat">
-        <span class="badge">Estimate</span>
+  `      <div class="figcell">
+        <span class="label figname">Estimate</span>
         <span class="fig fig-e" data-figure data-kind="estimated"><span class="tag">estimate</span><span class="val num">~${prosePct}</span><span class="unit">%</span></span>
         <p class="what">of what the agent writes is reply text, with caveman mode on. The saving from the style is not measured.</p>
       </div>`,

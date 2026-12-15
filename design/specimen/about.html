@@ -7,7 +7,7 @@
 <meta name="description" content="How savetokens.tips labels its token-saving figures: what counts as measured, how estimates are marked, and a dated list of corrections.">
 <meta name="author" content="Ryan">
 <link rel="canonical" href="https://savetokens.tips/about">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23F6F4EE'/%3E%3Ctext x='8' y='12' font-family='monospace' font-size='9' font-weight='600' text-anchor='middle' fill='%2316171A'%3EST%3C/text%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23FDF1DC'/%3E%3Ctext x='8' y='12' font-family='monospace' font-size='9' font-weight='600' text-anchor='middle' fill='%2315161C'%3EST%3C/text%3E%3C/svg%3E">
 <meta property="og:title" content="About savetokens.tips">
 <meta property="og:description" content="How savetokens.tips labels its token-saving figures, with a dated list of corrections.">
 <meta property="og:type" content="website">
@@ -27,87 +27,91 @@
   }
 }
 </script>
-<style>
-  :root {
-    --paper:    #F6F4EE;
-    --ink:      #16171A;
-    --graphite: #55585E;
-    --rule:     #C9C7BE;
-    --font-sans: "IBM Plex Sans", -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-    --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Consolas, "Liberation Mono", monospace;
-  }
-  @media (prefers-color-scheme: dark) {
-    :root:not([data-theme="light"]) {
-      --paper:    #141519;
-      --ink:      #ECEAE2;
-      --graphite: #A2A5AC;
-      --rule:     #3A3C41;
-    }
-  }
-  :root[data-theme="dark"] {
-    --paper:    #141519;
-    --ink:      #ECEAE2;
-    --graphite: #A2A5AC;
-    --rule:     #3A3C41;
-  }
-  * { box-sizing: border-box; }
-  html { font-size: 21px; -webkit-text-size-adjust: 100%; }
-  body {
-    margin: 0;
-    background: var(--paper);
-    color: var(--ink);
-    font-family: var(--font-sans);
-    font-size: 0.9375rem;
-    line-height: 1.5;
-    -webkit-font-smoothing: antialiased;
-  }
-  .sheet { max-width: 72ch; margin: 0 auto; padding: 24px 24px 64px; }
-  h1 {
-    font-family: var(--font-mono);
-    font-size: 1.5rem;
-    font-weight: 600;
-    border-bottom: 2px solid var(--ink);
-    padding-bottom: 12px;
-    margin: 0 0 16px;
-  }
-  h2 { font-size: 1rem; font-weight: 600; margin: 28px 0 8px; }
-  p { margin: 0 0 12px; }
-  a { color: var(--ink); text-decoration-thickness: 1px; text-underline-offset: 2px; }
-  .meta { font-family: var(--font-mono); font-size: 0.6875rem; color: var(--graphite); }
-</style>
+<link rel="preload" href="/assets/fonts/archivo-latin-standard-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/jetbrains-mono-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/site.css">
 <script>
-  // Apply the manual theme stored by the Invert button on the other pages,
-  // before first paint. System preference still rules when nothing is stored.
+  // Before first paint: apply the stored manual theme (system preference rules
+  // when nothing is stored), and give each plate the crop for this screen width.
   (function () {
     try {
       var t = localStorage.getItem('theme');
       if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t);
     } catch (e) {}
+    window.__vb = function (svg) {
+      try {
+        var mq = window.matchMedia('(max-width: 639px)');
+        var set = function () { svg.setAttribute('viewBox', svg.getAttribute(mq.matches ? 'data-vb-s' : 'data-vb')); };
+        set();
+        if (mq.addEventListener) mq.addEventListener('change', set); else mq.addListener(set);
+      } catch (e) {}
+    };
   })();
 </script>
+<script src="/assets/plates.js" defer></script>
 </head>
 <body>
-<main class="sheet">
-  <h1>About savetokens.tips</h1>
-  <p class="meta"><a href="/">Back to the home page</a> · <a href="/guide">Practical token-saving guide</a>.</p>
 
-  <h2>What this site is</h2>
-  <p>savetokens.tips documents token-saving techniques for AI coding agents, Claude Code and Codex, plus a practical guide to the daily habits. Most tips carry no figure. A figure appears only where a source exists, and it states that source and its date.</p>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="/">savetokens<span>.tips</span></a>
+    <nav class="toc" id="site-toc" aria-label="Site pages">
+      <a href="/#numbers">The tests</a>
+      <a href="/stk">STK</a>
+      <a href="/guide" class="guide-link">Guide &#8594;</a>
+    </nav>
+    <div class="tools">
+      <button type="button" class="toolbtn" id="themebtn" aria-label="Toggle light or dark rendering">Invert</button>
+      <button type="button" class="toolbtn menubtn" id="menubtn" aria-expanded="false" aria-controls="site-toc">Menu</button>
+    </div>
+  </div>
+</header>
 
-  <h2>How the figures are labelled</h2>
-  <p>"Measured" on this site means a figure from the author's own logs with a real before-and-after on the bill. No figure meets that today, so the site prints none in the measured style.</p>
-  <p>Estimates carry no before-and-after on the bill. They print with a leading tilde, are labelled as estimates, and are never dressed as measurements. Figures from other people's tests are quoted as plain text with their conditions and a link.</p>
+<main class="about">
+  <div class="strip"><span class="strip-inner"><span>About</span><span>How the figures are labelled</span><span>Corrections</span></span></div>
+  <div class="lead">
+    <h1 class="wide">About savetokens.tips</h1>
+    <nav class="meta label wide" aria-label="Other pages"><a href="/">Back to the home page</a> / <a href="/guide">Practical token-saving guide</a>.</nav>
 
-  <h2>How the estimates are computed</h2>
-  <p>Caveman: characters in the agent's text blocks, converted at an assumed 3.5 characters per token, as a share of all output tokens in sessions with caveman mode on. Text blocks include any code shown in a reply.</p>
-  <p>STK outline size: one minus outline bytes over file bytes for each clamped read in STK's own log, median across clamps.</p>
-  <p>STK share that stays out: for each clamp found in a Claude Code session, the part of the file's lines still unread after the outline and after later reads of the same file with the Read tool, mean across clamps. A file printed by a shell command is not counted as read back, so the figure can run high. Codex sessions are not covered, and the extra turn a clamp costs is not counted.</p>
-  <p>None of these is a saving on the bill. Counts and the snapshot date are in the home page footer.</p>
+    <section class="sub">
+      <h2>What this site is</h2>
+      <div>
+        <p>savetokens.tips documents token-saving techniques for AI coding agents, Claude Code and Codex, plus a practical guide to the daily habits. Most tips carry no figure. A figure appears only where a source exists, and it states that source and its date.</p>
+      </div>
+    </section>
 
-  <h2>Corrections</h2>
-  <p>2026-12-15: the estimate that caveman mode saves about 50 percent of tokens is withdrawn. It assumed a 2x baseline and counted every output token as prose. The site now reports the share of output that is reply text in sessions with caveman on. The saving itself is not measured.</p>
-  <p>2026-12-15: RTK counter readings (<code>rtk gain</code>) are withdrawn as measured savings. The counter reports how much shell output RTK removed, not the bill, and independent tests found no saving they could tell apart from noise. See <a href="/#numbers">what the tests found</a>.</p>
+    <section class="sub">
+      <h2>How the figures are labelled</h2>
+      <div>
+        <p>"Measured" on this site means a figure from the author's own logs with a real before-and-after on the bill. No figure meets that today, so the site prints none in the measured style.</p>
+        <p>Estimates carry no before-and-after on the bill. They print with a leading tilde, are labelled as estimates, and are never dressed as measurements. Figures from other people's tests are quoted as plain text with their conditions and a link.</p>
+      </div>
+    </section>
 
+    <section class="sub">
+      <h2>How the estimates are computed</h2>
+      <div>
+        <p>Caveman: characters in the agent's text blocks, converted at an assumed 3.5 characters per token, as a share of all output tokens in sessions with caveman mode on. Text blocks include any code shown in a reply.</p>
+        <p>STK outline size: one minus outline bytes over file bytes for each clamped read in STK's own log, median across clamps.</p>
+        <p>STK share that stays out: for each clamp found in a Claude Code session, the part of the file's lines still unread after the outline and after later reads of the same file with the Read tool, mean across clamps. A file printed by a shell command is not counted as read back, so the figure can run high. Codex sessions are not covered, and the extra turn a clamp costs is not counted.</p>
+        <p>None of these is a saving on the bill. Counts and the snapshot date are in the home page footer.</p>
+      </div>
+    </section>
+
+    <section class="sub">
+      <h2>Corrections</h2>
+      <div>
+        <p>2026-12-15: the estimate that caveman mode saves about 50 percent of tokens is withdrawn. It assumed a 2x baseline and counted every output token as prose. The site now reports the share of output that is reply text in sessions with caveman on. The saving itself is not measured.</p>
+        <p>2026-12-15: RTK counter readings (<code>rtk gain</code>) are withdrawn as measured savings. The counter reports how much shell output RTK removed, not the bill, and independent tests found no saving they could tell apart from noise. See <a href="/#numbers">what the tests found</a>.</p>
+      </div>
+    </section>
+  </div>
+
+  <footer class="footer">
+    <div class="scale"></div>
+    <p><a href="/">savetokens.tips</a> / <a href="/guide">Practical token-saving guide</a> / <a href="https://fullbuild.ai"><strong>fullbuild.ai</strong></a></p>
+  </footer>
 </main>
+
 </body>
 </html>

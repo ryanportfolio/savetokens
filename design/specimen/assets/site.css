@@ -1,0 +1,747 @@
+/* savetokens.tips shared stylesheet.
+   One ink on cream paper, one cobalt for the machines, green reserved for
+   measured figures (none qualifies today, so nothing uses it).
+   Type: one grotesque with a width axis plus one monospace. To swap the pair,
+   change the two --font-* variables and the @font-face blocks below. */
+
+@font-face {
+  font-family: "Archivo";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
+  src: url(/assets/fonts/archivo-latin-standard-normal.woff2) format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "JetBrains Mono";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 800;
+  src: url(/assets/fonts/jetbrains-mono-latin-wght-normal.woff2) format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+:root {
+  --paper:    #FDF1DC;
+  --ink:      #15161C;
+  --graphite: #595B62;
+  --rule:     #D8C9AE;
+  --faint:    #F6E8D0;
+  --measured: #147A5C;
+  --machine:  #0A3FCF;
+
+  /* Plates are prints: these three stay the same in both themes. */
+  --print:        #FDF1DC;
+  --print-ink:    #0B0A09;
+  --print-cobalt: #0A3FCF;
+
+  --font-sans: "Archivo", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+
+  --gutter: clamp(16px, 4.2vw, 60px);
+  --page: min(82.5rem, 100% - 2 * var(--gutter));
+  --rail: 13.5rem;
+  --col: 43rem;
+  --body: 1.0625rem;
+  --display: clamp(3.25rem, 1.6rem + 3.4vw, 4.25rem);
+  --label: 0.75rem;
+  --stretch: 100%;
+}
+/* Three sizes only: display, body, mono label. Display stays at least three
+   times the body size at every width. */
+@media (min-width: 1100px) { :root { --body: 1.125rem; } }
+@media (max-width: 1099px) { :root { --stretch: 86%; } }
+@media (max-width: 639px)  { :root { --stretch: 70%; --body: 1rem; --label: 0.71875rem; } }
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper:    #141519;
+    --ink:      #ECEAE2;
+    --graphite: #A2A5AC;
+    --rule:     #3A3C41;
+    --faint:    #1E2025;
+    --measured: #3FB489;
+    --machine:  #6A8DFF;
+  }
+}
+:root[data-theme="dark"] {
+  --paper:    #141519;
+  --ink:      #ECEAE2;
+  --graphite: #A2A5AC;
+  --rule:     #3A3C41;
+  --faint:    #1E2025;
+  --measured: #3FB489;
+  --machine:  #6A8DFF;
+}
+
+* { box-sizing: border-box; }
+html { font-size: 100%; -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: var(--body);
+  line-height: 1.55;
+  font-variant-numeric: lining-nums;
+  -webkit-font-smoothing: antialiased;
+}
+.num, td.n, .val, .unit, code, pre, kbd { font-variant-numeric: tabular-nums lining-nums; }
+
+a { color: var(--ink); text-decoration-thickness: 1px; text-underline-offset: 0.16em; }
+a:hover { text-decoration-thickness: 2px; }
+a:focus-visible, button:focus-visible, [tabindex]:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+p { margin: 0 0 0.9em; }
+strong { font-weight: 700; }
+s { text-decoration-thickness: 2px; }
+code {
+  font-family: var(--font-mono);
+  font-size: 0.875em;
+  background: var(--faint);
+  padding: 0.08em 0.32em;
+}
+.wrap { width: var(--page); margin-inline: auto; }
+
+/* Mono label: the one small level. Spaced capitals, slashes between facts. */
+.label, .strip, nav.toc a, .toolbtn, .brand, .evbtn, table.plain th, .tag-caps, .footer, .copybtn, .cb-label {
+  font-family: var(--font-mono);
+  font-size: var(--label);
+  line-height: 1.5;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.label { color: var(--graphite); font-weight: 500; margin: 0; }
+
+/* Display: one size for the page title and every section title. */
+h1, .section > h2 {
+  font-family: var(--font-sans);
+  font-size: var(--display);
+  font-stretch: var(--stretch);
+  font-weight: 800;
+  line-height: 0.98;
+  letter-spacing: -0.028em;
+  margin: 0;
+  text-wrap: balance;
+}
+h3 { font-size: 1em; font-weight: 700; line-height: 1.3; margin: 0; }
+
+/* ---------- Top bar ---------- */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: var(--paper);
+  border-bottom: 1px solid var(--ink);
+}
+.topbar-inner {
+  width: var(--page);
+  margin-inline: auto;
+  min-height: 3.5rem;
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+}
+.brand {
+  font-size: 0.875rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: none;
+  text-decoration: none;
+  white-space: nowrap;
+  margin-right: auto;
+}
+nav.toc { display: flex; gap: 0.25rem; }
+nav.toc a {
+  color: var(--graphite);
+  font-weight: 500;
+  text-decoration: none;
+  padding: 0.5rem 0.7rem;
+  white-space: nowrap;
+  border-bottom: 2px solid transparent;
+}
+nav.toc a:hover { color: var(--ink); }
+nav.toc a.active { color: var(--ink); border-bottom-color: var(--ink); }
+nav.toc a.guide-link { color: var(--ink); }
+.tools { display: flex; gap: 0.5rem; }
+.toolbtn, .evbtn, .copybtn {
+  color: var(--ink);
+  background: transparent;
+  border: 1px solid var(--ink);
+  border-radius: 0;
+  font-weight: 500;
+  padding: 0.4rem 0.7rem;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.toolbtn:hover, .evbtn:hover, .copybtn:hover { background: var(--faint); }
+/* Cobalt marks a control that drives a machine: here, the pause being held. */
+.toolbtn[aria-pressed="true"], .evbtn.is-firing {
+  background: var(--machine);
+  border-color: var(--machine);
+  color: var(--paper);
+}
+.menubtn { display: none; }
+@media (max-width: 899px) {
+  .topbar-inner { position: relative; gap: 0.5rem; }
+  .menubtn { display: inline-block; }
+  nav.toc {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: calc(-1 * var(--gutter));
+    right: calc(-1 * var(--gutter));
+    flex-direction: column;
+    gap: 0;
+    padding: 0 var(--gutter) 0.75rem;
+    background: var(--paper);
+    border-top: 1px solid var(--ink);
+    border-bottom: 1px solid var(--ink);
+  }
+  nav.toc.open { display: flex; }
+  nav.toc a { padding: 0.85rem 0; border-bottom: 1px solid var(--rule); }
+  nav.toc a:last-child { border-bottom: 0; }
+  nav.toc a.active { border-bottom-color: var(--rule); }
+}
+@media (max-width: 639px) {
+  .brand span { display: none; }
+  .toolbtn { padding: 0.4rem 0.5rem; letter-spacing: 0.06em; }
+}
+
+/* ---------- Plate ----------
+   One inline SVG per plate. The viewBox is in the plate's own pixels, the
+   engraving is an <image>, and the live layer is drawn in the same user space,
+   so nothing in here positions a mark. CSS only sets the height of the band. */
+.plate {
+  --ar: 2.4;
+  --ar-s: 1.5;
+  margin: 0;
+  position: relative;
+  width: 100%;
+  height: clamp(15rem, min(82.5rem, 100vw - 2 * var(--gutter)) / var(--ar), max(17rem, 100vh - 21rem));
+  overflow: hidden;
+  touch-action: pan-y;
+}
+.plate svg { display: block; width: 100%; height: 100%; }
+.plate + .strip, .plate-band + .strip { border-top: 1px solid var(--ink); }
+@media (max-width: 639px) {
+  .plate { height: calc(100vw / var(--ar-s)); }
+}
+.plate .ext-paper { fill: var(--print); }
+.plate .ext-grid { fill: none; stroke-width: 1; }
+.plate .edge { fill: none; stroke: none; vector-effect: non-scaling-stroke; }
+.plate .live { mix-blend-mode: multiply; }
+.plate .ink { fill: none; stroke: var(--print-ink); stroke-width: 1.5; stroke-linejoin: miter; stroke-linecap: butt; }
+.plate .ink-fill { fill: var(--print-ink); stroke: none; }
+.plate .hair { fill: none; stroke: var(--print-ink); stroke-width: 1; }
+.plate .ring { fill: none; stroke: var(--print-cobalt); stroke-width: 2; }
+.plate [hidden] { display: none; }
+/* Dark theme: the plate is a cream print on the dark page, with a 1 px rule. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .plate .ext { display: none; }
+  :root:not([data-theme="light"]) .plate .edge { stroke: var(--graphite); stroke-width: 1; }
+}
+:root[data-theme="dark"] .plate .ext { display: none; }
+:root[data-theme="dark"] .plate .edge { stroke: var(--graphite); stroke-width: 1; }
+
+/* Facts strip under a plate. */
+.strip {
+  color: var(--ink);
+  font-weight: 500;
+  margin: 0;
+}
+.strip-inner {
+  width: var(--page);
+  margin-inline: auto;
+  padding: 0.7rem 0;
+  border-bottom: 1px solid var(--rule);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem 0.9rem;
+}
+.strip-inner > span:not(:last-child)::after { content: "/"; color: var(--graphite); margin-left: 0.9rem; }
+.strip.readline { color: var(--graphite); }
+.strip.readline .strip-inner { min-height: 2.6rem; }
+
+/* A section that opens on a plate: the band runs edge to edge under an ink rule. */
+.plate-sec { margin-top: 6rem; scroll-margin-top: 3.5rem; }
+.plate-sec > .plate { border-top: 1px solid var(--ink); box-sizing: content-box; }
+.plate-sec > .section { margin-top: 3.5rem; }
+
+/* ---------- Hero ---------- */
+.hero-head {
+  width: var(--page);
+  margin: 2.25rem auto 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 24rem);
+  gap: 2rem 3.5rem;
+  align-items: end;
+}
+.hero-head .lede { color: var(--graphite); margin: 1.1rem 0 0; max-width: 34rem; }
+.hero-head .lede strong { color: var(--ink); }
+@media (max-width: 1023px) { .hero-head { grid-template-columns: 1fr; align-items: start; margin-top: 1.5rem; } }
+
+/* Panel of machine controls and the live readout beside them. */
+.panel { border-top: 1px solid var(--ink); padding-top: 0.75rem; }
+.panel .label { color: var(--ink); }
+.evrow { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0.6rem 0 0; }
+.evbtn { text-transform: none; letter-spacing: 0.04em; font-weight: 600; padding: 0.6rem 0.9rem; flex: 1 1 auto; text-align: center; }
+.readout {
+  margin: 0.9rem 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  border-top: 1px solid var(--rule);
+  font-family: var(--font-mono);
+  font-size: var(--label);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.readout dt, .readout dd { margin: 0; padding: 0.38rem 0; border-bottom: 1px solid var(--rule); }
+.readout dt { color: var(--graphite); padding-right: 1.25rem; white-space: nowrap; }
+.readout dt .ch { color: var(--ink); display: inline-block; min-width: 1.4em; }
+.readout dd { color: var(--ink); font-weight: 600; text-align: right; white-space: nowrap; }
+.readout-cap { margin: 0.5rem 0 0; }
+
+/* ---------- Section frame ----------
+   Three tracks: a rail for the section label, the narrow text column, and a
+   margin for notes. Plates, tables and titles run the full width. */
+.section, .lead {
+  width: var(--page);
+  margin: 6rem auto 0;
+  display: grid;
+  grid-template-columns: var(--rail) minmax(0, var(--col)) minmax(0, 1fr);
+  column-gap: 2.5rem;
+  scroll-margin-top: 4.5rem;
+}
+.lead { margin-top: 2.75rem; }
+.section > *, .lead > * { grid-column: 2; min-width: 0; }
+.section > .wide, .lead > .wide, .section > h2, .section > .scale { grid-column: 1 / -1; }
+.section > .rail, .lead > .rail { grid-column: 1; }
+.section > .margin, .lead > .margin { grid-column: 3; }
+.section.has-plate { margin-top: 5rem; }
+@media (max-width: 1099px) {
+  .section, .lead { grid-template-columns: minmax(0, 1fr); margin-top: 4.25rem; }
+  .lead { margin-top: 2rem; }
+  .section > *, .lead > *, .section > .rail, .lead > .rail, .section > .margin, .lead > .margin { grid-column: 1; }
+  .section > .rail, .lead > .rail { margin-bottom: 0.75rem; }
+  .section > .margin { justify-self: start; margin-top: 0.75rem; }
+}
+
+/* Section rule: a steel-rule scale. Ticks every 8 px, a long tick every 40. */
+.scale {
+  height: 15px;
+  border-top: 2px solid var(--ink);
+  color: var(--ink);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='13'%3E%3Cpath d='M.5 0v11M8.5 0v4M16.5 0v4M24.5 0v4M32.5 0v4' stroke='%2315161C' stroke-width='1' fill='none'/%3E%3C/svg%3E");
+  background-repeat: repeat-x;
+  background-position: 0 0;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .scale { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='13'%3E%3Cpath d='M.5 0v11M8.5 0v4M16.5 0v4M24.5 0v4M32.5 0v4' stroke='%23ECEAE2' stroke-width='1' fill='none'/%3E%3C/svg%3E"); }
+}
+:root[data-theme="dark"] .scale { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='13'%3E%3Cpath d='M.5 0v11M8.5 0v4M16.5 0v4M24.5 0v4M32.5 0v4' stroke='%23ECEAE2' stroke-width='1' fill='none'/%3E%3C/svg%3E"); }
+.section > .seclabel { grid-column: 1 / -1; display: flex; gap: 0.9rem; color: var(--ink); margin: 0.5rem 0 1.5rem; }
+.seclabel span + span::before { content: "/"; color: var(--graphite); margin-right: 0.9rem; }
+.section > h2 { margin-bottom: 2rem; max-width: 20ch; }
+.section > h2.long { max-width: 26ch; }
+.section h3 { margin: 1.75rem 0 0.4rem; }
+
+.prose > :last-child, .margin > :last-child { margin-bottom: 0; }
+.prose ul, .qa-a ul { list-style: none; margin: 0 0 0.9em; padding: 0; }
+.prose li, .qa-a li { position: relative; padding: 0.55rem 0 0.55rem 1.6rem; border-top: 1px solid var(--rule); }
+.prose ul > li:last-child, .qa-a ul > li:last-child { border-bottom: 1px solid var(--rule); }
+.prose li::before, .qa-a li::before, .rows .row::before {
+  content: "";
+  position: absolute;
+  left: 0.1rem;
+  top: 1.05rem;
+  width: 0.5rem;
+  height: 0.5rem;
+  background: var(--ink);
+}
+.note { color: var(--graphite); }
+.rail .label + .label { margin-top: 0.3rem; }
+
+/* ---------- Notice (the correction) ---------- */
+.notice {
+  border: 2px solid var(--ink);
+  display: grid;
+  grid-template-columns: var(--rail) minmax(0, 1fr);
+  column-gap: 2.5rem;
+  padding: 1.25rem 1.5rem 1.35rem;
+}
+.notice .label { color: var(--ink); font-weight: 700; padding-top: 0.25rem; }
+.notice-body { max-width: 52rem; }
+.notice-body > :last-child { margin-bottom: 0; }
+.notice.quiet { border-width: 1px; }
+@media (max-width: 1099px) {
+  .notice { grid-template-columns: 1fr; padding: 1rem 1.1rem 1.1rem; row-gap: 0.5rem; }
+}
+
+/* ---------- Figures: number drums ----------
+   An estimate prints gray in a drum window, with its tilde. Never green. */
+.figs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border-top: 1px solid var(--ink);
+  border-bottom: 1px solid var(--rule);
+}
+.figs.single { grid-template-columns: minmax(0, 1fr); }
+.figcell, a.figlink {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+  padding: 1.1rem 1.5rem 1.25rem 0;
+}
+a.figlink { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-column: span 2; padding: 0; }
+a.figlink > .figcell { border-left: 1px solid var(--rule); padding-left: 1.5rem; }
+a.figcell:hover, a.figlink:hover { background: var(--faint); }
+.figcell .what { margin: 0.7rem 0 0; color: var(--ink); }
+.figcell .src { margin: 0.7rem 0 0; }
+.figcell .src strong { font-weight: 500; text-decoration: underline; text-underline-offset: 0.2em; }
+.figlink .src { grid-column: 1 / -1; border-left: 1px solid var(--rule); padding: 0 1.5rem 1.1rem; margin: 0; }
+.figname { display: block; color: var(--ink); margin-bottom: 0.65rem; }
+.fig { white-space: nowrap; }
+.fig .tag { position: absolute; left: -9999px; }
+.fig-m .val { color: var(--measured); }
+.fig-e .val, .fig-s .val, .fig-e .unit, .fig-s .unit { color: var(--graphite); }
+.figcell .fig, .drum {
+  display: inline-flex;
+  align-items: stretch;
+  font-family: var(--font-mono);
+  font-weight: 600;
+  border: 1px solid var(--ink);
+  background: var(--faint);
+  line-height: 1;
+}
+.figcell .fig .val, .figcell .fig .unit { display: flex; align-items: center; padding: 0.55rem 0.6rem; letter-spacing: 0.32em; margin-right: -0.32em; }
+.figcell .fig .unit { border-left: 1px solid var(--rule); letter-spacing: 0; margin-right: 0; color: var(--graphite); }
+.figcell .fig .val .cell { display: inline-block; }
+p .fig { font-family: var(--font-mono); font-weight: 600; }
+@media (max-width: 899px) {
+  .figs { grid-template-columns: 1fr; }
+  a.figlink { grid-template-columns: 1fr; grid-column: auto; }
+  a.figlink > .figcell { border-left: 0; padding-left: 0; }
+  .figlink .src { border-left: 0; padding-left: 0; }
+  .figcell, a.figlink > .figcell { border-top: 1px solid var(--rule); }
+  .figs > .figcell:first-child { border-top: 0; }
+}
+
+/* Counts beside a title: mono numerals at display size, a label under each. */
+.tally { display: flex; align-items: flex-end; justify-content: flex-end; margin: 0; }
+.tally div { padding: 0 1.6rem; border-left: 1px solid var(--ink); text-align: center; }
+.tally div:first-child { border-left: 0; padding-left: 0; }
+.tally div:last-child { padding-right: 0; }
+.tally dt { order: 2; margin-top: 0.5rem; }
+.tally div { display: flex; flex-direction: column; }
+.tally dd { margin: 0; font-family: var(--font-mono); font-size: var(--display); line-height: 0.9; font-weight: 400; }
+.titlerow { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 1.5rem 3rem; align-items: end; margin-bottom: 2rem; }
+.titlerow h2 { font-family: var(--font-sans); font-size: var(--display); font-stretch: var(--stretch); font-weight: 800; line-height: 0.98; letter-spacing: -0.028em; margin: 0; text-wrap: balance; }
+@media (max-width: 1023px) {
+  .titlerow { grid-template-columns: 1fr; }
+  .tally { justify-content: flex-start; }
+  .tally div { padding: 0 1rem; }
+}
+
+/* ---------- Rows: ruled lists with a square marker ---------- */
+.rows { border-top: 1px solid var(--ink); }
+.rows .row {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.25rem 2rem;
+  align-items: baseline;
+  padding: 0.85rem 0 0.9rem 1.6rem;
+  border-bottom: 1px solid var(--rule);
+  color: inherit;
+  text-decoration: none;
+}
+.rows a.row:hover { background: var(--faint); }
+.rows .row .meta { color: var(--graphite); text-align: right; }
+.rows .row p { margin: 0; }
+.rows .row strong a { text-decoration-thickness: 1px; }
+@media (max-width: 639px) {
+  .rows .row { grid-template-columns: 1fr; }
+  .rows .row .meta { text-align: left; overflow-wrap: anywhere; }
+}
+
+/* ---------- Tables: grids ruled with 1 px lines ---------- */
+.tablewrap { overflow-x: auto; border-top: 1px solid var(--ink); border-bottom: 1px solid var(--ink); margin: 2rem 0 1.5rem; }
+.section > .margin { align-self: start; justify-self: end; }
+table.plain { border-collapse: collapse; width: 100%; min-width: 46rem; }
+table.plain td:first-child { min-width: 14.5rem; }
+table.techs td:first-child { min-width: 22rem; }
+table.plain th, table.plain td { text-align: left; padding: 0.7rem 1rem 0.75rem; border-bottom: 1px solid var(--rule); border-left: 1px solid var(--rule); vertical-align: top; }
+table.plain th:first-child, table.plain td:first-child { border-left: 0; padding-left: 1.6rem; position: relative; }
+table.plain tbody tr:last-child td { border-bottom: 0; }
+table.plain th { color: var(--graphite); font-weight: 500; white-space: nowrap; border-bottom-color: var(--ink); }
+table.plain td.n, table.plain td.cmd, table.plain td.mode { font-family: var(--font-mono); font-size: 0.9375em; white-space: nowrap; }
+table.plain td.cmd, table.plain td.mode { font-weight: 600; }
+table.plain td.cost { font-weight: 600; text-align: right; }
+table.plain th.cost { text-align: right; }
+table.plain td.note { color: var(--graphite); min-width: 16rem; }
+table.plain tbody td:first-child::before {
+  content: "";
+  position: absolute;
+  left: 0.1rem;
+  top: 1.2rem;
+  width: 0.5rem;
+  height: 0.5rem;
+  background: var(--ink);
+}
+/* A row linked to its dot on the chart: the marker and a ring turn cobalt. */
+table.plain tr.is-linked td { background: var(--faint); }
+table.plain tr.is-linked td:first-child::before { background: var(--machine); }
+table.plain tr.row-m td:first-child::before { background: var(--measured); }
+@media (max-width: 767px) {
+  .tablewrap { border: 0; overflow: visible; }
+  table.plain { min-width: 0; }
+  table.plain thead { position: absolute; left: -9999px; }
+  table.plain, table.plain tbody, table.plain tr, table.plain td { display: block; width: 100%; }
+  table.plain tr { border-top: 1px solid var(--ink); padding: 0.4rem 0 0.9rem; }
+  table.plain td, table.plain td:first-child { border: 0; padding: 0.3rem 0 0.3rem 1.6rem; white-space: normal; text-align: left; min-width: 0; }
+  table.plain td.cost { text-align: left; }
+  table.plain tbody td::before, table.plain tbody td:first-child::before {
+    content: attr(data-label);
+    position: static;
+    display: block;
+    width: auto;
+    height: auto;
+    background: none;
+    font-family: var(--font-mono);
+    font-size: var(--label);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--graphite);
+    font-weight: 500;
+  }
+  table.plain tbody td:first-child::after {
+    content: "";
+    position: absolute;
+    left: 0.1rem;
+    top: 0.75rem;
+    width: 0.5rem;
+    height: 0.5rem;
+    background: var(--ink);
+  }
+  table.plain tr.is-linked td:first-child::after { background: var(--machine); }
+}
+
+/* ---------- Stamp ---------- */
+.notrec, .stamp {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: var(--label);
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink);
+  border: 3px double var(--ink);
+  padding: 0.28rem 0.6rem 0.24rem;
+  transform: rotate(-2deg);
+  white-space: nowrap;
+}
+.stamp { padding: 0.7rem 1.1rem 0.6rem; transform: rotate(-4deg); white-space: normal; text-align: center; margin: 0.75rem 0 0.5rem; max-width: 17rem; }
+.stamp small { display: block; font-size: var(--label); font-weight: 500; letter-spacing: 0.1em; margin-top: 0.3rem; }
+
+/* ---------- Signal chain (the RTK block diagram) ---------- */
+.blockdiag {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 2.5rem minmax(0, 1fr) 2.5rem minmax(0, 1fr);
+  align-items: stretch;
+  font-family: var(--font-mono);
+  font-size: var(--label);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  margin: 1.5rem 0;
+}
+.blockdiag .box { border: 1px solid var(--ink); padding: 0.75rem 0.8rem; display: flex; align-items: center; }
+.blockdiag .box.filt { border-width: 2px; background: var(--ink); color: var(--paper); font-weight: 700; }
+.blockdiag .arrow {
+  color: transparent;
+  overflow: hidden;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='12' preserveAspectRatio='none'%3E%3Cpath d='M0 6h38M33 2l5 4-5 4' stroke='%2315161C' stroke-width='1' fill='none'/%3E%3C/svg%3E") center / 100% 12px no-repeat;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .blockdiag .arrow { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='12' preserveAspectRatio='none'%3E%3Cpath d='M0 6h38M33 2l5 4-5 4' stroke='%23ECEAE2' stroke-width='1' fill='none'/%3E%3C/svg%3E"); }
+}
+:root[data-theme="dark"] .blockdiag .arrow { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='12' preserveAspectRatio='none'%3E%3Cpath d='M0 6h38M33 2l5 4-5 4' stroke='%23ECEAE2' stroke-width='1' fill='none'/%3E%3C/svg%3E"); }
+@media (max-width: 639px) {
+  .blockdiag { grid-template-columns: 1fr; }
+  .blockdiag .arrow { height: 1.75rem; background-image: none; position: relative; }
+  .blockdiag .arrow::after { content: ""; position: absolute; left: 1.25rem; top: 0; bottom: 0; border-left: 1px solid var(--ink); }
+}
+
+/* ---------- Tape strip: the way to the guide ----------
+   A length of punched tape, drawn in code. A cream print in both themes. */
+a.tapelink {
+  grid-column: 1 / -1;
+  display: block;
+  margin: 6rem 0 0;
+  color: var(--print-ink);
+  background-color: var(--print);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='14'%3E%3Ccircle cx='13' cy='7' r='2.6' fill='%230B0A09'/%3E%3C/svg%3E");
+  background-repeat: repeat-x;
+  background-position: 0 0.7rem;
+  border-top: 2px solid var(--print-ink);
+  border-bottom: 2px solid var(--print-ink);
+  text-decoration: none;
+  padding: 2.6rem 1.6rem 1.5rem;
+}
+a.tapelink:focus-visible { outline-offset: 4px; }
+.tapelink .termcmd {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: var(--display);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.04em;
+}
+.tapelink .cmdpath { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 0.12em; }
+.tapelink:hover .cmdpath { text-decoration-thickness: 6px; }
+.tapelink .prompt { color: #595B62; font-weight: 400; }
+.tapelink .termout { display: block; margin-top: 1.1rem; max-width: 46rem; }
+.tapelink .termout.dim { margin-top: 0.3rem; color: #595B62; }
+@media (max-width: 639px) { a.tapelink { padding: 2.4rem 1rem 1.25rem; } }
+
+/* ---------- FAQ and numbered tactics ---------- */
+.qa, .tactic {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: var(--rail) minmax(0, var(--col)) minmax(0, 1fr);
+  column-gap: 2.5rem;
+  padding: 1.35rem 0 1.5rem;
+  border-top: 1px solid var(--rule);
+  scroll-margin-top: 4.5rem;
+}
+.faqlist, .tactics { grid-column: 1 / -1; border-top: 1px solid var(--ink); border-bottom: 1px solid var(--ink); }
+.faqlist .qa:first-child, .tactics .tactic:first-child { border-top: 0; }
+.qa-q, .tactic-q { grid-column: 1 / 3; display: grid; grid-template-columns: var(--rail) minmax(0, 1fr); column-gap: 2.5rem; align-items: baseline; margin-bottom: 0.5rem; }
+.qa-q h3, .tactic-q h3 { margin: 0; }
+.qa-a, .tactic-a { grid-column: 2; }
+.qa-a > :last-child, .tactic-a > :last-child { margin-bottom: 0; }
+.qnum, .tnum {
+  font-family: var(--font-mono);
+  font-size: var(--label);
+  letter-spacing: 0.1em;
+  color: var(--graphite);
+  text-decoration: none;
+}
+.qnum:hover, .tnum:hover { color: var(--ink); text-decoration: underline; }
+@media (max-width: 1099px) {
+  .qa, .tactic { grid-template-columns: minmax(0, 1fr); }
+  .qa-q, .tactic-q { grid-column: 1; grid-template-columns: 2.6rem minmax(0, 1fr); column-gap: 0; }
+  .qa-a, .tactic-a { grid-column: 1; padding-left: 2.6rem; }
+}
+@media (max-width: 639px) { .qa-a, .tactic-a { padding-left: 0; } }
+
+/* ---------- Guide: moves, quick start, cache scale, copy blocks ---------- */
+.moves { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1px solid var(--ink); border-bottom: 1px solid var(--ink); }
+.move { padding: 1.1rem 1.5rem 1.3rem; border-left: 1px solid var(--rule); display: flex; flex-direction: column; gap: 0.5rem; }
+.move:first-child { border-left: 0; padding-left: 0; }
+.move .cmd { font-family: var(--font-mono); font-weight: 700; font-size: 1em; background: none; padding: 0; }
+.move .when { color: var(--graphite); }
+.move p { margin: 0; }
+@media (max-width: 899px) {
+  .moves { grid-template-columns: 1fr; }
+  .move, .move:first-child { border-left: 0; border-top: 1px solid var(--rule); padding: 1rem 0 1.1rem; }
+  .move:first-child { border-top: 0; }
+}
+.steps { list-style: none; margin: 0; padding: 0; counter-reset: step; border-top: 1px solid var(--ink); }
+.steps li {
+  counter-increment: step;
+  position: relative;
+  padding: 0.9rem 0 1rem 3.2rem;
+  border-bottom: 1px solid var(--rule);
+}
+.steps li::before {
+  content: counter(step, decimal-leading-zero);
+  position: absolute;
+  left: 0;
+  top: 1.05rem;
+  font-family: var(--font-mono);
+  font-size: var(--label);
+  letter-spacing: 0.1em;
+  color: var(--graphite);
+}
+.steps-title { margin: 0 0 0.75rem; }
+/* Cache windows as lengths on one rule, an hour across, a tick every five minutes. */
+figure.cachescale { margin: 1.5rem 0 1.75rem; border-top: 1px solid var(--ink); }
+.cs-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.45rem 1rem; padding: 0.7rem 0 0.75rem; border-bottom: 1px solid var(--rule); }
+.cs-row .label { color: var(--ink); }
+.cs-row .cs-v { font-weight: 700; text-align: right; }
+.cs-track {
+  grid-column: 1 / -1;
+  position: relative;
+  height: 9px;
+  border-left: 1px solid var(--ink);
+  background: repeat-x 0 100% / 8.3333% 5px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='5' preserveAspectRatio='none'%3E%3Cpath d='M9.5 0v5' stroke='%23595B62' stroke-width='1' vector-effect='non-scaling-stroke' fill='none'/%3E%3C/svg%3E");
+}
+.cs-track i { display: block; height: 4px; background: var(--ink); }
+.cs-track b { position: absolute; left: 50%; right: 0; top: 1px; border-top: 2px dotted var(--ink); }
+.cachescale figcaption { margin-top: 0.6rem; color: var(--graphite); }
+.rows { list-style: none; margin: 0; padding: 0; }
+.section > .after-wide { margin-top: 2rem; }
+.section > .moves, .section > .tablewrap + .notice { margin-top: 0.5rem; }
+.copyblocks { min-width: 0; }
+.quickstart .steps { grid-column: 2 / -1; max-width: 56rem; }
+.lead > h2.steps-title { color: var(--ink); padding-top: 1.05rem; }
+@media (max-width: 1099px) { .quickstart .steps { grid-column: 1; } .lead > h2.steps-title { padding-top: 0; } }
+
+/* Plate C: the tape. A cover stroke in tape cream hides the printed feed holes
+   on a run, and a row of code-drawn holes moves along the same centreline. */
+.plate .tape-cover { fill: none; stroke: #FDF1DE; stroke-width: 7.5; }
+.plate .tape-holes { fill: none; stroke: var(--print-ink); stroke-width: 3.3; stroke-linecap: round; mix-blend-mode: multiply; }
+.copyblock { border-top: 1px solid var(--ink); border-bottom: 1px solid var(--ink); margin: 1.75rem 0 0.75rem; }
+.copyhead { display: flex; align-items: center; justify-content: space-between; gap: 1rem; border-bottom: 1px solid var(--rule); padding: 0.6rem 0; }
+.cb-label { color: var(--ink); font-weight: 500; }
+.copyblock pre {
+  margin: 0;
+  padding: 1rem 0 1.1rem;
+  overflow-x: auto;
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  line-height: 1.6;
+}
+.copycap { color: var(--graphite); }
+
+/* ---------- Footer: revision strip ---------- */
+.footer {
+  width: var(--page);
+  margin: 6rem auto 0;
+  padding: 0 0 4rem;
+  color: var(--graphite);
+  text-transform: none;
+  letter-spacing: 0.01em;
+  line-height: 1.7;
+}
+.footer .scale { margin-bottom: 1rem; }
+.footer p { max-width: 62rem; margin: 0 0 0.6rem; }
+.footer a { color: var(--ink); }
+
+/* ---------- About ---------- */
+.about h1 { margin: 1rem 0 1rem; }
+.about .meta { margin: 0 0 2.5rem; color: var(--graphite); }
+.about .strip { border-top: 0; }
+.about .sub { grid-column: 1 / -1; display: grid; grid-template-columns: var(--rail) minmax(0, var(--col)) minmax(0, 1fr); column-gap: 2.5rem; border-top: 1px solid var(--rule); padding: 1.35rem 0 1.5rem; }
+.about .sub:first-of-type { border-top: 1px solid var(--ink); }
+.about .sub h2 { grid-column: 1; font-size: 1em; font-weight: 700; line-height: 1.3; margin: 0 0 0.5rem; }
+.about .sub > div { grid-column: 2; }
+.about .sub > div > :last-child { margin-bottom: 0; }
+@media (max-width: 1099px) {
+  .about .sub { grid-template-columns: 1fr; }
+  .about .sub h2, .about .sub > div { grid-column: 1; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .toolbtn, .evbtn, .copybtn, a.figcell, a.figlink, .rows a.row { transition: background-color 0.12s linear, color 0.12s linear, border-color 0.12s linear; }
+}
+@media print {
+  .topbar { position: static; }
+  .tools, .evrow { display: none; }
+}

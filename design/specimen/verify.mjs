@@ -425,6 +425,77 @@ for (const rule of [...(vercel.rewrites ?? []), ...(vercel.redirects ?? [])]) {
 }
 if (/^(?:robots\.txt|sitemap\.xml)$/m.test(deployIgnore)) errors.push(".vercelignore excludes robots.txt or sitemap.xml.");
 
+// ---------- 11. Shared assets and plates (added with the 2026-12-15 lift) ----------
+// Why this section exists: before the lift each page carried its own <style>
+// and no local files. Now the three pages share one stylesheet, one script,
+// two font files and the plate art under assets/. A missing or excluded file
+// would ship a page in fallback fonts or with an empty plate, and a remote
+// URL would break the rule that nothing is requested from another origin.
+// Nothing above this line was loosened to make room for it.
+const ASSETS_DIR = join(HERE, "assets");
+const PAGE_FILES = [["index.html", html], ["guide.html", existsSync(GUIDE_FILE) ? readFileSync(GUIDE_FILE, "utf8") : ""], ["about.html", existsSync(ABOUT_FILE) ? readFileSync(ABOUT_FILE, "utf8") : ""]];
+const cssFile = join(ASSETS_DIR, "site.css");
+const jsFile = join(ASSETS_DIR, "plates.js");
+const css = existsSync(cssFile) ? readFileSync(cssFile, "utf8") : "";
+const js = existsSync(jsFile) ? readFileSync(jsFile, "utf8") : "";
+if (!css) errors.push("assets/site.css missing.");
+if (!js) errors.push("assets/plates.js missing.");
+if (/^assets\/?$/m.test(deployIgnore)) errors.push(".vercelignore excludes assets/.");
+const localRefs = new Set();
+for (const [name, source] of PAGE_FILES) {
+  if (!source) continue;
+  // Subresources only: links in <a> may point anywhere, files the page loads may not.
+  for (const tag of source.match(/<(?:link|script|img|image|source|video|audio|iframe)\b[^>]*>/gi) ?? []) {
+    if (/\brel\s*=\s*["'](?:canonical|icon)["']/i.test(tag)) continue;
+    for (const m of tag.matchAll(/\b(?:href|src|data-href|srcset)\s*=\s*["']([^"']+)["']/gi)) {
+      const ref = m[1];
+      if (/^(?:https?:)?\/\//i.test(ref)) errors.push(`${name}: loads a file from another origin (${ref}). Fonts, art and script are served from assets/.`);
+      else if (ref.startsWith("/assets/")) localRefs.add(ref);
+    }
+    for (const m of tag.matchAll(/setAttribute\('href','([^']+)'\)/g)) localRefs.add(m[1]);
+  }
+  if (!source.includes('href="/assets/site.css"')) errors.push(`${name}: shared stylesheet /assets/site.css is not linked.`);
+  if (!source.includes('src="/assets/plates.js"')) errors.push(`${name}: shared script /assets/plates.js is not loaded.`);
+  if (/<style\b/i.test(source)) errors.push(`${name}: carries its own <style> block. Styles live in assets/site.css so the three pages stay one site.`);
+}
+for (const m of css.matchAll(/url\(\s*["']?([^"')]+)["']?\s*\)/g)) {
+  if (m[1].startsWith("data:")) continue;
+  if (/^(?:https?:)?\/\//i.test(m[1])) errors.push(`assets/site.css: loads a file from another origin (${m[1]}).`);
+  else if (m[1].startsWith("/assets/")) localRefs.add(m[1]);
+}
+for (const ref of localRefs) {
+  if (!existsSync(join(HERE, ref.replace(/^\//, "")))) errors.push(`Referenced file ${ref} does not exist under design/specimen/.`);
+}
+// Plates and their controls (the DOM contract the page script relies on).
+const countOf = (source, re) => (source.match(re) ?? []).length;
+for (const [name, source, wantPlates] of [["index.html", PAGE_FILES[0][1], ["a", "b"]], ["guide.html", PAGE_FILES[1][1], ["c"]], ["about.html", PAGE_FILES[2][1], []]]) {
+  if (!source) continue;
+  const found = [...source.matchAll(/<figure class="plate" data-plate="([abc])"/g)].map((m) => m[1]);
+  if (found.join() !== wantPlates.join()) errors.push(`${name}: expected plates [${wantPlates.join(", ")}], found [${found.join(", ")}].`);
+  const events = countOf(source, /<button\b[^>]*\bdata-event="(?:clear|compact|new)"/g);
+  const pauses = countOf(source, /<button\b[^>]*\bdata-plates-pause\b/g);
+  // Plate B is driven by the table, not by buttons, so each page with a plate carries one set of three.
+  if (events !== (wantPlates.length ? 3 : 0)) errors.push(`${name}: expected ${wantPlates.length ? 3 : 0} event buttons, found ${events}.`);
+  if (pauses !== (wantPlates.length ? 1 : 0)) errors.push(`${name}: expected ${wantPlates.length ? 1 : 0} pause control, found ${pauses}.`);
+}
+// The accent stays reserved: outside its definitions, --measured may be used
+// only by the measured value class and the measured row marker (direction 3.2).
+const measuredUses = [...css.matchAll(/([^{}]*)\{([^{}]*var\(--measured\)[^{}]*)\}/g)].map((m) => m[1].trim());
+for (const selector of measuredUses) {
+  if (!/^(?:\.fig-m \.val|table\.plain tr\.row-m td:first-child::before)$/.test(selector)) {
+    errors.push(`assets/site.css: --measured is used by "${selector}". It may colour measured values and the measured row marker only.`);
+  }
+}
+if (/#147A5C|#3FB489/i.test(js)) errors.push("assets/plates.js: carries the measured accent colour. Live marks are ink or cobalt, never green.");
+// Copy rules on the strings the lift added: the about page and the words the
+// script prints into readouts are user-visible text too.
+const aboutVisible = PAGE_FILES[2][1].replace(/<style[\s\S]*?<\/style>/gi, "").replace(/<script[\s\S]*?<\/script>/gi, "").replace(/<[^>]+>/g, " ");
+if (aboutVisible.includes(EM_DASH)) errors.push("about.html: em dash (U+2014) found in visible text.");
+if (js.includes(EM_DASH)) errors.push("assets/plates.js: em dash (U+2014) found. Readout strings are user-visible text.");
+if (!errors.some((e) => /assets|plates|event buttons|pause control|another origin|<style>|Referenced file|about\.html: em dash/.test(e))) {
+  notes.push(`Shared assets: ${localRefs.size} local files referenced and present, no file loaded from another origin, plates a and b on the home page and c on the guide, accent unused outside its two reserved selectors.`);
+}
+
 // ---------- Report ----------
 if (errors.length) {
   console.error("VERIFY FAILED:");
