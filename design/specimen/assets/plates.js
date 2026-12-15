@@ -277,17 +277,30 @@
       return s;
     }
     function writeColumn(c) {
+      // Presses made while the pens were held or flying back: each lands on the new
+      // sweep in the order it was made, a few columns apart so the marks stay apart.
+      if (pending.length && c % 6 === 0) { var late = pending.shift(); sim.fire(late); evCur.push({ c: c, kind: late }); }
       var auto = sim.step(SWEEP / N);
       if (auto) { sim.fire(auto); evCur.push({ c: c, kind: auto }); lastEvent = 'auto /compact'; }
       sim.sample(cur, c, N);
     }
+    // A press is never dropped. The readout names it at press time, and a screen
+    // reader hears it once; between sweeps it waits in line for the pen.
     function fire(kind) {
-      if (mode !== 'sweep' || filled >= N) { pending = kind; return; }
-      sim.fire(kind);
-      evCur.push({ c: filled, kind: kind });
       lastEvent = kind === 'new' ? 'new session' : '/' + kind;
+      if (mode !== 'sweep' || filled >= N) pending.push(kind);
+      else { sim.fire(kind); evCur.push({ c: filled, kind: kind }); }
+      readout();
+      say();
     }
-    var pending = null;
+    function say() {
+      if (!sayEl) return;
+      var line = 'Fired on the scope: ' + lastEvent + '.';
+      sayEl.textContent = '';
+      setTimeout(function () { sayEl.textContent = line; }, 60);
+    }
+    var pending = [];
+    var sayEl = doc.querySelector('[data-say="a"]');
 
     function seg(arr, a, b) {
       if (b - a < 1) return '';
@@ -396,7 +409,6 @@
           hasOld = true;
           filled = 0; headF = 0;
           mode = 'sweep';
-          if (pending) { var p = pending; pending = null; fire(p); }
         }
         return;
       }
@@ -406,7 +418,7 @@
     // reduced, and as the picture behind a paused or not-yet-started plate.
     function still(eventKind) {
       sim = newSim();
-      evCur = []; evOld = []; hasOld = false; lastEvent = '';
+      evCur = []; evOld = []; hasOld = false; lastEvent = ''; pending = [];
       filled = 0; headF = N; mode = 'sweep';
       for (var c = 0; c < N; c++) {
         if (eventKind && c === Math.round(N * 0.62)) { sim.fire(eventKind); evCur.push({ c: c, kind: eventKind }); lastEvent = eventKind === 'new' ? 'new session' : '/' + eventKind; }
@@ -449,6 +461,7 @@
     fig.addEventListener('pointercancel', hideCursor);
     // Keyboard: focus the plate, then the arrow keys walk the cursor across the screen.
     svg.setAttribute('tabindex', '0');
+    if (doc.getElementById('plate-a-keys')) svg.setAttribute('aria-describedby', 'plate-a-keys');
     svg.addEventListener('keydown', function (e) {
       var stepX = e.shiftKey ? 40 : 8;
       var at = cursorX === null ? X0 + Math.min(N, filled) - 1 : cursorX;
@@ -466,7 +479,7 @@
       el: fig,
       frame: frame,
       event: function (kind) {
-        if (reduce.matches) { still(kind); return; }
+        if (reduce.matches) { still(kind); say(); return; }
         fire(kind);
         if (!rafId) render(false);
       },
@@ -506,7 +519,9 @@
     if (!read.length) return null;
 
     // The scale: percent per minor grid row, the finest step on a fixed ladder
-    // that keeps every dot on the paper and inside the pen arm's reach.
+    // that keeps every dot on the paper and inside the pen arm's reach. It places
+    // the dots and is printed nowhere: the strip under the plate states the scale
+    // in words, and the six values stay in the table.
     var REACH = 88;
     var lo = Math.min.apply(null, read.map(function (d) { return d.v; }));
     var hi = Math.max.apply(null, read.map(function (d) { return d.v; }));
@@ -517,7 +532,6 @@
       if ((hi - lo) * k <= REACH && ZERO - hi * k >= TOPY + 6 && ZERO - lo * k <= FRONT - 6) { pct = LADDER[li]; break; }
     }
     var PX_PER_PCT = ROW / pct;
-    setText(doc.querySelector('[data-b-scale]'), 'One grid row is ' + pct + ' percent');
 
     while (live.firstChild) live.removeChild(live.firstChild);   // the still drawn for a page without the script
     svgEl('line', { 'data-zero': '', 'class': 'hair', x1: 475.6, y1: ZERO, x2: 1386.4, y2: ZERO }, live);
@@ -717,10 +731,15 @@
 
   /* ---------- Plate C: the tape reader ----------
      Three prints of one bench: the full loop, a short loop, an empty basket.
-     They hold the same pixels everywhere except the tape, the pile and the
-     basket, so a change of state is a hard-edged reveal that follows the tape:
-     the pile drains under a falling level line, and the loop runs out along its
-     own path. No print is ever faded over another. */
+     The full and the short print share one drawing of the basket, so the pile
+     is the full print laid over the short one a fold at a time. A fold map
+     holds, for every pixel right of the reader, the step at which the fold
+     drawn there is laid down, from the basket floor up, and the pile level
+     moves in step with the tape feed. Every edge on screen is an edge in the
+     print. The empty print draws its basket differently, so that print changes
+     in one frame, and only when the pile has gone: the short print's own tape
+     then runs out, or back in, along its path over plain paper. No print is
+     ever faded over another. */
   function plateC(fig) {
     var svg = $('svg', fig);
     var live = $('[data-live]', svg);
@@ -732,10 +751,6 @@
         g: g,
         img: $('image', g),
         ready: !!$('image', g).getAttribute('href'),
-        zone: $('[data-m="zone-' + name + '"]', svg),
-        loop: $('[data-m="loop-' + name + '"]', svg),
-        band: $('[data-m="band-' + name + '"]', svg),
-        tail: $('[data-m="tail-' + name + '"]', svg),
         runs: $$('path[data-run]', g).map(function (p) {
           return {
             el: p,
@@ -748,13 +763,23 @@
       };
     });
     if (!prints.full) return null;
-    var TOP = 150, BOT = 762;                 // level line travel, plate y
-    var ZX = 664, ZY = 60, ZH = 900;          // the zone right of the reader, and the raster's extent
-    // The loop's centreline. Left of the zone its band is wide (it lies over plain
-    // paper); inside the zone it is the width of the tape, so it carries no pile.
-    var backPath = doc.getElementById('c-back');
+    var STEPS = 110;                          // steps in the fold map
+    // Tape fed, in plate px, while a whole pile is laid, and while it is taken away. Even
+    // at the fast feed the pile loses less than a quarter of itself in a quarter second.
+    var GROW = 575, DRAIN = 330;
+    var ZX = 664;                             // the fold map starts right of the reader
+    var foldImg = $('[data-m="folds"]', svg);
+    var thr = $$('[data-thr]', svg);
+    var foldsReady = false;
+    var mk = {};                              // the parts of the short print's mask
+    ['ground', 'basket', 'exit', 'loop', 'band', 'tail'].forEach(function (k) { mk[k] = $('[data-m="' + k + '-short"]', svg); });
+    // The short print's tape. Its band is wide by the reel (a doubled strand over
+    // plain paper), narrower over the top, and the width of the tape past the reader.
+    var backPath = doc.getElementById('c-back-s');
+    var exitPath = doc.getElementById('c-exit-s');
     var bandLen = backPath ? backPath.getTotalLength() : 1;
-    var SPLIT = 1, LOOPF = 0;                 // where the loop enters the zone, and where it leaves the reel
+    var exitLen = exitPath ? exitPath.getTotalLength() : 1;
+    var SPLIT = 1, LOOPF = 0;                 // where the loop passes the reader, and where it leaves the reel
     if (backPath) {
       for (var bl = 0; bl <= bandLen; bl += 3) {
         var bp = backPath.getPointAtLength(bl);
@@ -764,23 +789,33 @@
     }
 
     var state = 'full';                       // full | short | empty: also data-state on the figure
-    var how = '';                             // which event emptied the basket: clear | new
-    // What the masks show. Full print: below its level line in the zone, and the
-    // loop between f0 and f1 of its length. Short print: above its level line, and
-    // the loop between s0 and s1. The empty print lies under both.
-    var v = { fl: TOP, f0: 0, f1: 1, sl: BOT, s0: 0, s1: 1 };
-    var masked = false;
+    var how = '';                             // the event that last shortened the loop: compact | clear | new
+    var phase = '';                           // '' at rest, 'out' while a press is carried out, 'thread' while a leader threads, 'grow' while the pile grows
+    // Which basket is drawn: 'S' the one the short and full prints share, 'E' the empty
+    // print's, 'X' while the short print's tape runs in or out over the empty print.
+    var mode = 'S';
+    // lv: how many steps of the fold map are laid (0 is the short loop alone, STEPS the
+    // whole pile). In mode X the short print shows its loop between s0 and s1 of its
+    // length, the strand from the reader up to ex of its length, and, when z is 1, the
+    // basket with the tape that lies in it.
+    var v = { lv: STEPS, s0: 0, s1: 1, ex: 1, z: 1 };
+    var busy = false;                         // a press is being carried out, or a leader is threading
+    var running = false;                      // its steps are in the queue (false while the prints still load)
     var queue = [], cur = null, rate = 1, after = null;
     var feed = 0, speed = 0, target = 46, boost = 1, hold = 0;
-    var grow = 0;
+    var rest = 0;                             // seconds the plate has stood in a shortened state
+    var midWord = '';
     var out = doc.querySelector('[data-readout="c"]');
     var outs = out ? $$('[data-c]', out) : [];
+    var sayEl = doc.querySelector('[data-say="c"]');
     var WORDS = {
       full: ['long', 'the whole session', 'overflowing'],
       short: ['short', 'a summary, then new turns', 'nearly empty'],
       clear: ['cut', 'nothing yet', 'empty'],
       'new': ['a fresh leader', 'only what you send next', 'empty']
     };
+    // What the readout says while the drawing is still on its way to a state.
+    var GOING = { compact: 'being cut', clear: 'running out', 'new': 'being lifted out' };
     var ring = svgEl('circle', { 'class': 'ring', r: 7, hidden: '' }, live);
     var blade = svgEl('circle', { 'class': 'ring', cx: 742, cy: 716, r: 34, hidden: '' }, live);
     var bladeT = 0;
@@ -795,59 +830,97 @@
 
     function words() {
       var w = WORDS[state === 'empty' ? (how || 'clear') : state];
+      if (phase === 'out') w = [GOING[how], midWord, 'emptying'];
+      else if (phase === 'thread') w = ['threading', w[1], 'empty'];
+      else if (phase === 'grow') w = ['growing', how === 'compact' ? WORDS.short[1] : 'the new turns', 'filling'];
       for (var i = 0; i < outs.length; i++) setText(outs[i], w[i]);
       fig.setAttribute('data-state', state);
+      // The button of the event that shortened the loop stays held until the pile is back.
       buttons.forEach(function (b) {
-        var k = b.getAttribute('data-event');
-        b.classList.toggle('is-held', (state === 'short' && k === 'compact') || (state === 'empty' && k === (how || 'clear')));
+        var held = state !== 'full' && b.getAttribute('data-event') === how;
+        b.classList.toggle('is-held', held);
+        b.setAttribute('aria-pressed', held ? 'true' : 'false');
       });
     }
-    function showPrint(name, on) {
-      var p = prints[name];
-      if (p) p.g.style.display = on ? '' : 'none';
+    // One line for a screen reader, once per press: the event and where it leaves the plate.
+    function say(kind) {
+      if (!sayEl) return;
+      var w = WORDS[state === 'empty' ? (how || 'clear') : state];
+      var line = (kind === 'new' ? 'New session' : '/' + kind) + '. Loop: ' + w[0] + '. Read on each turn: ' + w[1] + '. Basket: ' + w[2] + '.';
+      sayEl.textContent = '';
+      setTimeout(function () { sayEl.textContent = line; }, 60);
     }
-    function setMasked(on) {
-      masked = on;
-      ['full', 'short'].forEach(function (n) {
-        var p = prints[n];
-        if (!p) return;
-        if (on) p.g.setAttribute('mask', 'url(#c-m-' + n + ')'); else p.g.removeAttribute('mask');
-      });
-    }
-    function bandAttrs(p, a, b) {
-      // Show the loop between fractions a and b of its length: one dash, the rest gap.
-      // Three widths along the loop: the doubled strand by the reel, the single
-      // strand over plain paper, and the strand inside the zone.
-      var loop0 = Math.min(a, LOOPF), loop1 = Math.min(b, LOOPF);
-      var main0 = clamp(a, LOOPF, SPLIT), main1 = clamp(b, LOOPF, SPLIT);
-      var tail0 = Math.max(a, SPLIT), tail1 = Math.max(b, SPLIT);
-      function dash(el, x0, x1) {
-        if (!el) return;
-        if (x1 - x0 <= 0.0005) { el.setAttribute('visibility', 'hidden'); return; }
-        el.removeAttribute('visibility');
-        el.setAttribute('stroke-dasharray', '0 ' + (x0 * bandLen).toFixed(1) + ' ' + ((x1 - x0) * bandLen).toFixed(1) + ' ' + (bandLen * 2).toFixed(0));
+    // While a change runs the figure is marked busy, for assistive technology and for
+    // tools: aria-busy, and a Web Animation that lasts as long as the change does.
+    var mark = null;
+    function setBusy(on) {
+      busy = on;
+      if (on) {
+        fig.setAttribute('aria-busy', 'true');
+        if (!mark && fig.animate) mark = fig.animate([], { duration: 6e5 });
+      } else {
+        fig.removeAttribute('aria-busy');
+        if (mark) { mark.cancel(); mark = null; }
       }
-      dash(p.loop, loop0, loop1);
-      dash(p.band, main0, main1);
-      dash(p.tail, tail0, tail1);
     }
-    function applyMasks() {
-      var f = prints.full, s = prints.short;
-      if (f && f.zone) { f.zone.setAttribute('y', v.fl.toFixed(1)); f.zone.setAttribute('height', Math.max(0, ZY + ZH - v.fl).toFixed(1)); bandAttrs(f, v.f0, v.f1); }
-      if (s && s.zone) { s.zone.setAttribute('y', ZY); s.zone.setAttribute('height', Math.max(0, v.sl - ZY).toFixed(1)); bandAttrs(s, v.s0, v.s1); }
+    function show(p, on) {
+      if (p && p.on !== on) { p.on = on; p.g.style.display = on ? '' : 'none'; }
     }
-    // The steady picture of a state: one print, no mask.
-    function settle() {
-      setMasked(false);
-      showPrint('full', state === 'full');
-      showPrint('short', state === 'short');
-      showPrint('empty', state === 'empty');
-      cur = null; queue = []; rate = 1; boost = 1;
+    function maskOf(p, id) {
+      if (!p || p.mask === id) return;
+      p.mask = id;
+      if (id) p.g.setAttribute('mask', 'url(#' + id + ')'); else p.g.removeAttribute('mask');
+    }
+    // Show a path between fractions x0 and x1 of its length: one dash, the rest gap.
+    function dash(el, x0, x1, len) {
+      if (!el) return;
+      if (x1 - x0 <= 0.0005) { el.setAttribute('visibility', 'hidden'); return; }
+      el.removeAttribute('visibility');
+      el.setAttribute('stroke-dasharray', '0 ' + (x0 * len).toFixed(1) + ' ' + ((x1 - x0) * len).toFixed(1) + ' ' + (len * 2 + 99).toFixed(0));
+    }
+    var shownT = -1;
+    function draw() {
+      var f = prints.full, s = prints.short, e = prints.empty;
+      if (mode === 'S') {
+        // Without the fold map the pile cannot be laid by folds: it is there or it is not.
+        var t = foldsReady ? Math.round(v.lv) : (v.lv >= STEPS / 2 ? STEPS : 0);
+        show(e, false);
+        show(s, t < STEPS); maskOf(s, '');
+        show(f, t > 0); maskOf(f, t < STEPS ? 'c-m-full' : '');
+        if (t > 0 && t < STEPS && t !== shownT) {
+          // Map value 255 - 2 * step: everything laid by step t comes out white, the rest black.
+          shownT = t;
+          var ic = (2 * t - 253.5).toFixed(1);
+          thr.forEach(function (n) { n.setAttribute('intercept', ic); });
+        }
+      } else if (mode === 'E') {
+        show(e, true); show(s, false); show(f, false);
+      } else {
+        show(e, true); show(f, false); show(s, true); maskOf(s, 'c-m-short');
+        dash(mk.loop, Math.min(v.s0, LOOPF), Math.min(v.s1, LOOPF), bandLen);
+        dash(mk.band, clamp(v.s0, LOOPF, SPLIT), clamp(v.s1, LOOPF, SPLIT), bandLen);
+        dash(mk.tail, Math.max(v.s0, SPLIT), Math.max(v.s1, SPLIT), bandLen);
+        dash(mk.exit, 0, v.ex, exitLen);
+        if (mk.ground) mk.ground.classList.toggle('m-off', !v.z);
+        if (mk.basket) mk.basket.classList.toggle('m-off', !v.z);
+      }
+    }
+    // A change is over, or there was nothing to change: the state is what is drawn.
+    function finish() {
+      queue = []; cur = null; rate = 1; boost = 1; hold = 0; after = null; running = false;
+      state = mode === 'E' ? 'empty' : v.lv >= STEPS ? 'full' : 'short';
+      if (state === 'full') how = '';
+      else if (!how) how = state === 'short' ? 'compact' : 'clear';
+      // After /compact the short loop rests a moment; after a fresh leader it grows at once.
+      phase = state === 'short' && how !== 'compact' ? 'grow' : '';
+      setBusy(false);
       words();
+      draw();
     }
 
-    /* Variants load on the first event, or when the pointer or the focus first
-       reaches the buttons. A change never starts before both have decoded. */
+    /* The two other prints and the fold map load on the first event, or when the
+       pointer or the focus first reaches the buttons. A press is answered at once
+       in the readout and on the button; the drawing starts when all have decoded. */
     var loading = null;
     function loadOne(p) {
       return new Promise(function (resolve) {
@@ -866,8 +939,21 @@
         im.src = href;
       });
     }
+    function loadFolds() {
+      return new Promise(function (resolve) {
+        if (!foldImg) { resolve(); return; }
+        var url = foldImg.getAttribute('data-href');
+        var im = new Image();
+        im.onload = function () {
+          var set = function () { foldImg.setAttribute('href', url); foldsReady = thr.length > 0; resolve(); };
+          if (im.decode) im.decode().then(set, set); else set();
+        };
+        im.onerror = function () { resolve(); };
+        im.src = url;
+      });
+    }
     function loadVariants() {
-      if (!loading) loading = Promise.all([loadOne(prints.short), loadOne(prints.empty)]);
+      if (!loading) loading = Promise.all([loadOne(prints.short), loadOne(prints.empty), loadFolds()]);
       return loading;
     }
     var panel = buttons.length ? buttons[0].parentNode : null;
@@ -878,115 +964,181 @@
 
     function easeInOut(t) { return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
     function easeIn(t) { return t * t; }
-    function step(key, to, dur, ease) { return { key: key, to: to, dur: dur, ease: ease || easeInOut }; }
+    // A step moves one value over a time; `also` moves a second value over the first part of it.
+    function step(key, to, dur, ease, also) { return { key: key, to: to, dur: dur, ease: ease || easeInOut, also: also || null }; }
+    // A fed step moves the pile level by the tape that passes, not by the clock.
+    function fed(to, dist) { return { key: 'lv', to: to, dist: Math.max(1, dist) }; }
+    function call(fn) { return { key: 'call', to: fn, dur: 0 }; }
 
-    // Start a change from one steady state to another: stack the prints, set the
-    // masks to show the old picture exactly, then run the steps.
-    function begin(next, kind, steps, done) {
-      var from = state;
-      state = next;
-      if (next === 'empty') how = kind;
-      else how = '';
-      words();
-      if (reduce.matches) { settle(); return; }
-      showPrint('empty', true);
-      showPrint('short', from === 'short' || next === 'short');
-      showPrint('full', from === 'full' || next === 'full');
-      if (from === 'full') { v.fl = TOP; v.f0 = 0; v.f1 = 1; v.sl = BOT; v.s0 = 0; v.s1 = 1; }
-      else if (from === 'short') { v.fl = BOT; v.f0 = 0; v.f1 = 0; v.sl = BOT; v.s0 = 0; v.s1 = 1; }
-      else { v.fl = BOT; v.f0 = 0; v.f1 = 0; v.sl = TOP; v.s0 = 0; v.s1 = 0; }
-      if (from === 'full' && next === 'short') { v.f1 = 0; }     // the short print has the same loop: nothing to protect
-      setMasked(true);
-      applyMasks();
-      queue = steps.slice();
-      cur = null;
-      after = done || null;
-      rate = 1;
-      if (!rafId) { finishNow(); }
-    }
-    function finishNow() { queue = []; cur = null; settle(); if (after) { var a = after; after = null; a(); } }
     function runSteps(dt) {
-      if (!masked) return;
+      if (!running) return;
       var left = dt * rate;
       while (left > 0) {
         if (!cur) {
-          if (!queue.length) { finishNow(); return; }
+          if (!queue.length) {
+            // A press that came in during this change starts now, from the picture as it stands.
+            var a = after; after = null;
+            if (a) { a(); if (queue.length) continue; }
+            finish();
+            return;
+          }
           cur = queue.shift();
           cur.t = 0;
           if (cur.key === 'call') { cur.to(); cur = null; continue; }
           cur.from = cur.key === 'wait' ? 0 : v[cur.key];
+          if (cur.also) cur.from2 = v[cur.also.key];
+        }
+        if (cur.dist) {
+          cur.t += Math.max(speed, 0.2 * target) * left / cur.dist;
+          left = 0;
+          v.lv = cur.from + (cur.to - cur.from) * Math.min(1, cur.t);
+          if (cur.t >= 1) cur = null;
+          continue;
         }
         var use = Math.min(left, cur.dur - cur.t);
         cur.t += use; left -= use;
-        if (cur.key !== 'wait') v[cur.key] = cur.from + (cur.to - cur.from) * cur.ease(cur.dur > 0 ? cur.t / cur.dur : 1);
-        if (cur.t >= cur.dur - 1e-6) { if (cur.key !== 'wait') v[cur.key] = cur.to; cur = null; } else break;
+        var u = cur.dur > 0 ? cur.t / cur.dur : 1;
+        if (cur.key !== 'wait') v[cur.key] = cur.from + (cur.to - cur.from) * cur.ease(u);
+        if (cur.also) v[cur.also.key] = cur.from2 + (cur.also.to - cur.from2) * easeInOut(Math.min(1, u / cur.also.frac));
+        if (cur.t >= cur.dur - 1e-6) {
+          if (cur.key !== 'wait') v[cur.key] = cur.to;
+          if (cur.also) v[cur.also.key] = cur.also.to;
+          cur = null;
+        } else break;
       }
-      applyMasks();
+      draw();
+    }
+    // Carry out everything that is planned at once: no motion allowed, or no frames running.
+    function runOut() {
+      for (;;) {
+        while (cur || queue.length) {
+          var s = cur || queue.shift();
+          cur = null;
+          if (s.key === 'call') s.to();
+          else if (s.key !== 'wait') { v[s.key] = s.to; if (s.also) v[s.also.key] = s.also.to; }
+        }
+        if (!after) break;
+        var a = after; after = null; a();
+      }
+      finish();
     }
 
-    function event(kind) {
-      grow = 0;
-      loadVariants().then(function () {
-        // A change still running is run out quickly first, then this one starts.
-        if (masked) { rate = 9; var prev = after; after = function () { if (prev) prev(); fire(kind); }; return; }
-        fire(kind);
-      });
+    // A press, part one: answered at once. The readout names what is happening, the
+    // button is held, and a screen reader hears the result. The drawing follows in start().
+    function answer(kind) {
+      rest = 0;
+      var going = running;
+      var acts = kind === 'compact'
+        ? state === 'full' || (state === 'short' && !going && v.lv > 0.5)
+        : state !== 'empty' || going;
+      if (acts) {
+        if (phase !== 'out') midWord = outs[1] ? outs[1].textContent : '';
+        how = kind;
+        state = kind === 'compact' ? 'short' : 'empty';
+        phase = 'out';
+        setBusy(true);
+      } else if (kind !== 'compact') how = kind;        // an empty basket: the readout says which event left it so
+      words();
+      say(kind);
     }
-    function fire(kind) {
-      grow = 0;
-      var fast = function () { boost = 5; }, slow = function () { boost = 1; };
+    // A press, part two: the drawing, once the prints have decoded.
+    function start(kind) {
+      // A change still running is run out quickly first, then this one starts.
+      if (running) {
+        var prev = after;
+        after = function () { if (prev) prev(); plan(kind); };
+        if (reduce.matches || !rafId) runOut(); else rate = 9;
+        return;
+      }
+      plan(kind);
+      if (reduce.matches || !rafId) { runOut(); return; }
+      if (!queue.length) finish(); else { running = true; setBusy(true); draw(); }
+    }
+    function event(kind) {
+      answer(kind);
+      loadVariants().then(function () { start(kind); });
+    }
+    // The steps of an event, from the picture as it stands.
+    function plan(kind) {
+      rest = 0;
+      queue = []; cur = null; rate = 1;
+      var fast = call(function () { boost = 5; }), slow = call(function () { boost = 1; });
+      var part = v.lv / STEPS;
+      var toX = call(function () { mode = 'X'; v.s0 = 0; v.s1 = 1; v.ex = 1; v.z = 1; });
+      var toE = call(function () { mode = 'E'; });
+      var pop = call(function () { v.z = 0; });
       if (kind === 'compact') {
-        // Nothing left to shorten: the blade still drops, on a loop that is already short or cut.
-        if (state !== 'full') { bladeT = 0.6; return; }
-        // The blade drops, the tape stops, then the pile drains down to one short loop.
-        hold = 0.45; bladeT = 0.6;
-        begin('short', kind, [step('wait', 0, 0.4), step('call', fast, 0), step('fl', BOT, 1.35), step('call', slow, 0)]);
-      } else if (kind === 'clear') {
-        if (state === 'empty') { how = 'clear'; words(); return; }
-        // The loop runs out through the head: the pile drains, then the tail of
-        // the tape leaves the basket, crosses the top and passes the reel.
-        if (state === 'full') begin('empty', kind, [step('call', fast, 0), step('fl', BOT, 1.2), step('f1', 0, 0.85, easeIn), step('call', slow, 0)]);
-        else begin('empty', kind, [step('call', fast, 0), step('sl', TOP, 0.7), step('s1', 0, 0.85, easeIn), step('call', slow, 0)]);
-      } else if (kind === 'new') {
-        if (state === 'empty') { how = 'new'; words(); return; }
-        // A new session: the tape stops, the old loop is drawn out of the reader
-        // from the head end and lifted away, and a fresh leader stays in the head.
-        hold = 2.4;
-        if (state === 'full') begin('empty', kind, [step('wait', 0, 0.25), step('f0', 1, 0.95), step('fl', BOT, 1.05)]);
-        else begin('empty', kind, [step('wait', 0, 0.25), step('s0', 1, 0.95), step('sl', TOP, 0.6)]);
+        // The blade drops. With a pile to shorten, the tape stops, then runs fast while
+        // the pile is drawn off fold by fold, down to one short loop.
+        bladeT = 0.6;
+        if (mode === 'S' && v.lv > 0.5) { hold = 0.45; queue = [step('wait', 0, 0.4), fast, fed(0, DRAIN * part + 40), slow]; }
+      } else if (mode === 'S' && kind === 'clear') {
+        // The loop runs out through the head: the pile is drawn off fold by fold, the
+        // last tape leaves the basket, and its tail crosses the top and passes the reel.
+        queue = [fast];
+        if (v.lv > 0.5) queue.push(fed(0, DRAIN * part + 30));
+        queue.push(toX, pop, step('s1', 0, 0.85, easeIn, { key: 'ex', to: 0, frac: 0.35 }), slow, toE);
+      } else if (mode === 'S') {
+        // A new session: the tape stops, the pile is lifted off, the old loop is drawn
+        // out of the reader from the head end, and a fresh leader stays in the head.
+        hold = 9;
+        queue = [step('wait', 0, 0.25)];
+        if (v.lv > 0.5) queue.push(step('lv', 0, 0.3 + 1.3 * part, function (t) { return t; }));
+        queue.push(toX, step('s0', 1, 0.95), pop, step('ex', 0, 0.25), toE);
       }
     }
-    // A shortened loop grows back as the session goes on: the tape threads round
-    // the loop again, then the pile rises.
-    function growBack() {
-      if (state === 'empty') begin('short', 'grow', [step('s1', 1, 1.3), step('sl', BOT, 0.9)]);
-      else if (state === 'short') begin('full', 'grow', [step('fl', TOP, 1.8)]);
+    // An empty reader does not stay empty: a leader threads round the loop and
+    // lands in the basket, and from there the pile grows with the tape.
+    function thread() {
+      rest = 0;
+      loadVariants().then(function () {
+        if (busy || mode !== 'E') return;
+        phase = 'thread';
+        setBusy(true);
+        words();
+        queue = [
+          call(function () { mode = 'X'; v.s0 = 0; v.s1 = 0; v.ex = 0; v.z = 0; }),
+          step('s1', 1, 1.3, easeInOut, { key: 'ex', to: 1, frac: 0.4 }),
+          call(function () { mode = 'S'; v.lv = 0; v.s0 = 0; v.s1 = 1; v.ex = 1; v.z = 1; })
+        ];
+        cur = null; rate = 1; running = true;
+      });
     }
 
     function setOffsets(p) {
-      if (p && p.g.style.display !== 'none') p.runs.forEach(function (r) { r.el.style.strokeDashoffset = (-((feed * r.dir + r.s0) % r.pitch)).toFixed(2); });
+      if (p && p.on) p.runs.forEach(function (r) { r.el.style.strokeDashoffset = (-((feed * r.dir + r.s0) % r.pitch)).toFixed(2); });
     }
     function frame(dt) {
-      runSteps(dt);
       // The sprocket: the tape picks up speed and coasts down, it never jumps.
-      var want = (state === 'empty' && !masked) || hold > 0 ? 0 : target * boost;
+      var want = (mode === 'E' && !busy) || hold > 0 ? 0 : target * boost;
       speed += (want - speed) * Math.min(1, dt * 4);
       feed += speed * dt;
       if (hold > 0) hold -= dt;
+      runSteps(dt);
+      if (!busy) {
+        if (mode === 'E') {
+          rest += dt;
+          if (rest > 2) thread();
+        } else if (v.lv < STEPS) {
+          // The pile grows back with the tape: one step of the fold map for a fixed length fed.
+          rest += dt;
+          if (how !== 'compact' || rest > 2.2) {
+            if (phase !== 'grow') { phase = 'grow'; words(); }
+            v.lv = Math.min(STEPS, v.lv + speed * dt * STEPS / GROW);
+            if (v.lv >= STEPS) finish(); else draw();
+          }
+        }
+      }
       setOffsets(prints.full); setOffsets(prints.short); setOffsets(prints.empty);
       if (bladeT > 0) { bladeT -= dt; if (bladeT > 0.12) blade.removeAttribute('hidden'); else blade.setAttribute('hidden', ''); }
-      if (state !== 'full' && !masked) {
-        grow += dt;
-        if (grow > (state === 'empty' ? 6 : 10)) { grow = 0; loadVariants().then(growBack); }
-      }
     }
-    settle();
+    finish();
     setOffsets(prints.full);
 
     fig.addEventListener('pointermove', function (e) {
       var p = userPoint(svg, e);
       var s = prints[state];
-      if (!p || !s || !s.runs.length || masked) { leave(); return; }
+      if (!p || !s || !s.runs.length || busy || (mode === 'S' && v.lv > 0 && v.lv < STEPS)) { leave(); return; }
       var best = null, bd = 60 * 60;
       s.runs.forEach(function (r) {
         var len = r.len || (r.len = r.el.getTotalLength());
@@ -1011,7 +1163,7 @@
       el: fig,
       frame: frame,
       event: event,
-      onReduce: function () { if (reduce.matches) { after = null; settle(); blade.setAttribute('hidden', ''); } }
+      onReduce: function () { if (reduce.matches) { if (busy) runOut(); blade.setAttribute('hidden', ''); } }
     };
   }
 

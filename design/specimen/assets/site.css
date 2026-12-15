@@ -253,7 +253,7 @@ html:not(.js) .needs-js { display: none !important; }
    both sit on the first screen. */
 .hero > .plate[data-plate="a"] { height: clamp(15rem, min(82.5rem, 100vw - 2 * var(--gutter)) / var(--ar), max(17rem, 100vh - 25.5rem)); }
 .plate svg { display: block; width: 100%; height: 100%; }
-.plate svg:focus-visible { outline: 2px solid var(--ink); outline-offset: -4px; }
+.plate svg:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; }
 .plate + .strip, .plate-band + .strip { border-top: 1px solid var(--ink); }
 @media (max-width: 639px) {
   .plate, .hero > .plate[data-plate="a"] { height: max(15.125rem, 100vw / var(--ar-s)); }
@@ -415,7 +415,7 @@ html:not(.js) .needs-js { display: none !important; }
   padding: 1.25rem 1.5rem 1.35rem;
 }
 .notice .label { color: var(--ink); font-weight: 700; padding-top: 0.25rem; }
-.notice-body { max-width: 52rem; }
+.notice-body { max-width: 52rem; scroll-margin-top: 6.5rem; }
 .notice-body > :last-child { margin-bottom: 0; }
 .notice.quiet { border-width: 1px; }
 @media (max-width: 1099px) {
@@ -739,6 +739,15 @@ figure.cachescale { margin: 1.5rem 0 1.75rem; border-top: 1px solid var(--ink); 
 /* Reveal shapes inside the plate C masks: white shows a print, black hides it. Hard edges only. */
 .plate mask .m-on { fill: #fff; stroke: none; }
 .plate mask .m-band { fill: none; stroke: #fff; stroke-linecap: butt; stroke-linejoin: round; }
+.plate mask .m-band.m-off { stroke: #000; }
+.plate mask .m-on.m-off { fill: #000; }
+/* The arrow is drawn, not typed: neither shipped family holds an arrow glyph, so a
+   typed one came from a system font. Cap height tall, on the baseline, in the
+   weight of the letters beside it. */
+.arr { display: inline-block; width: 0.98em; height: 0.7em; vertical-align: baseline; overflow: visible; fill: none; stroke: currentColor; stroke-width: 1.25; stroke-linecap: butt; stroke-linejoin: miter; }
+strong .arr, b .arr { stroke-width: 1.6; }
+/* Read by assistive technology, not drawn: the result of an event press, and the hint for the scope's cursor keys. */
+.sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
 .copyblock { border-top: 1px solid var(--ink); border-bottom: 1px solid var(--ink); margin: 1.75rem 0 0.75rem; }
 .copyhead { display: flex; align-items: center; justify-content: space-between; gap: 1rem; border-bottom: 1px solid var(--rule); padding: 0.6rem 0; }
 .cb-label { color: var(--ink); font-weight: 500; }

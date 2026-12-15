@@ -141,7 +141,7 @@
       <a href="#how">Why</a>
       <a href="/stk">STK</a>
       <a href="#faq">FAQ</a>
-      <a href="/guide" class="guide-link">Guide &#8594;</a>
+      <a href="/guide" class="guide-link">Guide <svg class="arr" viewBox="0 0 14 10" aria-hidden="true" focusable="false"><path d="M1 5h11.5M8 1l4.5 4-4.5 4"/></svg></a>
     </nav>
     <div class="tools needs-js">
       <button type="button" class="toolbtn" data-plates-pause aria-pressed="false" aria-label="Pause the moving plates">Pause</button>
@@ -206,13 +206,15 @@
           <dt><span class="ch">4</span>Cost per turn</dt><dd data-ch="3">idle</dd>
         </dl>
         <p class="label readout-cap"><span data-readout-mode>At the pen</span> / <span data-readout-event>No event fired yet</span></p>
+        <p class="sr-only" aria-live="polite" data-say="a"></p>
+        <p class="sr-only" id="plate-a-keys">With the plate in focus, the left and right arrow keys move a cursor across the scope screen. Home and End jump to its edges, Escape hides it. The readout gives the four traces at the cursor.</p>
       </aside>
     </div>
 
     <div class="lead">
-      <div class="notice wide" id="correction">
+      <div class="notice wide">
         <p class="label">Correction notice</p>
-        <div class="notice-body">
+        <div class="notice-body" id="correction">
           <p><strong>Correction, 2026-12-15.</strong> This page showed <s>50.3%</s> and <s>983.6M tokens</s> as measured savings from the RTK output filter. Those were counter readings, not savings on the bill, and they are withdrawn. RTK is no longer recommended here: <a href="#numbers">what the tests found</a>.</p>
           <p>The <s>~50%</s> caveman estimate is withdrawn too. It assumed a baseline and counted every output token as prose. With caveman on, reply text is a small part of what the agent writes. How much the style saves on the bill is not measured.</p>
         </div>
@@ -239,14 +241,14 @@
           <span class="fig fig-e" data-figure data-kind="estimated" id="stk-kept"><span class="tag">estimate</span><span class="val num">~21</span><span class="unit">%</span></span>
           <p class="what">of the file stays out of the chat in the end. In about 7 of 10 clamps the agent reads most of the file back.</p>
         </div>
-        <p class="src label"><strong>STK &middot; Session Token Killer &#8594;</strong></p>
+        <p class="src label"><strong>STK &middot; Session Token Killer <svg class="arr" viewBox="0 0 14 10" aria-hidden="true" focusable="false"><path d="M1 5h11.5M8 1l4.5 4-4.5 4"/></svg></strong></p>
       </a>
 <!-- END:hero-stats -->
       </div>
       <div class="rows wide">
         <a class="row" href="https://github.com/ryanportfolio/STK">
           <p><strong>Session Token Killer</strong> is open source: one binary that hooks Claude Code and Codex, clamping oversized file reads to a short outline.</p>
-          <span class="label meta">STK / github.com/ryanportfolio/STK &#8594;</span>
+          <span class="label meta">STK / github.com/ryanportfolio/STK <svg class="arr" viewBox="0 0 14 10" aria-hidden="true" focusable="false"><path d="M1 5h11.5M8 1l4.5 4-4.5 4"/></svg></span>
         </a>
         <div class="row">
           <p><strong><a href="/guide">Practical guide</a>:</strong> daily habits, cache timing, caveman mode for shorter replies, and copy-paste rules for your agent.</p>
@@ -266,7 +268,7 @@
     <figure class="plate" data-plate="b" style="--ar:2.4695;--ar-s:1.3">
       <svg viewBox="0 196 1536 622" data-vb="0 196 1536 622" data-vb-s="428 129 984 757" preserveAspectRatio="xMidYMid meet" role="img" aria-labelledby="plate-b-title plate-b-desc" focusable="false">
         <title id="plate-b-title">A struck-out tally counter beside a strip-chart recorder</title>
-        <desc id="plate-b-desc">Engraving of a counter with its reading struck out, wired to a chart recorder. The paper carries six ink dots, one for each row of the table below, placed by the cost with RTK around a zero line. The pen carriage that lays them is parked at the right of its rail.</desc>
+        <desc id="plate-b-desc">Engraving of a counter with its reading struck out, wired to a chart recorder. The paper carries six ink dots, one for every result in the table below, placed by the cost with RTK around a zero line. The pen carriage that lays them is parked at the right of its rail.</desc>
         <defs>
           <clipPath id="b-pen-block"><path d="M360 150H664V304H442L467 392H360Z"/></clipPath>
           <clipPath id="b-pen-arm"><path d="M442 304H512L545 390L612 552L607.6 557.3L596.3 561L588.7 566.5L586 573V622H548L520 560L463 400L467 392Z"/></clipPath>
@@ -298,7 +300,7 @@
       </svg>
       <script>__vb(document.currentScript.previousElementSibling)</script>
     </figure>
-    <div class="strip"><span class="strip-inner"><span>Cost with RTK, six results on the chart</span><span data-b-scale>One grid row is 6 percent</span><span>The heavy line is no change</span></span></div>
+    <div class="strip"><span class="strip-inner"><span>Cost with RTK, six results on the chart</span><span data-b-scale>Every grid row is the same step in cost</span><span>The heavy line is no change</span></span></div>
     <div class="strip readline"><span class="strip-inner" data-readout="b"><span>Above the line costs more</span></span></div>
 
     <div class="section">
@@ -382,9 +384,9 @@
     </div>
     <div class="blockdiag">
       <span class="box">git diff<br>raw output</span>
-      <span class="arrow">&#8594;</span>
+      <span class="arrow" aria-hidden="true">&nbsp;</span>
       <span class="box filt">rtk<br>filter</span>
-      <span class="arrow">&#8594;</span>
+      <span class="arrow" aria-hidden="true">&nbsp;</span>
       <span class="box">compact summary<br>to the agent</span>
     </div>
     <div class="prose">
@@ -406,7 +408,7 @@
     <a class="tapelink" href="/guide" aria-label="Open the practical guide">
       <span class="termtitle label">next session</span>
       <span class="termcmd" aria-hidden="true"><span class="prompt">$</span> open <span class="cmdpath">/guide</span></span>
-      <span class="termout">&#8594; the practical guide: daily habits, cache timing, caveman mode, copy-paste rules for your agent</span>
+      <span class="termout"><svg class="arr" viewBox="0 0 14 10" aria-hidden="true" focusable="false"><path d="M1 5h11.5M8 1l4.5 4-4.5 4"/></svg> the practical guide: daily habits, cache timing, caveman mode, copy-paste rules for your agent</span>
       <span class="termout dim"># the habits that do change the bill, as steps you can run today</span>
     </a>
   </div>

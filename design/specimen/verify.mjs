@@ -520,6 +520,60 @@ if (!errors.some((e) => /assets|plates|event buttons|pause control|another origi
     if (html.indexOf(line[0]) > html.indexOf("<h1")) errors.push("Correction line: it must come before the page title so it sits on the first screen.");
   }
   if (!/id="correction"/.test(html)) errors.push("index.html: the full correction notice (#correction) is missing.");
+  // (c) The full notice itself (added 2026-12-15, round 3). Why this check exists:
+  // once the short line above was on the page, a review found that this script
+  // still passed with the full notice hidden, and with it softened, because the
+  // line alone satisfied every check. The block with id="correction" must
+  // therefore, by itself: not be hidden; hold the dated label, the three struck
+  // figures, "they are withdrawn" and "RTK is no longer recommended here"; and
+  // read, word for word, as the notice read at commit 6d917b4, where it was
+  // published. NOTICE_AT_6D917B4 was produced from `git show 6d917b4` with the
+  // same normalisation as below (a space at each block tag, tags removed,
+  // whitespace collapsed), not typed in. To change the notice's wording, change
+  // it on the page and here in the same commit, and say why in that commit.
+  {
+    const NOTICE_AT_6D917B4 = "Correction, 2026-12-15. This page showed 50.3% and 983.6M tokens as measured savings from the RTK output filter. Those were counter readings, not savings on the bill, and they are withdrawn. RTK is no longer recommended here: what the tests found. The ~50% caveman estimate is withdrawn too. It assumed a baseline and counted every output token as prose. With caveman on, reply text is a small part of what the agent writes. How much the style saves on the bill is not measured.";
+    const open = html.match(/<(\w+)\b[^>]*\bid="correction"[^>]*>/);
+    if (open) {
+      // the block's own markup: from its opening tag to the matching closing tag
+      const start = open.index + open[0].length;
+      const tagRe = new RegExp(`<(/?)${open[1]}\\b[^>]*>`, "g");
+      tagRe.lastIndex = start;
+      let depth = 1;
+      let end = -1;
+      for (let m; (m = tagRe.exec(html)); ) {
+        depth += m[1] ? -1 : 1;
+        if (depth === 0) { end = m.index; break; }
+      }
+      const inner = end < 0 ? "" : html.slice(start, end);
+      // hidden: on the block, on anything inside it, or on an element that encloses it
+      const HIDES = /\shidden(?=[\s>=])|\saria-hidden="true"|style="[^"]*(display\s*:\s*none|visibility\s*:\s*hidden|opacity\s*:\s*0(?![.\d])|font-size\s*:\s*0(?![.\d])|height\s*:\s*0(?![.\d]))|class="[^"]*\b(sr-only|needs-js|visually-hidden)\b/i;
+      const hiddenWhy = [];
+      if (HIDES.test(open[0])) hiddenWhy.push("the block itself");
+      for (const m of inner.matchAll(/<\w+\b[^>]*>/g)) if (HIDES.test(m[0])) hiddenWhy.push(`an element inside it (${m[0].slice(0, 60)})`);
+      const stack = [];
+      const VOID = /^(area|base|br|col|embed|hr|img|input|link|meta|source|track|wbr|path|rect|circle|line|use|image|stop|feFunc[RGBA])$/i;
+      const before = html.slice(0, open.index).replace(/<!--[\s\S]*?-->/g, "").replace(/<(script|style)\b[\s\S]*?<\/\1>/gi, "");
+      for (const m of before.matchAll(/<(\/?)([\w-]+)\b([^>]*)>/g)) {
+        if (m[1]) { const at = stack.map((s) => s.name).lastIndexOf(m[2]); if (at >= 0) stack.length = at; }
+        else if (!VOID.test(m[2]) && !/\/$/.test(m[3])) stack.push({ name: m[2], tag: m[0] });
+      }
+      for (const s of stack) if (HIDES.test(s.tag)) hiddenWhy.push(`an enclosing element (${s.tag.slice(0, 60)})`);
+      const css = existsSync(join(HERE, "assets", "site.css")) ? readFileSync(join(HERE, "assets", "site.css"), "utf8") : "";
+      for (const m of css.matchAll(/([^{}]*)\{([^{}]*)\}/g)) {
+        if (/#correction|\.notice-body|\.notice(?![\w-])/.test(m[1]) && /display\s*:\s*none|visibility\s*:\s*hidden|opacity\s*:\s*0(?![.\d])|font-size\s*:\s*0(?![.\d])|clip-path|(?:^|;|\s)height\s*:\s*0(?![.\d])/.test(m[2])) hiddenWhy.push(`a rule in site.css (${m[1].trim().slice(0, 60)})`);
+      }
+      if (hiddenWhy.length) errors.push(`#correction: the notice is hidden by ${[...new Set(hiddenWhy)].join("; ")}.`);
+      if (!inner.includes("Correction, 2026-12-15")) errors.push("#correction: the dated label \"Correction, 2026-12-15\" is missing from the notice.");
+      for (const struck of ["50.3%", "983.6M tokens", "~50%"]) {
+        if (!inner.includes(`<s>${struck}</s>`)) errors.push(`#correction: the struck figure ${struck} is missing from the notice or not struck.`);
+      }
+      const noticeText = inner.replace(/<\/?(p|div|li|ul|ol|h[1-6]|section|aside|br|dl|dt|dd)\b[^>]*>/gi, " ").replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim();
+      if (!noticeText.includes("they are withdrawn")) errors.push("#correction: the notice no longer says \"they are withdrawn\".");
+      if (!noticeText.includes("RTK is no longer recommended here")) errors.push("#correction: the notice no longer says \"RTK is no longer recommended here\".");
+      if (noticeText !== NOTICE_AT_6D917B4) errors.push(`#correction: the notice's text differs from the text published at commit 6d917b4. It reads: "${noticeText.slice(0, 120)}..."`);
+    }
+  }
   const costCells = [...html.matchAll(/<td class="n cost"[^>]*>([^<]+)<\/td>/g)].map((m) => Number(m[1].replace(/&minus;|−/g, "-").replace(/[%+\s]/g, "")));
   const still = html.match(/<!-- STILL:b -->([\s\S]*?)<!-- \/STILL:b -->/);
   const stillDots = still ? [...still[1].matchAll(/<circle\b[^>]*\bdata-dot\b[^>]*>/g)].map((m) => ({ v: Number((m[0].match(/data-value="([^"]+)"/) ?? [])[1]), row: Number((m[0].match(/data-row="([^"]+)"/) ?? [])[1]), cy: Number((m[0].match(/\bcy="([^"]+)"/) ?? [])[1]) })) : [];
@@ -531,7 +585,7 @@ if (!errors.some((e) => /assets|plates|event buttons|pause control|another origi
     for (let i = 1; i < byValue.length; i++) if (!(byValue[i].cy < byValue[i - 1].cy)) errors.push("Plate B still: dot heights do not follow the values (a higher cost must sit higher on the paper).");
   }
   if (!errors.some((e) => /Correction line|Plate B still|Tests table|#correction/.test(e))) {
-    notes.push(`Correction line on the first screen holds the date, 3 struck figures and a link to the notice; plate B still: ${stillDots.length} dots equal the table's cost cells.`);
+    notes.push(`Correction line on the first screen holds the date, 3 struck figures and a link to the notice; the notice (#correction) is not hidden and reads as it did at commit 6d917b4; plate B still: ${stillDots.length} dots equal the table's cost cells.`);
   }
 }
 

@@ -116,7 +116,7 @@ index = replaceBlock(
           <span class="fig fig-e" data-figure data-kind="estimated" id="stk-kept"><span class="tag">estimate</span><span class="val num">~${stk.keptPct}</span><span class="unit">%</span></span>
           <p class="what">of the file stays out of the chat in the end. In about ${stk.backOfTen} of 10 clamps the agent reads most of the file back.</p>
         </div>
-        <p class="src label"><strong>STK &middot; Session Token Killer &#8594;</strong></p>
+        <p class="src label"><strong>STK &middot; Session Token Killer <svg class="arr" viewBox="0 0 14 10" aria-hidden="true" focusable="false"><path d="M1 5h11.5M8 1l4.5 4-4.5 4"/></svg></strong></p>
       </a>`,
   "index.html"
 );
