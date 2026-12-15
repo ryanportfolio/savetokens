@@ -7,7 +7,8 @@
 # Runs in a dedicated clone (%LOCALAPPDATA%\savetokens-refresh) so it never
 # touches your working checkout or whatever branch you have open. Pipeline:
 #   1. clone (first run) or fast-forward main in the dedicated clone
-#   2. export data/snapshot.json (caveman estimate from ~/.claude/projects/**/*.jsonl)
+#   2. export data/snapshot.json (caveman and STK estimates from ~/.claude/projects/**/*.jsonl
+#      and %LOCALAPPDATA%\stk\stats.jsonl; the export stops if the STK log is missing)
 #   3. apply the snapshot to index.html / guide.html / llms.txt / README.md
 #   4. run verify.mjs (release gate; no commit on failure)
 #   5. commit and push to main only if figures changed (Vercel deploys from main)

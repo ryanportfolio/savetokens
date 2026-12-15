@@ -16,8 +16,8 @@ const OG_IMAGE_FILE = join(HERE, "renders", "desktop-1440.png");
 
 // ---- Expected counts, encoded as constants (contract-derived) ----
 const EXPECTED_TIP_ENTRIES = 1; // one complete how-it-works entry
-const EXPECTED_FIG_SLOTS = 2; // hero 2: caveman estimate + STK showpiece estimate
-const EXPECTED_DATA_FIGURES = 2; // every figure slot declares data-figure + data-kind
+const EXPECTED_FIG_SLOTS = 3; // hero 3: caveman estimate + two STK estimates (outline size, share that stays out)
+const EXPECTED_DATA_FIGURES = 3; // every figure slot declares data-figure + data-kind
 // No figure qualifies as measured at present. The RTK counter readings were
 // withdrawn on 2026-12-15 (the counter measures output size, not the bill), so
 // any fig-m slot is an error until a source with a real before-and-after on the
@@ -319,25 +319,33 @@ if (!existsSync(GUIDE_FILE)) {
   }
 }
 
-// ---------- 9. STK figure is in the served HTML ----------
-// apply-snapshot.mjs writes the reading at snapshot time so crawlers and no-JS
-// readers see a number; the page script only refreshes it. STK's est_tokens is
-// gross bytes avoided / 4 with net savings unmeasured (no logged
-// counterfactual), so it must carry the estimate kind, tag, and tilde.
-const stkSlot = html.match(
-  /<span class="fig (fig-[mes])" data-figure data-kind="([a-z]+)" id="stk-live"><span class="tag">([a-z ]+)<\/span><span class="val num">([^<]*)<\/span>/
-);
-if (!stkSlot) {
-  errors.push('STK figure: #stk-live slot not found in index.html.');
-} else {
+// ---------- 9. STK figures are percentages in the served HTML ----------
+// apply-snapshot.mjs writes both from the snapshot: how much smaller the outline
+// is than the file, and the share of the file that stays out once follow-up
+// reads are counted. Neither has a before-and-after on the bill, so each must
+// carry the estimate kind, tag, and tilde. A token count is not allowed here:
+// it does not carry over to another person's sessions.
+const stkSnapshot = JSON.parse(readFileSync(join(HERE, "data", "snapshot.json"), "utf8")).stk ?? {};
+for (const [id, field] of [["stk-outline", "outlineReductionMedian"], ["stk-kept", "keptOutMean"]]) {
+  const stkSlot = html.match(
+    new RegExp(`<span class="fig (fig-[mes])" data-figure data-kind="([a-z]+)" id="${id}"[^>]*><span class="tag">([a-z ]+)</span><span class="val num">([^<]*)</span><span class="unit">%</span>`)
+  );
+  if (!stkSlot) {
+    errors.push(`STK figure: #${id} slot not found in index.html.`);
+    continue;
+  }
   const [, kindClass, dataKind, tagWord, val] = stkSlot;
   if (kindClass !== "fig-e" || dataKind !== "estimated" || tagWord !== "estimate") {
-    errors.push(`STK figure: must be an estimate (fig-e, data-kind="estimated", tag "estimate"), found ${kindClass}/${dataKind}/${tagWord}.`);
+    errors.push(`STK figure #${id}: must be an estimate (fig-e, data-kind="estimated", tag "estimate"), found ${kindClass}/${dataKind}/${tagWord}.`);
   }
-  if (!/^~\d+(?:[KM])?$/.test(val)) {
-    errors.push(`STK figure: expected a server-rendered coarse estimate like "~24M", found "${val}". Run apply-snapshot.mjs.`);
+  const pct = /^~(\d{1,3})$/.exec(val);
+  const expected = Math.round(stkSnapshot[field] * 100);
+  if (!pct || Number(pct[1]) > 100) {
+    errors.push(`STK figure #${id}: expected a whole percentage like "~35", found "${val}". Run apply-snapshot.mjs.`);
+  } else if (Number(pct[1]) !== expected) {
+    errors.push(`STK figure #${id}: page shows ${val}% but snapshot.json gives ~${expected}%. Run apply-snapshot.mjs.`);
   } else {
-    notes.push(`STK figure server-rendered as estimate: ${val}.`);
+    notes.push(`STK figure #${id} server-rendered as estimate: ${val}%.`);
   }
 }
 

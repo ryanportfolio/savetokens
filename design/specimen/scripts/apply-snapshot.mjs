@@ -2,8 +2,8 @@
 // Rewrites the estimate figures on index.html, guide.html, llms.txt, and the
 // repo-root README.md from the snapshot, using <!-- LIVE:key --> ... <!-- END:key --> region markers for
 // HTML blocks and JSON parsing for the JSON-LD graphs. It also writes the STK
-// hero figure (fetched from STK's gain.json) and regenerates sitemap.xml with
-// git-history lastmod dates. Idempotent: running twice produces identical
+// card (two percentages from the snapshot's stk block) and regenerates
+// sitemap.xml with git-history lastmod dates. Idempotent: running twice produces identical
 // output for unchanged inputs. verify.mjs remains the release gate and must
 // pass after this script runs.
 //
@@ -21,18 +21,12 @@ const ROOT = join(HERE, "..");
 const snap = JSON.parse(readFileSync(join(ROOT, "data", "snapshot.json"), "utf8"));
 
 const DATE = snap.snapshotDate;
-// Coarse "July 2026" label for the STK card, from the meter reading's own
-// generated_at (the page script re-stamps it on each live fetch).
-const MONTH_NAMES = ["January", "February", "March", "April", "May", "June",
-  "July", "August", "September", "October", "November", "December"];
 const cave = snap.caveman;
 
 // ---------- formatting ----------
 const cnt = (x) => x.toLocaleString("en-US");
 const tokProse = (x) =>
   x >= 1e6 ? (x / 1e6).toFixed(1) + " million" : x >= 1e3 ? (x / 1e3).toFixed(1) + " thousand" : String(x);
-// Estimates print coarse: whole millions/thousands, always with the tilde.
-const estTok = (x) => "~" + (x >= 1e6 ? Math.round(x / 1e6) + "M" : x >= 1e3 ? Math.round(x / 1e3) + "K" : String(x));
 // A snapshot from before the reply-text share existed must not be rendered:
 // stop before any file is written and ask for a fresh export.
 for (const field of ["sessions", "outputTokens", "proseChars", "charsPerToken", "proseShare"]) {
@@ -83,34 +77,24 @@ index = patchJsonLd(index, (node, type) => {
   if (type === "techarticle") node.dateModified = DATE;
 });
 
-// STK showpiece figure, written into the HTML at apply time so crawlers and
-// no-JS readers see a number; the page script still refreshes it live from
-// /stk/data/gain.json. STK's own caveat: est_tokens is gross bytes avoided / 4
-// with follow-up reads excluded, so net savings are unmeasured. No logged
-// counterfactual means it is an estimate under the site's rules: tilde, coarse.
-// A failed fetch keeps the figure already in the page rather than failing the
-// run.
-const STK_GAIN_URL = process.env.STK_GAIN_URL || "https://ryanportfolio.github.io/STK/data/gain.json";
-async function stkReading() {
-  try {
-    const res = await fetch(STK_GAIN_URL, { signal: AbortSignal.timeout(15000) });
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    const d = JSON.parse((await res.text()).trimStart()); // trimStart drops the feed's BOM
-    const n = d?.stk?.est_tokens;
-    const at = typeof d?.generated_at === "string" && d.generated_at.match(/^(\d{4})-(\d{2})-\d{2}/);
-    if (typeof n !== "number" || !(n > 0) || !at) throw new Error("unexpected gain.json shape");
-    return { fig: estTok(n), asof: `${MONTH_NAMES[Number(at[2]) - 1]} ${at[1]}` };
-  } catch (err) {
-    const fig = index.match(/id="stk-live"><span class="tag">[a-z ]+<\/span><span class="val num">(~[^<]+)<\/span>/)?.[1];
-    const asof = index.match(/<span id="stk-asof">([^<]+)<\/span>/)?.[1];
-    if (!fig || !asof) throw new Error(`STK gain.json fetch failed (${err.message}) and index.html has no prior STK figure`);
-    console.warn(`warning: STK gain.json fetch failed (${err.message}); keeping ${fig} (${asof})`);
-    return { fig, asof };
+// STK card: two percentages from the snapshot, not a token count (a raw count
+// says nothing about another person's sessions). Outline size is how much
+// smaller the outline is than the file it replaces. "Stays out" is what is left
+// of that once the agent's follow-up reads of the same file are counted. Both
+// are estimates under the site's rules: no before-and-after on the bill.
+const stkSnap = snap.stk;
+for (const field of ["outlineClamps", "outlineReductionMedian", "followedClamps", "keptOutMean", "readMostBackShare"]) {
+  if (typeof stkSnap?.[field] !== "number" || !Number.isFinite(stkSnap[field])) {
+    throw new Error(`snapshot.json lacks stk.${field}; run export-snapshot.mjs again before applying`);
   }
 }
-const stk = await stkReading();
+const stk = {
+  outlinePct: Math.round(stkSnap.outlineReductionMedian * 100),
+  keptPct: Math.round(stkSnap.keptOutMean * 100),
+  backOfTen: Math.round(stkSnap.readMostBackShare * 10),
+};
 
-// Hero stats: the caveman estimate and the STK showpiece card (estimate, see above).
+// Hero stats: the caveman estimate and the STK card (estimates, see above).
 index = replaceBlock(
   index,
   "hero-stats",
@@ -118,13 +102,13 @@ index = replaceBlock(
         <span class="badge">Caveman</span>
         <span class="fig fig-e" data-figure data-kind="estimated"><span class="tag">estimate</span><span class="val num">~${prosePct}</span><span class="unit">%</span></span>
         <p class="what">of what the agent writes is reply text, with caveman mode on. Tool calls and thinking are the rest. The saving from the style is not measured.</p>
-        <p class="src">${proseSrc}, snapshot ${DATE}, no before-and-after log</p>
       </a>
       <a class="stat stat-link" href="/stk/">
         <span class="badge">STK</span>
-        <span class="fig fig-e" data-figure data-kind="estimated" id="stk-live"><span class="tag">estimate</span><span class="val num">${stk.fig}</span></span>
-        <p class="what">tokens kept out of context by STK, a hook that clamps oversized file reads.</p>
-        <p class="src">stk gain upper bound (bytes avoided / 4, net unmeasured), as of <span id="stk-asof">${stk.asof}</span></p>
+        <span class="fig fig-e" data-figure data-kind="estimated" id="stk-outline"><span class="tag">estimate</span><span class="val num">~${stk.outlinePct}</span><span class="unit">%</span></span>
+        <p class="what">smaller: the outline STK sends in place of an oversized file read.</p>
+        <span class="fig fig-e" data-figure data-kind="estimated" id="stk-kept" style="margin-top:14px"><span class="tag">estimate</span><span class="val num">~${stk.keptPct}</span><span class="unit">%</span></span>
+        <p class="what">of the file stays out of the chat in the end. In about ${stk.backOfTen} of 10 clamps the agent reads most of the file back.</p>
         <p class="src"><strong>STK &middot; Session Token Killer &#8594;</strong></p>
       </a>`,
   "index.html"
@@ -134,7 +118,7 @@ index = replaceBlock(
 index = replaceBlock(
   index,
   "footer-note",
-  `    <p>Updated ${DATE}. The caveman estimate is a dated sample: snapshot ${DATE} from local session logs. The STK estimate carries its own date on its card. Both are labeled and printed with a tilde. Test figures from other parties link to their source. This page carries no measured figure of its own at present. No number here is invented.</p>`,
+  `    <p>Updated ${DATE}. The caveman and STK estimates are dated samples: snapshot ${DATE} from local session logs and the STK log (${cnt(cave.sessions)} sessions with caveman on, ${cnt(stkSnap.outlineClamps)} STK clamps). Each is labeled, printed with a tilde, and has no before-and-after log behind it. <a href="/about">How they are computed</a>. Test figures from other parties link to their source. This page carries no measured figure of its own at present. No number here is invented.</p>`,
   "index.html"
 );
 
@@ -161,7 +145,6 @@ guide = replaceBlock(
         <span class="badge">Estimate</span>
         <span class="fig fig-e" data-figure data-kind="estimated"><span class="tag">estimate</span><span class="val num">~${prosePct}</span><span class="unit">%</span></span>
         <p class="what">of what the agent writes is reply text, with caveman mode on. The saving from the style is not measured.</p>
-        <p class="src">${proseSrc}, no before-and-after log</p>
       </div>`,
   "guide.html"
 );
@@ -273,4 +256,4 @@ ${pages.map(([loc, lastmod]) => `  <url>\n    <loc>${loc}</loc>\n    <lastmod>${
 `
 );
 
-console.log(`applied snapshot ${DATE}: reply text ~${prosePct}% of output, STK ${stk.fig}, no measured figures`);
+console.log(`applied snapshot ${DATE}: reply text ~${prosePct}% of output, STK outline ~${stk.outlinePct}% smaller and ~${stk.keptPct}% kept out, no measured figures`);

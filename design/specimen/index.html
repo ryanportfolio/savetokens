@@ -778,13 +778,13 @@
         <span class="badge">Caveman</span>
         <span class="fig fig-e" data-figure data-kind="estimated"><span class="tag">estimate</span><span class="val num">~5</span><span class="unit">%</span></span>
         <p class="what">of what the agent writes is reply text, with caveman mode on. Tool calls and thinking are the rest. The saving from the style is not measured.</p>
-        <p class="src">text-block length / 3.5 over 63.9 million output tokens, 792 sessions with caveman on, snapshot 2026-12-15, no before-and-after log</p>
       </a>
       <a class="stat stat-link" href="/stk/">
         <span class="badge">STK</span>
-        <span class="fig fig-e" data-figure data-kind="estimated" id="stk-live"><span class="tag">estimate</span><span class="val num">~67M</span></span>
-        <p class="what">tokens kept out of context by STK, a hook that clamps oversized file reads.</p>
-        <p class="src">stk gain upper bound (bytes avoided / 4, net unmeasured), as of <span id="stk-asof">December 2026</span></p>
+        <span class="fig fig-e" data-figure data-kind="estimated" id="stk-outline"><span class="tag">estimate</span><span class="val num">~96</span><span class="unit">%</span></span>
+        <p class="what">smaller: the outline STK sends in place of an oversized file read.</p>
+        <span class="fig fig-e" data-figure data-kind="estimated" id="stk-kept" style="margin-top:14px"><span class="tag">estimate</span><span class="val num">~21</span><span class="unit">%</span></span>
+        <p class="what">of the file stays out of the chat in the end. In about 7 of 10 clamps the agent reads most of the file back.</p>
         <p class="src"><strong>STK &middot; Session Token Killer &#8594;</strong></p>
       </a>
 <!-- END:hero-stats -->
@@ -989,7 +989,7 @@
 
   <footer class="footer">
     <!-- LIVE:footer-note -->
-    <p>Updated 2026-12-15. The caveman estimate is a dated sample: snapshot 2026-12-15 from local session logs. The STK estimate carries its own date on its card. Both are labeled and printed with a tilde. Test figures from other parties link to their source. This page carries no measured figure of its own at present. No number here is invented.</p>
+    <p>Updated 2026-12-15. The caveman and STK estimates are dated samples: snapshot 2026-12-15 from local session logs and the STK log (793 sessions with caveman on, 6,425 STK clamps). Each is labeled, printed with a tilde, and has no before-and-after log behind it. <a href="/about">How they are computed</a>. Test figures from other parties link to their source. This page carries no measured figure of its own at present. No number here is invented.</p>
 <!-- END:footer-note -->
     <p><a href="/guide">Practical token-saving guide</a> · <a href="/about">About this site</a> · <a href="https://fullbuild.ai"><strong>fullbuild.ai</strong></a></p>
   </footer>
@@ -1055,33 +1055,6 @@
     });
   })();
 
-  // STK showpiece: refresh the server-rendered estimate with the current meter
-  // reading and stamp the reading's own date. Same-origin fetch through the /stk
-  // proxy; on any failure the figure written by apply-snapshot.mjs stands.
-  // Same coarse format as apply-snapshot's estTok: tilde, whole millions.
-  (function () {
-    var fig = document.getElementById('stk-live');
-    var el = fig && fig.querySelector('.val');
-    var asof = document.getElementById('stk-asof');
-    if (!el) return;
-    fetch('/stk/data/gain.json', { cache: 'no-cache' })
-      .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
-      .then(function (d) {
-        var n = d && d.stk && d.stk.est_tokens;
-        if (typeof n === 'number' && n > 0) {
-          el.textContent = '~' + (n >= 1e6 ? Math.round(n / 1e6) + 'M'
-            : n >= 1e3 ? Math.round(n / 1e3) + 'K' : String(n));
-        }
-        var at = d && d.generated_at;
-        var m = typeof at === 'string' && at.match(/^(\d{4})-(\d{2})-\d{2}/);
-        if (asof && m) {
-          var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June',
-            'July', 'August', 'September', 'October', 'November', 'December'];
-          asof.textContent = MONTHS[Number(m[2]) - 1] + ' ' + m[1];
-        }
-      })
-      .catch(function () {});
-  })();
 </script>
 </body>
 </html>
