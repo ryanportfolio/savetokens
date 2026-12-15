@@ -409,6 +409,8 @@ html:not(.plates-on) .panel > .label:first-child { visibility: hidden; }
 .readout dt { color: var(--graphite); padding-right: 1.25rem; white-space: nowrap; }
 .readout dt .ch { color: var(--ink); display: inline-block; min-width: 1.4em; }
 .readout dd { color: var(--ink); font-weight: 600; text-align: right; white-space: nowrap; }
+/* On a narrow phone a long value wraps instead of pushing the page sideways. */
+@media (max-width: 479px) { .readout dd { white-space: normal; } }
 .readout-cap { margin: 0.5rem 0 0; }
 
 /* ---------- Section frame ----------
@@ -641,6 +643,8 @@ table.plain tr.row-m td:first-child::before { background: var(--measured); }
     background: var(--ink);
   }
   table.plain tr.is-linked td:first-child::after { background: var(--machine); }
+  /* Stacked, ::before is the column label, so the linked colour belongs to ::after only. */
+  table.plain tr.is-linked td:first-child::before, table.plain tr.row-m td:first-child::before { background: none; }
 }
 
 /* ---------- Stamp ---------- */
@@ -796,6 +800,11 @@ figure.cachescale { margin: 1.5rem 0 1.75rem; border-top: 1px solid var(--ink); 
   border-left: 1px solid var(--ink);
   background: repeat-x 0 100% / 8.3333% 5px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='5' preserveAspectRatio='none'%3E%3Cpath d='M9.5 0v5' stroke='%23595B62' stroke-width='1' vector-effect='non-scaling-stroke' fill='none'/%3E%3C/svg%3E");
 }
+/* The tick colour is written into the image, so the dark theme names its own. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .cs-track { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='5' preserveAspectRatio='none'%3E%3Cpath d='M9.5 0v5' stroke='%23A2A5AC' stroke-width='1' vector-effect='non-scaling-stroke' fill='none'/%3E%3C/svg%3E"); }
+}
+:root[data-theme="dark"] .cs-track { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='5' preserveAspectRatio='none'%3E%3Cpath d='M9.5 0v5' stroke='%23A2A5AC' stroke-width='1' vector-effect='non-scaling-stroke' fill='none'/%3E%3C/svg%3E"); }
 .cs-track i { display: block; height: 4px; background: var(--ink); }
 .cs-track b { position: absolute; left: 50%; right: 0; top: 1px; border-top: 2px dotted var(--ink); }
 .cachescale figcaption { margin-top: 0.6rem; color: var(--graphite); }

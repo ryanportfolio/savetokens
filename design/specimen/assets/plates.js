@@ -100,8 +100,14 @@
       probe.last = ts;
       if (probe.length === 24) {
         var sorted = probe.slice().sort(function (a, b) { return a - b; });
-        var hz = 1000 / sorted[12];
-        skip = Math.max(1, Math.ceil(hz / 60 - 0.08));
+        // A browser that coarsens timestamps (Firefox with resistFingerprinting)
+        // reports most frames at the same instant, so the median interval is zero
+        // and would make the divisor infinite and stop every plate. Then the
+        // average over the window gives the frame rate instead.
+        var gap = sorted[12];
+        if (gap < 1) { gap = 0; for (var g = 0; g < 24; g++) gap += probe[g]; gap /= 24; }
+        var hz = gap >= 1 ? 1000 / gap : 60;
+        skip = Math.min(8, Math.max(1, Math.ceil(hz / 60 - 0.08)));
       }
     }
     tick++;
@@ -713,7 +719,12 @@
     fig.addEventListener('pointerleave', leave);
     fig.addEventListener('pointercancel', leave);
 
-    return { el: fig, frame: frame, onReduce: function () { if (reduce.matches) { finish(); setIndex(null); } } };
+    return {
+      el: fig, frame: frame,
+      // Paused before the pen has started: show the finished chart, not blank paper.
+      onRun: function (on) { if (!on && paused && landed === 0) finish(); },
+      onReduce: function () { if (reduce.matches) { finish(); setIndex(null); } }
+    };
   }
 
   /* ---------- Plate C: the tape reader ----------
@@ -819,7 +830,8 @@
     var buttons = $$('button[data-event][data-for="c"]');
 
     function words() {
-      var w = WORDS[state === 'empty' ? (how || 'clear') : state];
+      // `how` can be 'compact' while an earlier press is still settling an empty basket.
+      var w = WORDS[state === 'empty' ? (how || 'clear') : state] || WORDS.clear;
       if (phase === 'out') w = [GOING[how], midWord, 'emptying'];
       else if (phase === 'thread') w = ['threading', w[1], 'empty'];
       else if (phase === 'grow') w = ['growing', how === 'compact' ? WORDS.short[1] : 'the new turns', 'filling'];
@@ -834,7 +846,7 @@
     // One line for a screen reader, once per press: the event and where it leaves the plate.
     function say(kind) {
       if (!sayEl) return;
-      var w = WORDS[state === 'empty' ? (how || 'clear') : state];
+      var w = WORDS[state === 'empty' ? (how || 'clear') : state] || WORDS.clear;
       var line = (kind === 'new' ? 'New session' : '/' + kind) + '. Loop: ' + w[0] + '. Read on each turn: ' + w[1] + '. Basket: ' + w[2] + '.';
       sayEl.textContent = '';
       setTimeout(function () { sayEl.textContent = line; }, 60);
@@ -1194,7 +1206,9 @@
   var makers = { a: plateA, b: plateB, c: plateC };
   $$('figure.plate[data-plate]').forEach(function (fig) {
     var make = makers[fig.getAttribute('data-plate')];
-    var p = make ? make(fig) : null;
+    // One plate failing to start must not keep the page's controls hidden.
+    var p = null;
+    try { p = make ? make(fig) : null; } catch (e) { if (window.console) console.error(e); }
     if (!p) return;
     p.visible = false;
     plates.push(p);
