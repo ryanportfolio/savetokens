@@ -1,11 +1,18 @@
 {
   "snapshotDate": "2026-12-15",
   "caveman": {
-    "sessions": 792,
-    "replies": 83533,
-    "outputTokens": 63882519,
-    "proseChars": 11628901,
+    "sessions": 793,
+    "replies": 83590,
+    "outputTokens": 63961915,
+    "proseChars": 11647359,
     "charsPerToken": 3.5,
     "proseShare": 0.052
+  },
+  "stk": {
+    "outlineClamps": 6424,
+    "outlineReductionMedian": 0.9592,
+    "followedClamps": 2035,
+    "keptOutMean": 0.392,
+    "readMostBackShare": 0.5764
   }
 }

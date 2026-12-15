@@ -34,7 +34,7 @@ const snapshotDate = [
 // The earlier "~50% saved" estimate was withdrawn on 2026-12-15: it treated
 // every output token as prose and assumed a 2x baseline.
 const CHARS_PER_TOKEN = 3.5;
-const SCAN_VERSION = 3;
+const SCAN_VERSION = 4;
 const PROJECTS_DIR = process.env.CLAUDE_PROJECTS_DIR || join(homedir(), ".claude", "projects");
 const CACHE_FILE = join(
   process.env.LOCALAPPDATA || join(homedir(), ".local", "share"),
@@ -66,8 +66,40 @@ async function scanFile(path) {
   let out = 0;
   let text = 0;
   const seen = new Set();
+  // STK read clamps (see stkEstimate below): Read calls waiting for their
+  // result, and the latest clamp per file path in this transcript.
+  const pendingReads = new Map();
+  const openClamps = new Map();
+  const clamps = [];
   const rl = createInterface({ input: createReadStream(path, { encoding: "utf8" }), crlfDelay: Infinity });
   for await (const line of rl) {
+    if (
+      line.includes('"name":"Read"') ||
+      (pendingReads.size > 0 && line.includes('"tool_result"') && [...pendingReads.keys()].some((id) => line.includes(id)))
+    ) {
+      try {
+        const blocks = JSON.parse(line)?.message?.content;
+        for (const block of Array.isArray(blocks) ? blocks : []) {
+          if (block?.type === "tool_use" && block.name === "Read") {
+            pendingReads.set(block.id, normPath(block.input?.file_path));
+          } else if (block?.type === "tool_result" && pendingReads.has(block.tool_use_id)) {
+            const file = pendingReads.get(block.tool_use_id);
+            pendingReads.delete(block.tool_use_id);
+            const body = blockText(block.content);
+            const clamp = STK_CLAMP.exec(body);
+            if (clamp) {
+              const rec = { fileBytes: Number(clamp[1]) * 1024, outline: body.length, back: 0 };
+              clamps.push(rec);
+              openClamps.set(file, rec);
+            } else if (openClamps.has(file) && !block.is_error) {
+              openClamps.get(file).back += body.length;
+            }
+          }
+        }
+      } catch {
+        // A cut-off line carries no countable read.
+      }
+    }
     if (!caveman) {
       const lower = line.toLowerCase();
       if (lower.includes("active session default: caveman") || lower.includes("launching skill: caveman")) {
@@ -104,7 +136,49 @@ async function scanFile(path) {
       out += Number(m[1]);
     }
   }
-  return { caveman, out, text, replies: seen.size };
+  // Per clamp: the share of the file that later reads brought back (capped at
+  // the whole file; Read output carries line-number prefixes, so this counts a
+  // little high), and the share that stayed out after the outline and that
+  // read-back.
+  let stkKept = 0;
+  let stkMostBack = 0;
+  for (const c of clamps) {
+    if (!(c.fileBytes > 0)) continue;
+    const back = Math.min(1, c.back / c.fileBytes);
+    stkKept += Math.max(0, 1 - back - Math.min(1, c.outline / c.fileBytes));
+    if (back >= 0.6) stkMostBack++;
+  }
+  return { caveman, out, text, replies: seen.size, stkN: clamps.length, stkKept, stkMostBack };
+}
+
+// ---------- STK estimates: what a read clamp leaves out ----------
+// STK replaces an oversized file read with a short outline. Two figures, both
+// estimates with no before-and-after on the bill:
+// 1. outline size: 1 - outline bytes / file bytes per clamp, median, from
+//    STK's own log (%LOCALAPPDATA%\stk\stats.jsonl), all clients.
+// 2. what stays out in the end: per clamp seen in a Claude Code transcript,
+//    1 - outline share - share of the file that later Read calls on the same
+//    file brought back; mean over clamps. Codex sessions are not covered.
+// Neither counts the extra turn a clamp costs.
+const STK_CLAMP = /stk clamp: .*?, ([\d.]+) KB, \d+ lines/;
+const STK_STATS_FILE = join(process.env.LOCALAPPDATA || join(homedir(), ".local", "share"), "stk", "stats.jsonl");
+const normPath = (p) => String(p ?? "").replace(/\\/g, "/").toLowerCase();
+const blockText = (c) =>
+  typeof c === "string" ? c : Array.isArray(c) ? c.map((b) => (typeof b?.text === "string" ? b.text : "")).join("\n") : "";
+
+function stkOutlineReduction() {
+  const reductions = [];
+  for (const line of readFileSync(STK_STATS_FILE, "utf8").split("\n")) {
+    if (!line.includes('"clamp"')) continue;
+    try {
+      const o = JSON.parse(line);
+      if (o.kind === "clamp" && o.file_bytes > 0 && o.sent_bytes >= 0) reductions.push(1 - Math.min(1, o.sent_bytes / o.file_bytes));
+    } catch {
+      // Skip a cut-off line.
+    }
+  }
+  reductions.sort((a, b) => a - b);
+  return { clamps: reductions.length, median: reductions.length ? reductions[Math.floor((reductions.length - 1) / 2)] : 0 };
 }
 
 async function cavemanEstimate() {
@@ -119,6 +193,7 @@ async function cavemanEstimate() {
   let proseChars = 0;
   let replies = 0;
   let sessions = 0;
+  const stk = { followedClamps: 0, kept: 0, mostBack: 0 };
   for (const file of listJsonl(PROJECTS_DIR)) {
     let st;
     try {
@@ -140,6 +215,9 @@ async function cavemanEstimate() {
       }
     }
     next[key] = rec;
+    stk.followedClamps += rec.stkN;
+    stk.kept += rec.stkKept;
+    stk.mostBack += rec.stkMostBack;
     if (rec.caveman && rec.out > 0) {
       outputTokens += rec.out;
       proseChars += rec.text;
@@ -153,20 +231,38 @@ async function cavemanEstimate() {
     // Cache is an optimization only; a failed write must not block the export.
   }
   const proseShare = outputTokens > 0 ? proseChars / CHARS_PER_TOKEN / outputTokens : 0;
-  return { sessions, replies, outputTokens, proseChars, charsPerToken: CHARS_PER_TOKEN, proseShare: Number(proseShare.toFixed(4)) };
+  return {
+    caveman: { sessions, replies, outputTokens, proseChars, charsPerToken: CHARS_PER_TOKEN, proseShare: Number(proseShare.toFixed(4)) },
+    stk,
+  };
 }
 
-const caveman = await cavemanEstimate();
+const scanned = await cavemanEstimate();
+const caveman = scanned.caveman;
 // An empty scan (missing or unreadable projects folder, or a changed log
 // format) must not publish zeros: stop before the snapshot is written.
 if (!(caveman.sessions > 0) || !(caveman.outputTokens > 0) || !(caveman.proseChars > 0)) {
   throw new Error(`caveman scan found ${caveman.sessions} sessions, ${caveman.outputTokens} output tokens and ${caveman.proseChars} text characters; refusing to write an empty snapshot`);
 }
 
-const snapshot = { snapshotDate, caveman };
+// STK figures. A missing STK log or a scan with no clamps stops the export:
+// the site must not print a percentage with nothing behind it.
+const outline = stkOutlineReduction();
+if (!(outline.clamps > 0) || !(scanned.stk.followedClamps > 0)) {
+  throw new Error(`STK scan found ${outline.clamps} logged clamps and ${scanned.stk.followedClamps} clamps in transcripts; refusing to write the STK figures`);
+}
+const stk = {
+  outlineClamps: outline.clamps,
+  outlineReductionMedian: Number(outline.median.toFixed(4)),
+  followedClamps: scanned.stk.followedClamps,
+  keptOutMean: Number((scanned.stk.kept / scanned.stk.followedClamps).toFixed(4)),
+  readMostBackShare: Number((scanned.stk.mostBack / scanned.stk.followedClamps).toFixed(4)),
+};
+
+const snapshot = { snapshotDate, caveman, stk };
 
 mkdirSync(OUT_DIR, { recursive: true });
 writeFileSync(OUT_FILE, JSON.stringify(snapshot, null, 2) + "\n");
 console.log(
-  `snapshot ${snapshotDate}: reply text ${(caveman.proseShare * 100).toFixed(1)}% of ${caveman.outputTokens} output tokens over ${caveman.sessions} sessions -> ${OUT_FILE}`
+  `snapshot ${snapshotDate}: reply text ${(caveman.proseShare * 100).toFixed(1)}% of ${caveman.outputTokens} output tokens over ${caveman.sessions} sessions; STK outline ${(stk.outlineReductionMedian * 100).toFixed(1)}% smaller (${stk.outlineClamps} clamps), ${(stk.keptOutMean * 100).toFixed(1)}% kept out (${stk.followedClamps} clamps) -> ${OUT_FILE}`
 );

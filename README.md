@@ -20,7 +20,7 @@ Source for [savetokens.tips](https://savetokens.tips): token-saving techniques f
 > | | |
 > |---|---|
 > | **[M] none** | no measured figure at present. RTK counter readings were withdrawn on 2026-12-15: the counter measures output size, not the bill |
-> | **[E] ~5%** | of what the agent writes is reply text, with caveman mode on. The saving from the style is not measured. text-block length / 3.5 over 63.9 million output tokens, 792 sessions with caveman on, no before-and-after log |
+> | **[E] ~5%** | of what the agent writes is reply text, with caveman mode on. The saving from the style is not measured. text-block length / 3.5 over 64.0 million output tokens, 793 sessions with caveman on, no before-and-after log |
 <!-- END:readme-figures -->
 
 <a href="https://savetokens.tips"><img src="design/specimen/renders/desktop-1440.png" alt="The savetokens.tips home page, laid out as an engineering datasheet"></a>
