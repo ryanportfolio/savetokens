@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>About savetokens.tips</title>
-<meta name="description" content="How the token-saving figures on savetokens.tips are measured: per-command raw-versus-filtered token deltas logged by the RTK proxy.">
+<meta name="description" content="How savetokens.tips labels its token-saving figures: what counts as measured, how estimates are marked, and a dated list of corrections.">
 <meta name="author" content="Ryan">
 <link rel="canonical" href="https://savetokens.tips/about">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23F6F4EE'/%3E%3Ctext x='8' y='12' font-family='monospace' font-size='9' font-weight='600' text-anchor='middle' fill='%2316171A'%3EST%3C/text%3E%3C/svg%3E">
 <meta property="og:title" content="About savetokens.tips">
-<meta property="og:description" content="How the token-saving figures on savetokens.tips are measured.">
+<meta property="og:description" content="How savetokens.tips labels its token-saving figures, with a dated list of corrections.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://savetokens.tips/about">
 <meta property="og:site_name" content="savetokens.tips">
@@ -89,13 +89,18 @@
 <body>
 <main class="sheet">
   <h1>About savetokens.tips</h1>
-  <p class="meta"><a href="/">Back to the measurements</a> · <a href="/guide">Practical token-saving guide</a>.</p>
+  <p class="meta"><a href="/">Back to the home page</a> · <a href="/guide">Practical token-saving guide</a>.</p>
 
   <h2>What this site is</h2>
-  <p>savetokens.tips documents token-saving techniques for AI coding agents, Claude Code and Codex. Each technique carries a measured or estimated figure with its source, sample count, and a dated snapshot, plus a practical guide to the daily habits.</p>
+  <p>savetokens.tips documents token-saving techniques for AI coding agents, Claude Code and Codex, plus a practical guide to the daily habits. Most tips carry no figure. A figure appears only where a source exists, and it states that source and its date.</p>
 
-  <h2>How the figures are measured</h2>
-  <p>Measured figures come from rtk gain, which logs raw output tokens versus RTK-filtered output tokens per command. Every measured value states its source, date, scope, and sample count. Estimated figures carry no counterfactual, print with a leading tilde, and are never dressed as measurements.</p>
+  <h2>How the figures are labelled</h2>
+  <p>"Measured" on this site means a figure from the author's own logs with a real before-and-after on the bill. No figure meets that today, so the site prints none in the measured style.</p>
+  <p>Estimates carry no before-and-after on the bill. They print with a leading tilde, are labelled as estimates, and are never dressed as measurements. Figures from other people's tests are quoted as plain text with their conditions and a link.</p>
+
+  <h2>Corrections</h2>
+  <p>2026-12-15: the estimate that caveman mode saves about 50 percent of tokens is withdrawn. It assumed a 2x baseline and counted every output token as prose. The site now reports the share of output that is reply text in sessions with caveman on. The saving itself is not measured.</p>
+  <p>2026-12-15: RTK counter readings (<code>rtk gain</code>) are withdrawn as measured savings. The counter reports how much shell output RTK removed, not the bill, and independent tests found no saving they could tell apart from noise. See <a href="/#numbers">what the tests found</a>.</p>
 
 </main>
 </body>

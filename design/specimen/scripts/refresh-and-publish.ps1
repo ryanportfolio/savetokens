@@ -1,10 +1,10 @@
-# refresh-and-publish.ps1 - fully automatic daily snapshot refresh + publish.
+# refresh-and-publish.ps1 - snapshot refresh + publish, run by hand.
 #
-# Pipeline: pull main -> export-snapshot (reads local RTK history.db) ->
+# Pipeline: pull main -> export-snapshot (reads local Claude Code session logs) ->
 # apply-snapshot -> verify.mjs gate -> commit the regenerated files -> push
 # origin/main. Vercel's git integration deploys prod on the push.
 #
-# Designed to be driven unattended by Windows Task Scheduler. Every exit path is
+# Written to run without prompts, by hand or from a scheduler. Every exit path is
 # logged to $LOCALAPPDATA\savetokens-refresh\refresh.log. Safe by construction:
 # it refuses to run unless the checkout is on main with no tracked changes, and
 # it discards the regenerated files if the verify gate fails, so a bad snapshot
@@ -75,7 +75,7 @@ try {
   # Fast-forward main to origin.
   Run git @('pull','--ff-only','origin','main')
 
-  # Regenerate: export reads the local RTK history.db, apply injects into the site.
+  # Regenerate: export reads the local session logs, apply injects into the site.
   Push-Location $SpecimenDir
   try {
     Run node @('scripts/export-snapshot.mjs')
@@ -103,9 +103,9 @@ try {
   $date = (Get-Content (Join-Path $SpecimenDir 'data/snapshot.json') -Raw | ConvertFrom-Json).snapshotDate
   $msgFile = Join-Path $env:TEMP 'savetokens-refresh-msg.txt'
   $msg = @(
-    "site: refresh measured snapshot $date",
+    "chore: snapshot $date",
     '',
-    'Automated daily regen from RTK history.db via refresh-and-publish.ps1.',
+    'Regenerated from local session logs via refresh-and-publish.ps1.',
     '',
     'Co-Authored-By: Claude Opus 4.8 <noreply@anthropic.com>'
   ) -join "`n"

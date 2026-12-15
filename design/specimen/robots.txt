@@ -1,6 +1,7 @@
 # savetokens.tips is written to be read and cited, so every crawler is
 # allowed, AI crawlers included (GPTBot, ClaudeBot, PerplexityBot,
-# Google-Extended and the rest). The figure feed /data/snapshot.json is public.
+# Google-Extended and the rest). The snapshot /data/snapshot.json (estimates
+# only) is public.
 User-agent: *
 Allow: /
 

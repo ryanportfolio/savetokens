@@ -1,11 +1,15 @@
 // apply-snapshot.mjs - inject data/snapshot.json into the site files.
-// Rewrites every measured figure on index.html, guide.html, llms.txt, and the
+// Rewrites the estimate figures on index.html, guide.html, llms.txt, and the
 // repo-root README.md from the snapshot, using <!-- LIVE:key --> ... <!-- END:key --> region markers for
-// HTML blocks, JSON parsing for the JSON-LD graphs, and attribute rewrites for
-// meta tags. It also writes the STK hero figure (fetched from STK's gain.json)
-// and regenerates sitemap.xml with git-history lastmod dates. Idempotent:
-// running twice produces identical output for unchanged inputs. verify.mjs
-// remains the release gate and must pass after this script runs.
+// HTML blocks and JSON parsing for the JSON-LD graphs. It also writes the STK
+// hero figure (fetched from STK's gain.json) and regenerates sitemap.xml with
+// git-history lastmod dates. Idempotent: running twice produces identical
+// output for unchanged inputs. verify.mjs remains the release gate and must
+// pass after this script runs.
+//
+// The site carries no measured figure at present. The RTK counter readings it
+// used to inject were withdrawn on 2026-12-15: the counter measures output
+// size, not the bill. Only estimates (caveman, STK) are generated here.
 
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
@@ -21,50 +25,31 @@ const DATE = snap.snapshotDate;
 // generated_at (the page script re-stamps it on each live fetch).
 const MONTH_NAMES = ["January", "February", "March", "April", "May", "June",
   "July", "August", "September", "October", "November", "December"];
-const S = snap.summary;
-const rows = snap.rows;
-const diff = snap.gitDiffTop;
 const cave = snap.caveman;
 
 // ---------- formatting ----------
-const pct1 = (x) => x.toFixed(1);
 const cnt = (x) => x.toLocaleString("en-US");
-const tok = (x) => (x >= 1e6 ? (x / 1e6).toFixed(1) + "M" : x >= 1e3 ? (x / 1e3).toFixed(1) + "K" : String(x));
 const tokProse = (x) =>
   x >= 1e6 ? (x / 1e6).toFixed(1) + " million" : x >= 1e3 ? (x / 1e3).toFixed(1) + " thousand" : String(x);
 // Estimates print coarse: whole millions/thousands, always with the tilde.
 const estTok = (x) => "~" + (x >= 1e6 ? Math.round(x / 1e6) + "M" : x >= 1e3 ? Math.round(x / 1e3) + "K" : String(x));
-const estProse = (x) =>
-  "roughly " + (x >= 1e6 ? Math.round(x / 1e6) + " million" : x >= 1e3 ? Math.round(x / 1e3) + " thousand" : String(x));
-// Caveman design target percent, deliberately lowballed (0.5 -> "~50").
-const cavePct = Math.round(cave.assumedReduction * 100);
-const caveMult = (1 / (1 - cave.assumedReduction)).toFixed(0); // 0.5 -> "2"
-
-// ---------- derived selections ----------
-const plainName = (r) => {
-  const p = r.display.replace(/^rtk /, "");
-  return p === "read" ? "file reads" : p;
-};
-const byPct = [...rows].sort((a, b) => b.typPct - a.typPct);
-const minRow = byPct[byPct.length - 1];
-const maxRow = byPct.find((r) => r.n >= 2) ?? byPct[0];
-const top3 = byPct.filter((r) => r.n >= 2).slice(0, 3);
-const topAbs = [...rows].sort((a, b) => b.savedTokens - a.savedTokens)[0];
-const mostFrequent = [...rows].sort((a, b) => b.n - a.n)[0];
+// A snapshot from before the reply-text share existed must not be rendered:
+// stop before any file is written and ask for a fresh export.
+for (const field of ["sessions", "outputTokens", "proseChars", "charsPerToken", "proseShare"]) {
+  if (typeof cave?.[field] !== "number" || !Number.isFinite(cave[field])) {
+    throw new Error(`snapshot.json lacks caveman.${field}; run export-snapshot.mjs again before applying`);
+  }
+}
+// Share of output tokens that is reply text (text blocks, which include any
+// code shown in a reply) in sessions with the caveman style on. It says how
+// big the part a reply style touches is, not how much the style saves.
+// Printed coarse, as a whole percent with a tilde (0.049 -> "~5").
+const prosePct = Math.round(cave.proseShare * 100);
+const proseSrc = `text-block length / ${cave.charsPerToken} over ${tokProse(cave.outputTokens)} output tokens, ${cnt(cave.sessions)} sessions with caveman on`;
 
 // ---------- shared copy ----------
-const metaDescription = `Token-saving techniques for AI coding agents: ${pct1(S.savedPct)}% token reduction measured across ${cnt(S.commands)} real commands. Measured numbers in green, estimates marked with a tilde.`;
-const articleDescription = `Token-saving techniques for AI coding agents, with measured figures from logged raw-versus-filtered token deltas: ${pct1(S.savedPct)}% typical reduction across ${cnt(S.commands)} real commands, snapshot ${DATE}. Estimates carry no before-and-after log and are marked with a tilde.`;
-const faq1Core = (where) =>
-  `Measured across ${cnt(S.commands)} real commands in the snapshot dated ${DATE}: routing shell output through the RTK filter reduced output tokens by ${pct1(S.savedPct)} percent overall, ${tokProse(S.savedTokens)} tokens saved. Per-command savings range from ${pct1(minRow.typPct)} percent for ${plainName(minRow)} to ${pct1(maxRow.typPct)} percent for one large ${plainName(maxRow)}. Every number's sample count and source is in the table ${where}.`;
-const faq3Caution = top3.some((r) => r.n <= 3)
-  ? " Figures with n at or below 3 are single observations, not distributions."
-  : "";
-const faq3Core = `Commands with large raw output filter best: ${top3
-  .map((r) => `${plainName(r)} saved ${pct1(r.typPct)} percent (n=${r.n})`)
-  .join(", ")}.${faq3Caution} High-frequency commands save a lower percentage but large absolute totals: ${plainName(topAbs)} saved ${pct1(topAbs.typPct)} percent, ${tokProse(topAbs.savedTokens)} tokens, across ${cnt(topAbs.n)} runs.`;
-const caveFaqLead = `The logged caveman replies total ${tokProse(cave.outputTokens)} tokens across ${cnt(cave.sessions)} sessions, saving at ${estProse(cave.estSavedTokens)} tokens.`;
-const caveFaqStyle = `The style compresses wording, but caveats, code, and error strings are preserved exactly.`;
+const caveFaqLead = `Not measured here. With caveman mode on, reply text is roughly ${prosePct} percent of the tokens the agent writes in my sessions (${tokProse(cave.outputTokens)} output tokens across ${cnt(cave.sessions)} sessions, estimated from text length). Tool calls and thinking make up the rest, and a reply style does not shorten those. How long the replies would be without it is not logged, so the saving is unknown: there is no before-and-after log behind it.`;
+const caveFaqStyle = `It is still worth using for replies that are quicker to read: caveats, code, and error strings are preserved exactly. An earlier version of this guide estimated about 50 percent saved. That figure assumed a baseline and is withdrawn.`;
 // Joined form feeds the FAQPage JSON-LD; the visible FAQ renders it as two paragraphs.
 const caveFaq = `${caveFaqLead} ${caveFaqStyle}`;
 
@@ -79,35 +64,24 @@ function replaceBlock(html, key, inner, file) {
   return html.replace(re, `$1\n${inner}\n$2`);
 }
 
+// JSON-LD graph: parse, mutate, re-serialize.
+function patchJsonLd(html, mutate) {
+  return html.replace(
+    /(<script type="application\/ld\+json">)([\s\S]*?)(<\/script>)/,
+    (_, open, body, close) => {
+      const data = JSON.parse(body);
+      for (const node of data["@graph"]) mutate(node, String(node["@type"]).toLowerCase());
+      return open + "\n" + JSON.stringify(data, null, 2) + "\n" + close;
+    }
+  );
+}
+
 // ---------- index.html ----------
 let index = readFileSync(join(ROOT, "index.html"), "utf8");
 
-// Meta tags.
-index = index
-  .replace(/(<meta name="description" content=")[^"]*(")/, `$1${metaDescription}$2`)
-  .replace(/(<meta property="og:description" content=")[^"]*(")/, `$1${metaDescription}$2`);
-
-// JSON-LD graph: parse, mutate, re-serialize.
-index = index.replace(
-  /(<script type="application\/ld\+json">)([\s\S]*?)(<\/script>)/,
-  (_, open, body, close) => {
-    const data = JSON.parse(body);
-    for (const node of data["@graph"]) {
-      const type = String(node["@type"]).toLowerCase();
-      if (type === "techarticle") {
-        node.description = articleDescription;
-        node.dateModified = DATE;
-      }
-      if (type === "faqpage") {
-        for (const q of node.mainEntity) {
-          if (q.name.startsWith("How much does filtering")) q.acceptedAnswer.text = faq1Core("on this page");
-          if (q.name.startsWith("Which commands")) q.acceptedAnswer.text = faq3Core;
-        }
-      }
-    }
-    return open + "\n" + JSON.stringify(data, null, 2) + "\n" + close;
-  }
-);
+index = patchJsonLd(index, (node, type) => {
+  if (type === "techarticle") node.dateModified = DATE;
+});
 
 // STK showpiece figure, written into the HTML at apply time so crawlers and
 // no-JS readers see a number; the page script still refreshes it live from
@@ -115,7 +89,7 @@ index = index.replace(
 // with follow-up reads excluded, so net savings are unmeasured. No logged
 // counterfactual means it is an estimate under the site's rules: tilde, coarse.
 // A failed fetch keeps the figure already in the page rather than failing the
-// daily run.
+// run.
 const STK_GAIN_URL = process.env.STK_GAIN_URL || "https://ryanportfolio.github.io/STK/data/gain.json";
 async function stkReading() {
   try {
@@ -136,22 +110,16 @@ async function stkReading() {
 }
 const stk = await stkReading();
 
-// Hero stats: two measured + the STK showpiece card (estimate, see above).
+// Hero stats: the caveman estimate and the STK showpiece card (estimate, see above).
 index = replaceBlock(
   index,
   "hero-stats",
-  `      <div class="stat">
-        <span class="badge">RTK</span>
-        <span class="fig fig-m" data-figure data-kind="measured"><span class="tag">measured</span><span class="val num">${pct1(S.savedPct)}</span><span class="unit">%</span></span>
-        <p class="what">of output tokens removed across every command routed through the filter.</p>
-        <p class="src">rtk gain, snapshot ${DATE}, ${cnt(S.commands)} commands</p>
-      </div>
-      <div class="stat">
-        <span class="badge">RTK</span>
-        <span class="fig fig-m" data-figure data-kind="measured"><span class="tag">measured</span><span class="val num">${tok(S.savedTokens)}</span></span>
-        <p class="what">tokens saved in total by filtering command output before the agent reads it.</p>
-        <p class="src">rtk gain, snapshot ${DATE}, global scope</p>
-      </div>
+  `      <a class="stat stat-link" href="/guide#caveman">
+        <span class="badge">Caveman</span>
+        <span class="fig fig-e" data-figure data-kind="estimated"><span class="tag">estimate</span><span class="val num">~${prosePct}</span><span class="unit">%</span></span>
+        <p class="what">of what the agent writes is reply text, with caveman mode on. Tool calls and thinking are the rest. The saving from the style is not measured.</p>
+        <p class="src">${proseSrc}, snapshot ${DATE}, no before-and-after log</p>
+      </a>
       <a class="stat stat-link" href="/stk/">
         <span class="badge">STK</span>
         <span class="fig fig-e" data-figure data-kind="estimated" id="stk-live"><span class="tag">estimate</span><span class="val num">${stk.fig}</span></span>
@@ -162,137 +130,11 @@ index = replaceBlock(
   "index.html"
 );
 
-// Numbers section intro.
-index = replaceBlock(
-  index,
-  "numbers-intro",
-  `      <p>Every percentage below is measured in production.</p>`,
-  "index.html"
-);
-
-// Measurements table rows.
-const noteFor = (r) => {
-  if (r.n === 1) return "Single observation";
-  if (r.n <= 3) return "Small sample dominated by one run; read as a single sample, not an average";
-  if (r === topAbs) return "Biggest total saver in the log";
-  if (r === mostFrequent) return "The most frequent command in the log";
-  return "&nbsp;";
-};
-const tableRow = (r) => `          <tr class="row-m">
-            <td class="cmd" data-label="Command">${r.display}</td>
-            <td class="n" data-label="Output tokens saved"><span class="fig fig-m" data-figure data-kind="measured"><span class="tag">measured</span><span class="val num">${pct1(r.typPct)}</span></span>%</td>
-            <td class="n" data-label="Total saved">${tok(r.savedTokens)}</td>
-            <td class="n" data-label="Sample">n=${cnt(r.n)}</td>
-            <td class="note" data-label="Notes">${noteFor(r)}</td>
-          </tr>`;
-index = replaceBlock(
-  index,
-  "table-rows",
-  rows.map(tableRow).join("\n") +
-    `\n          <tr>
-            <td class="cmd" data-label="Command">caveman replies (terse prompting)</td>
-            <td class="n" data-label="Output tokens saved"><span class="fig fig-e" data-figure data-kind="estimated"><span class="tag">estimate</span><span class="val num">~${cavePct}</span></span>%</td>
-            <td class="n" data-label="Total saved">${estTok(cave.estSavedTokens)}</td>
-            <td class="n" data-label="Sample">${cnt(cave.sessions)} sessions</td>
-            <td class="note" data-label="Notes">Estimate: assumed ${caveMult}x prose baseline, no before-and-after log. See <a href="/guide#caveman">caveman mode</a></td>
-          </tr>
-          <tr class="row-m totals">
-            <td class="cmd" data-label="Command">All commands</td>
-            <td class="n" data-label="Output tokens saved"><span class="fig fig-m" data-figure data-kind="measured"><span class="tag">measured</span><span class="val num">${pct1(S.savedPct)}</span></span>%</td>
-            <td class="n" data-label="Total saved">${tok(S.savedTokens)}</td>
-            <td class="n" data-label="Sample">n=${cnt(S.commands)}</td>
-            <td class="note" data-label="Notes">Everything routed through the filter</td>
-          </tr>`,
-  "index.html"
-);
-
-// Scatter: measured points and labels, x = 110 + 172*log10(n),
-// y = 250 - 2.3*pct, r = 2.5 + 1.5*log10(n).
-const pts = rows.map((r) => {
-  const cx = Math.min(690, Math.round(110 + 172 * Math.log10(Math.max(1, r.n))));
-  const cy = Math.round(250 - 2.3 * r.typPct);
-  const rad = Math.round(10 * (2.5 + 1.5 * Math.log10(Math.max(1, r.n)))) / 10;
-  return { ...r, cx, cy, rad, label: `${r.shortLabel}, n=${cnt(r.n)}` };
-});
-for (const p of pts) {
-  p.side = p.cx > 560 ? "end" : "start";
-  p.lx = p.side === "end" ? p.cx - 8 : p.cx + 8;
-  p.ly = p.cy < 45 ? p.cy + 14 : p.cy - 8;
-}
-// Crude collision pass: nudge overlapping labels downward.
-const placed = [];
-for (const p of [...pts].sort((a, b) => a.ly - b.ly || a.lx - b.lx)) {
-  let moved = true;
-  while (moved) {
-    moved = false;
-    for (const q of placed) {
-      const w = 7 * Math.max(p.label.length, q.label.length);
-      if (Math.abs(p.ly - q.ly) < 12 && Math.abs(p.lx - q.lx) < w) {
-        p.ly = Math.min(245, q.ly + 14);
-        moved = true;
-      }
-    }
-  }
-  placed.push(p);
-}
-index = replaceBlock(
-  index,
-  "chart-points",
-  `        <!-- measured points: x = 110 + 172 * log10(n), y = 250 - 2.3 * pct.
-             Marker area encodes sample confidence: r = 2.5 + 1.5 * log10(n).
-             Generated from data/snapshot.json, snapshot ${DATE}. -->\n` +
-    pts
-      .map(
-        (p) =>
-          `        <circle class="pt-m" cx="${p.cx}" cy="${p.cy}" r="${p.rad}"/><!-- ${p.shortLabel} ${pct1(p.typPct)}% n=${p.n} -->\n` +
-          `        <text class="ptlbl" x="${p.lx}" y="${p.ly}" text-anchor="${p.side}">${p.label}</text>`
-      )
-      .join("\n"),
-  "index.html"
-);
-const refY = Math.round(250 - 2.3 * cavePct);
-index = replaceBlock(
-  index,
-  "chart-refline",
-  `        <!-- estimate: caveman replies ~${cavePct}%, no measured frequency, so a horizontal
-             dashed line that claims no x position rather than a point. -->
-        <line class="refline" x1="70" y1="${refY}" x2="690" y2="${refY}"/>
-        <text class="lbl-full" x="680" y="${refY - 11}" text-anchor="end">estimate ~${cavePct}, no measured frequency</text>
-        <text class="lbl-short" x="680" y="${refY - 11}" text-anchor="end">estimate ~${cavePct}</text>`,
-  "index.html"
-);
-
-// How-it-works feature: top git diff group.
-index = replaceBlock(
-  index,
-  "feature",
-  `      <div>
-        <div class="big fig-m"><span class="fig fig-m" data-figure data-kind="measured"><span class="tag">measured</span><span class="val num">${pct1(diff.typPct)}</span></span>%</div>
-        <div class="biglabel">Tokens saved on one large diff</div>
-        <div class="big fig-m" style="font-size:1.5rem;margin-top:10px"><span class="fig fig-m" data-figure data-kind="measured"><span class="tag">measured</span><span class="val num">${tok(diff.savedTokens)}</span></span></div>
-        <div class="biglabel">Absolute tokens saved</div>
-        <p class="src">rtk gain, snapshot ${DATE}, n=${diff.n}</p>
-      </div>
-      <div class="prose">
-        <p>A full git diff of a large change can send millions of characters to the model, most of which the agent never reads line by line. Filtered, the same diff came back ${pct1(diff.typPct)} percent smaller: ${tokProse(diff.savedTokens)} tokens the agent never had to read.</p>
-      </div>`,
-  "index.html"
-);
-
-// FAQ, visible copy.
-index = replaceBlock(
-  index,
-  "faq-q1",
-  `      <p>${faq1Core("above").replace(`dated ${DATE}`, `dated <span class="num">${DATE}</span>`)}</p>`,
-  "index.html"
-);
-index = replaceBlock(index, "faq-q3", `      <p>${faq3Core}</p>`, "index.html");
-
 // Footer (carries the dated snapshot label).
 index = replaceBlock(
   index,
   "footer-note",
-  `    <p>Updated ${DATE}. All measured figures are a dated sample: snapshot ${DATE} from rtk gain logs, global scope, values revise as samples grow. Estimates are labeled and printed with a tilde. No number here is invented.</p>`,
+  `    <p>Updated ${DATE}. The caveman estimate is a dated sample: snapshot ${DATE} from local session logs. The STK estimate carries its own date on its card. Both are labeled and printed with a tilde. Test figures from other parties link to their source. This page carries no measured figure of its own at present. No number here is invented.</p>`,
   "index.html"
 );
 
@@ -302,43 +144,24 @@ writeFileSync(join(ROOT, "index.html"), lf(index));
 let guide = readFileSync(join(ROOT, "guide.html"), "utf8");
 
 // JSON-LD: caveman answer and dateModified.
-guide = guide.replace(
-  /(<script type="application\/ld\+json">)([\s\S]*?)(<\/script>)/,
-  (_, open, body, close) => {
-    const data = JSON.parse(body);
-    for (const node of data["@graph"]) {
-      const type = String(node["@type"]).toLowerCase();
-      if (type === "techarticle") node.dateModified = DATE;
-      if (type === "faqpage") {
-        for (const q of node.mainEntity) {
-          if (q.name.startsWith("How much does caveman")) q.acceptedAnswer.text = caveFaq;
-        }
-      }
+guide = patchJsonLd(guide, (node, type) => {
+  if (type === "techarticle") node.dateModified = DATE;
+  if (type === "faqpage") {
+    for (const q of node.mainEntity) {
+      if (q.name.startsWith("How much does caveman")) q.acceptedAnswer.text = caveFaq;
     }
-    return open + "\n" + JSON.stringify(data, null, 2) + "\n" + close;
   }
-);
+});
 
-// Hero stats: measured RTK total + lowballed caveman estimate.
-guide = replaceBlock(
-  guide,
-  "guide-hero-measured",
-  `      <div class="stat">
-        <span class="badge">Measured</span>
-        <span class="fig fig-m" data-figure data-kind="measured"><span class="tag">measured</span><span class="val num">${pct1(S.savedPct)}</span><span class="unit">%</span></span>
-        <p class="what">of output tokens removed by filtering command output before the agent reads it.</p>
-        <p class="src">rtk gain, snapshot ${DATE}, ${cnt(S.commands)} commands, ${tok(S.savedTokens)} tokens saved</p>
-      </div>`,
-  "guide.html"
-);
+// Hero stat: lowballed caveman estimate.
 guide = replaceBlock(
   guide,
   "guide-hero-caveman",
   `      <div class="stat">
         <span class="badge">Estimate</span>
-        <span class="fig fig-e" data-figure data-kind="estimated"><span class="tag">estimate</span><span class="val num">~${cavePct}</span><span class="unit">%</span></span>
-        <p class="what">shorter replies with caveman mode.</p>
-        <p class="src">assumed ${caveMult}x prose baseline, est ${estTok(cave.estSavedTokens)} saved, no before-and-after log</p>
+        <span class="fig fig-e" data-figure data-kind="estimated"><span class="tag">estimate</span><span class="val num">~${prosePct}</span><span class="unit">%</span></span>
+        <p class="what">of what the agent writes is reply text, with caveman mode on. The saving from the style is not measured.</p>
+        <p class="src">${proseSrc}, no before-and-after log</p>
       </div>`,
   "guide.html"
 );
@@ -347,15 +170,7 @@ guide = replaceBlock(
 guide = replaceBlock(
   guide,
   "guide-caveman-target",
-  `      <p>On ultra you can expect <span class="fig fig-e" data-figure data-kind="estimated"><span class="tag">estimate</span><span class="val num">~${cavePct}</span></span>% less tokens.</p>`,
-  "guide.html"
-);
-
-// Advanced section: inline measured RTK total.
-guide = replaceBlock(
-  guide,
-  "guide-rtk-inline",
-  `      <p>Shell output is the biggest silent cost: a large diff or test run can dump thousands of lines the agent never needed. Filtering removed <span class="fig fig-m" data-figure data-kind="measured"><span class="tag">measured</span><span class="val num">${pct1(S.savedPct)}</span></span>% of output tokens across ${cnt(S.commands)} commands (snapshot ${DATE}). Per-command numbers and how it works are on the <a href="/">measurements page</a>.</p>`,
+  `      <p>How much it saves on the bill is not measured here. With it on, reply text is <span class="fig fig-e" data-figure data-kind="estimated"><span class="tag">estimate</span><span class="val num">~${prosePct}</span></span>% of what the agent writes in my sessions. Tool calls and thinking are the rest, and a reply style does not shorten those. Use it because short replies are quicker to read.</p>`,
   "guide.html"
 );
 
@@ -371,7 +186,7 @@ guide = replaceBlock(
 guide = replaceBlock(
   guide,
   "guide-footer-note",
-  `    <p>Updated ${DATE}. Measured figures come from per-command before-and-after logs, snapshot ${DATE}.</p>`,
+  `    <p>Updated ${DATE}. The caveman estimate comes from local session logs, snapshot ${DATE}, and is printed with a tilde. This guide carries no measured figure at present.</p>`,
   "guide.html"
 );
 
@@ -381,7 +196,7 @@ writeFileSync(join(ROOT, "guide.html"), lf(guide));
 let llms = readFileSync(join(ROOT, "llms.txt"), "utf8");
 llms = llms.replace(
   /^> .*$/m,
-  `> Token-saving techniques for AI coding agents (Claude Code, Codex). Measured figures come from per-command raw-versus-filtered token deltas logged by the RTK proxy: ${pct1(S.savedPct)}% typical reduction across ${cnt(S.commands)} real commands, snapshot ${DATE}. Estimates carry no before-and-after log and are marked with a tilde.`
+  `> Token-saving techniques for AI coding agents (Claude Code, Codex): session habits, cache timing and terse replies. The site carries no measured figure at present. RTK counter readings once shown as measured savings were withdrawn on 2026-12-15 after independent tests found no saving they could tell apart from noise. Estimates carry no before-and-after log and are marked with a tilde, snapshot ${DATE}.`
 );
 writeFileSync(join(ROOT, "llms.txt"), lf(llms));
 
@@ -391,12 +206,12 @@ let readme = readFileSync(readmePath, "utf8");
 readme = replaceBlock(
   readme,
   "readme-figures",
-  `> **Current characterization** (snapshot ${DATE}, global scope)
+  `> **Current figures** (snapshot ${DATE})
 >
 > | | |
 > |---|---|
-> | **[M] ${pct1(S.savedPct)}%** | of output tokens removed by filtering command output before the agent reads it. rtk gain, ${cnt(S.commands)} commands, ${tok(S.savedTokens)} tokens saved |
-> | **[E] ~${cavePct}%** | shorter replies with caveman mode. Deliberately lowballed target, est ${estTok(cave.estSavedTokens)} tokens, no before-and-after log |`,
+> | **[M] none** | no measured figure at present. RTK counter readings were withdrawn on 2026-12-15: the counter measures output size, not the bill |
+> | **[E] ~${prosePct}%** | of what the agent writes is reply text, with caveman mode on. The saving from the style is not measured. ${proseSrc}, no before-and-after log |`,
   "README.md"
 );
 writeFileSync(readmePath, lf(readme));
@@ -458,4 +273,4 @@ ${pages.map(([loc, lastmod]) => `  <url>\n    <loc>${loc}</loc>\n    <lastmod>${
 `
 );
 
-console.log(`applied snapshot ${DATE}: total ${pct1(S.savedPct)}%, ${rows.length} command rows, caveman est ${estTok(cave.estSavedTokens)}`);
+console.log(`applied snapshot ${DATE}: reply text ~${prosePct}% of output, STK ${stk.fig}, no measured figures`);

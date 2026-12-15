@@ -1,14 +1,19 @@
-# daily-refresh.ps1 - daily site figure refresh from the local RTK history database.
+# daily-refresh.ps1 - site figure refresh from local Claude Code session logs.
+#
+# The scheduled task "savetokens-daily-refresh" was disabled on 2026-12-15 when
+# the RTK figures were withdrawn. Run this script by hand until a new measured
+# source exists.
 #
 # Runs in a dedicated clone (%LOCALAPPDATA%\savetokens-refresh) so it never
 # touches your working checkout or whatever branch you have open. Pipeline:
 #   1. clone (first run) or fast-forward main in the dedicated clone
-#   2. export data/snapshot.json from %LOCALAPPDATA%\rtk\history.db
+#   2. export data/snapshot.json (caveman estimate from ~/.claude/projects/**/*.jsonl)
 #   3. apply the snapshot to index.html / guide.html / llms.txt / README.md
 #   4. run verify.mjs (release gate; no commit on failure)
 #   5. commit and push to main only if figures changed (Vercel deploys from main)
 #
-# Register once (5:00 PM local; machine runs Eastern). schtasks defaults block
+# Original registration (kept for reference; the task is now disabled).
+# 5:00 PM local; machine runs Eastern. schtasks defaults block
 # battery starts and skip missed runs, so set the task up with PowerShell:
 #   $trigger  = New-ScheduledTaskTrigger -Daily -At 5:00PM
 #   $settings = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -StartWhenAvailable
@@ -74,7 +79,7 @@ try {
     }
 
     $date = Get-Date -Format "yyyy-MM-dd"
-    cmd /c "git commit --quiet -m `"chore: daily rtk gain snapshot $date`" 2>&1" | Out-Null
+    cmd /c "git commit --quiet -m `"chore: snapshot $date`" 2>&1" | Out-Null
     if ($LASTEXITCODE -ne 0) { Fail "git commit failed" }
 
     cmd /c "git push --quiet origin main 2>&1" | Out-Null

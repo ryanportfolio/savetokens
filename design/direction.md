@@ -157,6 +157,8 @@ interface CurveSeries {
 
 9.2 The RTK feed. rtk gain output maps one command to one measured Figure: raw-versus-filtered counts become saved tokens and saved percent, the command becomes the parameter and part number, the run count becomes n, scope and date become the provenance and Test Conditions. A build-time or request-time adapter transforms rtk gain JSON into `Figure[]`. Until that adapter runs live, the same shape is filled from the committed 2026-07-18 snapshot file and every provenance state reads "snapshot".
 
+> **Note, 2026-12-15.** The RTK feed is withdrawn. rtk gain counts how much shell output it trimmed, not the bill, so its readings are no longer measured Figures and the 2026-07-18 snapshot no longer fills any measured slot. A measured Figure now requires a before-and-after on the bill from the author's own logs. No figure qualifies at present; measured slots render the no-data state, which the contract already allows (Sections 8.3 and 9). The accent color still marks measured values only.
+
 9.3 The session-log feed. Claude Code and Codex per-message token counts feed the curves and any per-session parameters. Each session log entry maps to curve points flagged measured. A message with no clean counterfactual maps to an estimated point, never a measured one.
 
 9.4 Before data arrives, every consuming component renders its no-data state (Section 5.2, 7.4). The page is complete and honest with zero live numbers: it shows structure, the snapshot where it exists, and not-characterized marks everywhere else.

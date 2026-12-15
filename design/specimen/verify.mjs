@@ -16,8 +16,13 @@ const OG_IMAGE_FILE = join(HERE, "renders", "desktop-1440.png");
 
 // ---- Expected counts, encoded as constants (contract-derived) ----
 const EXPECTED_TIP_ENTRIES = 1; // one complete how-it-works entry
-const EXPECTED_FIG_SLOTS = 13; // hero 3 (2 measured + 1 STK showpiece, estimate) + table 8 (7 measured incl totals + 1 estimate) + feature 2 measured
-const EXPECTED_DATA_FIGURES = 13; // every figure slot declares data-figure + data-kind
+const EXPECTED_FIG_SLOTS = 2; // hero 2: caveman estimate + STK showpiece estimate
+const EXPECTED_DATA_FIGURES = 2; // every figure slot declares data-figure + data-kind
+// No figure qualifies as measured at present. The RTK counter readings were
+// withdrawn on 2026-12-15 (the counter measures output size, not the bill), so
+// any fig-m slot is an error until a source with a real before-and-after on the
+// bill exists. Raise this, and the slot counts, together with that source.
+const EXPECTED_MEASURED_SLOTS = 0;
 // The dated label is bound to the committed snapshot, so a stale apply run
 // (HTML not regenerated after a new export) fails this gate.
 const SNAPSHOT_LABEL =
@@ -87,6 +92,14 @@ for (const m of slotOpen) {
     errors.push(`Slot #${slotCount} (${kindClass}) lacks the mandatory leading tilde (contract 6.3). Value: ${val}`);
   }
 }
+// Any element carrying the fig-m class token counts, whatever else is in its
+// class list: the stylesheet colors it as measured either way.
+const measuredClassCount = (source) =>
+  [...source.matchAll(/\bclass\s*=\s*(["'])([^"']*)\1/g)].filter((m) => m[2].split(/\s+/).includes("fig-m")).length;
+const measuredSlots = measuredClassCount(html);
+if (measuredSlots !== EXPECTED_MEASURED_SLOTS) {
+  errors.push(`Expected ${EXPECTED_MEASURED_SLOTS} measured elements (class fig-m), found ${measuredSlots}. No source qualifies as measured at present.`);
+}
 if (slotCount !== EXPECTED_FIG_SLOTS) {
   errors.push(`Expected ${EXPECTED_FIG_SLOTS} number slots (class "fig"), found ${slotCount}.`);
 } else {
@@ -115,9 +128,12 @@ if (dataFigCount !== EXPECTED_DATA_FIGURES) {
 // The vendor-spec provenance ("not measured here") retired with the spec
 // figure when the STK showpiece replaced the vendor-spec hero card; if a
 // fig-s slot returns, restore that check with it.
-if (!html.includes("measured in production")) errors.push('Provenance statement "measured in production" missing.');
+// The "measured in production" statement retired with the RTK figures on
+// 2026-12-15; restore that check when a measured slot returns. Until then the
+// page must say the old readings are withdrawn.
 if (!html.includes("no before-and-after log")) errors.push('Provenance statement "no before-and-after log" missing.');
-if (!errors.some((e) => e.includes("Provenance statement"))) notes.push("Both provenance statements present.");
+if (!/\bwithdrawn\b/.test(visibleFlat)) errors.push('Provenance statement: the withdrawal notice ("withdrawn") is missing.');
+if (!errors.some((e) => e.includes("Provenance statement"))) notes.push("Estimate provenance and withdrawal notice present.");
 
 // ---------- 7. Deterministic GEO 100/100 release contract ----------
 // These thresholds mirror geo-audit v1.3.0, the engine behind willaicite.com.
@@ -247,7 +263,7 @@ if (/^renders\/$/m.test(deployIgnore)) errors.push("GEO entity metadata: renders
 // versus estimated stays impossible to confuse. Checks: no em dash in visible
 // text (copy blocks included, they are user-visible strings), snapshot label on
 // cited figures, word tags agreeing with slot classes, and the tilde rule.
-const EXPECTED_GUIDE_FIG_SLOTS = 5; // hero stats: 1 measured + 1 estimate; inline: 1 estimate (caveman) + 1 measured (RTK total) + 1 spec (AXI vendor figure)
+const EXPECTED_GUIDE_FIG_SLOTS = 3; // hero stat: 1 estimate (caveman); inline: 1 estimate (caveman) + 1 spec (AXI vendor figure)
 if (!existsSync(GUIDE_FILE)) {
   errors.push("guide.html missing. Application note AN-0001 is linked from the datasheet.");
 } else {
@@ -291,6 +307,10 @@ if (!existsSync(GUIDE_FILE)) {
     if ((kindClass === "fig-e" || kindClass === "fig-s") && !val.trim().startsWith("~")) {
       errors.push(`guide.html slot #${guideSlotCount} (${kindClass}) lacks the mandatory leading tilde (contract 6.3). Value: ${val}`);
     }
+  }
+  const guideMeasured = measuredClassCount(guideHtml);
+  if (guideMeasured !== EXPECTED_MEASURED_SLOTS) {
+    errors.push(`guide.html: expected ${EXPECTED_MEASURED_SLOTS} measured elements (class fig-m), found ${guideMeasured}. No source qualifies as measured at present.`);
   }
   if (guideSlotCount !== EXPECTED_GUIDE_FIG_SLOTS) {
     errors.push(`guide.html: expected ${EXPECTED_GUIDE_FIG_SLOTS} number slots, found ${guideSlotCount}.`);

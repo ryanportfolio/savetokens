@@ -59,6 +59,8 @@ Every measured parameter also carries an n flag in its Test Conditions cell. Sin
 
 ## Sample data snapshot
 
+> **Note, 2026-12-15.** These rtk gain figures are withdrawn and are not the only real numbers any more: there are none. RTK is not a measuring instrument for savings, because its counter measures how much shell output it trimmed, not the bill. "Measured" now requires a before-and-after on the bill from the author's own logs. No figure qualifies at present, and an empty measured slot is legal under the constraint contract (Sections 8.3 and 9). The accent color still marks measured values only.
+
 All figures below are a dated sample snapshot from rtk gain, global scope, 2026-07-18. They are the only real numbers used, and no others are invented.
 
 - Totals: 92,695 commands proxied, 22.0M input tokens, 3.6M output tokens, 18.4M tokens saved (83.5 percent).

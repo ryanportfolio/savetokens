@@ -18,13 +18,6 @@ This is the Codex boundary for repositories using the AI Operating System starte
 - Claude `Workflow` programs are not Codex programs. Recreate their intent with exposed Codex agents or flag them blocked.
 - Keep critical Codex rules here rather than in project hooks, which require separate trust and can be disabled.
 
-## RTK
-
-- When installed, prefer `rtk` for noisy supported reads: `rtk git status`, `rtk git diff`, `rtk git log`, `rtk git show`, `rtk rg`, and `rtk read`.
-- Use `rtk test <command>` for failure-focused output; preserve its exit code and rerun natively when full success output is required as evidence.
-- Use native commands for mutations, interactivity, unsupported syntax, exact-output parsing, and diagnosis when filtering hides detail.
-- Codex has no Claude RTK rewrite hook here. Invoke `rtk` explicitly.
-
 ## Safety
 
 - Caveman Ultra is a communication default, not side-effect authorization. Auto-merge and other persistent side-effect modes require explicit current-session intent.
