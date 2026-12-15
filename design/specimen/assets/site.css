@@ -56,8 +56,12 @@
 @media (max-width: 1099px) { :root { --stretch: 86%; } }
 @media (max-width: 639px)  { :root { --stretch: 70%; --body: 1rem; --label: 0.71875rem; } }
 
+/* color-scheme tells the browser which theme its own parts take: the page
+   and code-block scrollbars were light on the dark theme without it. */
+:root { color-scheme: light; }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
+    color-scheme: dark;
     --paper:    #141519;
     --ink:      #ECEAE2;
     --graphite: #A2A5AC;
@@ -68,6 +72,7 @@
   }
 }
 :root[data-theme="dark"] {
+  color-scheme: dark;
   --paper:    #141519;
   --ink:      #ECEAE2;
   --graphite: #A2A5AC;
@@ -834,6 +839,7 @@ strong .arr, b .arr { stroke-width: 1.6; }
 @media print {
   /* Paper is white and backgrounds are dropped, so print always uses the light palette. */
   :root, :root[data-theme="dark"], :root:not([data-theme="light"]) {
+    color-scheme: light;
     --paper:    #FDF1DC;
     --ink:      #15161C;
     --graphite: #595B62;
