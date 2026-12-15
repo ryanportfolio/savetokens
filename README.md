@@ -12,14 +12,14 @@
 
 Source for [savetokens.tips](https://savetokens.tips): token-saving techniques for AI coding agents (Claude Code, Codex), published as a component datasheet. A measured figure needs a before-and-after on the bill from the author's own logs; none qualifies today, so the measured slots stay empty. Estimates carry no such log and print gray with a tilde. No number on the site is invented.
 
-**Correction, 2026-12-15.** Earlier versions showed RTK's `rtk gain` counter readings as measured savings, but that counter measures how much shell output it trimmed, not the bill, and paired tests found no saving they could tell apart from noise: [JetBrains](https://blog.jetbrains.com/ai/2026/07/rtk-claude-code-token-savings/) saw median cost per task rise 7.6% at low effort and no difference at high effort, and [Quesma](https://quesma.com/blog/does-rtk-make-ai-coding-cheaper/) found per-task cost flat with Claude Fable (total bill 5% lower, almost all from one task). Those readings are withdrawn and RTK is no longer recommended; no published test covers rtk 1.3.0 or its API proxy mode. The "~50% saved" caveman estimate is withdrawn too: it assumed a 2x baseline and counted every output token as prose.
+**Output filtering with RTK is not recommended.** Its `rtk gain` counter measures how much shell output it trimmed, not the bill, and paired tests found no saving they could tell apart from noise: [JetBrains](https://blog.jetbrains.com/ai/2026/07/rtk-claude-code-token-savings/) saw median cost per task rise 7.6% at low effort and no difference at high effort, and [Quesma](https://quesma.com/blog/does-rtk-make-ai-coding-cheaper/) found per-task cost flat with Claude Fable (total bill 5% lower, almost all from one task). No published test covers rtk 1.3.0 or its API proxy mode.
 
 <!-- LIVE:readme-figures -->
 > **Current figures** (snapshot 2026-12-15)
 >
 > | | |
 > |---|---|
-> | **[M] none** | no measured figure at present. RTK counter readings were withdrawn on 2026-12-15: the counter measures output size, not the bill |
+> | **[M] none** | no measured figure at present. RTK's counter measures output size, not the bill, so its readings do not count |
 > | **[E] ~5%** | of what the agent writes is reply text, with caveman mode on. The saving from the style is not measured. text-block length / 3.5 over 64.0 million output tokens, 793 sessions with caveman on, no before-and-after log |
 <!-- END:readme-figures -->
 
@@ -51,7 +51,7 @@ The site borrows a hard convention from real datasheets: production-tested figur
 
 ## How the figures stay live
 
-The refresh runs by hand. Its daily scheduled task was disabled on 2026-12-15, when the RTK readings were withdrawn, and stays off until a new measured source exists.
+The refresh runs by hand. Its daily scheduled task is disabled and stays off until a measured source exists.
 
 1. [`export-snapshot.mjs`](design/specimen/scripts/export-snapshot.mjs) scans the local Claude Code session logs (`~/.claude/projects/**/*.jsonl`) and STK's own log for the caveman and STK estimates and writes [`data/snapshot.json`](design/specimen/data/snapshot.json): the snapshot date and those estimates, nothing else (also served publicly as the machine-readable feed).
 2. [`apply-snapshot.mjs`](design/specimen/scripts/apply-snapshot.mjs) injects it into `index.html`, `guide.html`, `llms.txt`, and this README through `LIVE` region markers. Figures inside those markers are generated; edit the templates, never the output.

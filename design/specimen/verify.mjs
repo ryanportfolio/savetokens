@@ -18,10 +18,10 @@ const OG_IMAGE_FILE = join(HERE, "renders", "desktop-1440.png");
 const EXPECTED_TIP_ENTRIES = 1; // one complete how-it-works entry
 const EXPECTED_FIG_SLOTS = 3; // hero 3: caveman estimate + two STK estimates (outline size, share that stays out)
 const EXPECTED_DATA_FIGURES = 3; // every figure slot declares data-figure + data-kind
-// No figure qualifies as measured at present. The RTK counter readings were
-// withdrawn on 2026-12-15 (the counter measures output size, not the bill), so
-// any fig-m slot is an error until a source with a real before-and-after on the
-// bill exists. Raise this, and the slot counts, together with that source.
+// No figure qualifies as measured at present: RTK's counter measures output
+// size, not the bill. Any fig-m slot is an error until a source with a real
+// before-and-after on the bill exists. Raise this, and the slot counts,
+// together with that source.
 const EXPECTED_MEASURED_SLOTS = 0;
 // The dated label is bound to the committed snapshot, so a stale apply run
 // (HTML not regenerated after a new export) fails this gate.
@@ -129,11 +129,14 @@ if (dataFigCount !== EXPECTED_DATA_FIGURES) {
 // figure when the STK showpiece replaced the vendor-spec hero card; if a
 // fig-s slot returns, restore that check with it.
 // The "measured in production" statement retired with the RTK figures on
-// 2026-12-15; restore that check when a measured slot returns. Until then the
-// page must say the old readings are withdrawn.
+// 2026-12-15; restore that check when a measured slot returns.
+// 2026-12-15: the owner removed the correction notice and every reference to
+// earlier statements. This section used to require the word "withdrawn" on the
+// home page; that assertion is removed. The page's position on RTK is checked
+// as a recommendation instead, in section 12 ("Not recommended" in the
+// techniques table and the RTK row of the recommendations block).
 if (!html.includes("no before-and-after log")) errors.push('Provenance statement "no before-and-after log" missing.');
-if (!/\bwithdrawn\b/.test(visibleFlat)) errors.push('Provenance statement: the withdrawal notice ("withdrawn") is missing.');
-if (!errors.some((e) => e.includes("Provenance statement"))) notes.push("Estimate provenance and withdrawal notice present.");
+if (!errors.some((e) => e.includes("Provenance statement"))) notes.push("Estimate provenance present.");
 
 // ---------- 7. Deterministic GEO 100/100 release contract ----------
 // These thresholds mirror geo-audit v1.3.0, the engine behind willaicite.com.
@@ -497,220 +500,95 @@ if (!errors.some((e) => /assets|plates|event buttons|pause control|another origi
   notes.push(`Shared assets: ${localRefs.size} local files referenced and present, no file loaded from another origin, plates a and b on the home page and c on the guide, accent unused outside its two reserved selectors.`);
 }
 
-// ---------- 12. First-screen correction line and the plate stills (added 2026-12-15, round 2) ----------
-// Why this section exists. (a) A review found that no part of the correction was
-// on the first screen of the home page. The hero now carries a correction line
-// above the page title; it must keep the date, all three struck figures and a
-// link to the full notice, and it must come before the h1 in the source.
-// (b) Plate B's six dots are also written into the markup, so a page without the
-// script shows what its text alternative says. Those copies are figures on the
-// page, so they must equal the "Cost with RTK" cells of the table, in order.
+// ---------- 12. Recommendations, no reference to earlier statements, the tests table and the plate stills ----------
+// 2026-12-15: the owner removed the correction notice and every reference to earlier
+// statements. His words: "we don't need 'correction' and crossing things out, lets just
+// put the actual recommendations and best practices and not reference what we've said
+// before about it."
+// Removed from this section with the feature they tested, each for that reason:
+// - the first-screen correction line (p.corrline): its dated label, its three struck
+//   figures, its link to the notice, its wording and its place before the page title;
+// - the full notice (#correction): that it exists and is not hidden, its dated label,
+//   its three struck figures, and its text against the constant NOTICE_AT_6D917B4;
+// - the pinned notice structure: the constants NOTICE_TAG, NOTICE_CHAIN, NOTICE_CSS and
+//   ROOM_BELOW, and the checks of the notice's tag, the elements around it, its place
+//   in the page and the site.css rules for its classes.
+// In their place:
+// (a) the home page carries its recommendations before the page title, each row a link
+//     that resolves, and states its position on RTK ("Not recommended");
+// (b) no page, llms.txt or generated README region refers to an earlier statement
+//     (contract v5, check S20): no struck-through element, no line-through, none of
+//     the terms in EARLIER_TERMS;
+// (c) the tests table keeps its six rows and its source links.
+// Kept unchanged from round 2: plate B's six dots are also written into the markup, so
+// a page without the script shows what its text alternative says. Those copies are
+// figures on the page, so they must equal the "Cost with RTK" cells of the table.
 // Nothing above this line was loosened to make room for it.
 {
-  const line = html.match(/<p class="corrline">([\s\S]*?)<\/p>/);
-  if (!line) errors.push("index.html: the first-screen correction line (p.corrline) is missing.");
+  // (a) The recommendations block.
+  const reco = html.match(/<ol class="reco-list"[^>]*>([\s\S]*?)<\/ol>/);
+  if (!reco) errors.push("Recommendations: the block (ol.reco-list) is missing from index.html.");
   else {
-    const body = line[1];
-    if (!body.includes("Correction, 2026-12-15")) errors.push("Correction line: the dated label \"Correction, 2026-12-15\" is missing.");
-    for (const struck of ["50.3%", "983.6M tokens", "~50%"]) {
-      if (!body.includes(`<s>${struck}</s>`)) errors.push(`Correction line: the struck figure ${struck} is missing or not struck.`);
+    if (html.indexOf(reco[0]) > html.indexOf("<h1")) errors.push("Recommendations: the block must come before the page title so it sits on the first screen.");
+    const items = (reco[1].match(/<li\b/g) ?? []).length;
+    const rows = [...reco[1].matchAll(/<li>\s*<a href="([^"]+)">([\s\S]*?)<\/a>\s*<\/li>/g)].map((m) => ({ href: m[1], text: tagText(m[2]) }));
+    if (items !== 4 || rows.length !== 4) errors.push(`Recommendations: expected 4 rows, each one link, found ${items} rows and ${rows.length} links.`);
+    for (const row of rows) {
+      const [path, id] = row.href.split("#");
+      const target = path === "" ? html : path === "/guide" ? PAGE_FILES[1][1] : null;
+      if (target === null || !id || !new RegExp(`\\bid="${id}"`).test(target)) errors.push(`Recommendations: "${row.text}" links to ${row.href}, which is not a section of the home page or the guide.`);
     }
-    if (!/<a href="#correction">/.test(body)) errors.push("Correction line: no link to the full notice (#correction).");
-    if (!/withdrawn/.test(body) || !/no longer recommended/.test(body)) errors.push("Correction line: it must say the figures are withdrawn and that RTK is no longer recommended. It may not be softer than the notice.");
-    if (html.indexOf(line[0]) > html.indexOf("<h1")) errors.push("Correction line: it must come before the page title so it sits on the first screen.");
+    const rtk = rows.find((row) => /\bRTK\b/.test(row.text));
+    if (!rtk || rtk.href !== "#numbers" || !rtk.text.startsWith("Skip output filtering with RTK.")) errors.push('Recommendations: one row must open "Skip output filtering with RTK." and link to the tests (#numbers).');
   }
-  if (!/id="correction"/.test(html)) errors.push("index.html: the full correction notice (#correction) is missing.");
-  // (c) The full notice itself (added 2026-12-15, round 3). Why this check exists:
-  // once the short line above was on the page, a review found that this script
-  // still passed with the full notice hidden, and with it softened, because the
-  // line alone satisfied every check. The block with id="correction" must
-  // therefore, by itself: not be hidden; hold the dated label, the three struck
-  // figures, "they are withdrawn" and "RTK is no longer recommended here"; and
-  // read, word for word, as the notice read at commit 6d917b4, where it was
-  // published. NOTICE_AT_6D917B4 was produced from `git show 6d917b4` with the
-  // same normalisation as below (a space at each block tag, tags removed,
-  // whitespace collapsed), not typed in. To change the notice's wording, change
-  // it on the page and here in the same commit, and say why in that commit.
-  {
-    const NOTICE_AT_6D917B4 = "Correction, 2026-12-15. This page showed 50.3% and 983.6M tokens as measured savings from the RTK output filter. Those were counter readings, not savings on the bill, and they are withdrawn. RTK is no longer recommended here: what the tests found. The ~50% caveman estimate is withdrawn too. It assumed a baseline and counted every output token as prose. With caveman on, reply text is a small part of what the agent writes. How much the style saves on the bill is not measured.";
-    const open = html.match(/<(\w+)\b[^>]*\bid="correction"[^>]*>/);
-    if (open) {
-      // the block's own markup: from its opening tag to the matching closing tag
-      const start = open.index + open[0].length;
-      const tagRe = new RegExp(`<(/?)${open[1]}\\b[^>]*>`, "g");
-      tagRe.lastIndex = start;
-      let depth = 1;
-      let end = -1;
-      for (let m; (m = tagRe.exec(html)); ) {
-        depth += m[1] ? -1 : 1;
-        if (depth === 0) { end = m.index; break; }
-      }
-      const inner = end < 0 ? "" : html.slice(start, end);
-      // hidden: on the block, on anything inside it, or on an element that encloses it
-      const HIDES = /\shidden(?=[\s>=])|\saria-hidden="true"|style="[^"]*(display\s*:\s*none|visibility\s*:\s*hidden|opacity\s*:\s*0(?![.\d])|font-size\s*:\s*0(?![.\d])|height\s*:\s*0(?![.\d]))|class="[^"]*\b(sr-only|needs-js|visually-hidden)\b/i;
-      const hiddenWhy = [];
-      if (HIDES.test(open[0])) hiddenWhy.push("the block itself");
-      for (const m of inner.matchAll(/<\w+\b[^>]*>/g)) if (HIDES.test(m[0])) hiddenWhy.push(`an element inside it (${m[0].slice(0, 60)})`);
-      const stack = [];
-      const VOID = /^(area|base|br|col|embed|hr|img|input|link|meta|source|track|wbr|path|rect|circle|line|use|image|stop|feFunc[RGBA])$/i;
-      const before = html.slice(0, open.index).replace(/<!--[\s\S]*?-->/g, "").replace(/<(script|style)\b[\s\S]*?<\/\1>/gi, "");
-      for (const m of before.matchAll(/<(\/?)([\w-]+)\b([^>]*)>/g)) {
-        if (m[1]) { const at = stack.map((s) => s.name).lastIndexOf(m[2]); if (at >= 0) stack.length = at; }
-        else if (!VOID.test(m[2]) && !/\/$/.test(m[3])) stack.push({ name: m[2], tag: m[0] });
-      }
-      for (const s of stack) if (HIDES.test(s.tag)) hiddenWhy.push(`an enclosing element (${s.tag.slice(0, 60)})`);
-      const css = existsSync(join(HERE, "assets", "site.css")) ? readFileSync(join(HERE, "assets", "site.css"), "utf8") : "";
-      for (const m of css.matchAll(/([^{}]*)\{([^{}]*)\}/g)) {
-        if (/#correction|\.notice-body|\.notice(?![\w-])/.test(m[1]) && /display\s*:\s*none|visibility\s*:\s*hidden|opacity\s*:\s*0(?![.\d])|font-size\s*:\s*0(?![.\d])|clip-path|(?:^|;|\s)height\s*:\s*0(?![.\d])/.test(m[2])) hiddenWhy.push(`a rule in site.css (${m[1].trim().slice(0, 60)})`);
-      }
-      if (hiddenWhy.length) errors.push(`#correction: the notice is hidden by ${[...new Set(hiddenWhy)].join("; ")}.`);
-      if (!inner.includes("Correction, 2026-12-15")) errors.push("#correction: the dated label \"Correction, 2026-12-15\" is missing from the notice.");
-      for (const struck of ["50.3%", "983.6M tokens", "~50%"]) {
-        if (!inner.includes(`<s>${struck}</s>`)) errors.push(`#correction: the struck figure ${struck} is missing from the notice or not struck.`);
-      }
-      const noticeText = inner.replace(/<\/?(p|div|li|ul|ol|h[1-6]|section|aside|br|dl|dt|dd)\b[^>]*>/gi, " ").replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim();
-      if (!noticeText.includes("they are withdrawn")) errors.push("#correction: the notice no longer says \"they are withdrawn\".");
-      if (!noticeText.includes("RTK is no longer recommended here")) errors.push("#correction: the notice no longer says \"RTK is no longer recommended here\".");
-      if (noticeText !== NOTICE_AT_6D917B4) errors.push(`#correction: the notice's text differs from the text published at commit 6d917b4. It reads: "${noticeText.slice(0, 120)}..."`);
+  const rtkRow = [...html.matchAll(/<tr>([\s\S]*?)<\/tr>/g)].map((m) => m[1]).find((row) => /data-label="Technique">[^<]*\(RTK\)/.test(row));
+  if (!rtkRow || !/<span class="notrec">Not recommended<\/span>/.test(rtkRow)) errors.push('RTK recommendation: the techniques table must list output filtering with RTK as "Not recommended".');
+  if (!/RTK output filtering is not recommended/.test(meta("description") ?? "")) errors.push('RTK recommendation: the meta description must say that RTK output filtering is not recommended.');
 
-      // (d) The notice's frame and place (added 2026-12-15, round 4). Why this check
-      // exists: a review made 13 broken copies of the page and this script passed 8 of
-      // them. The notice was hidden by a class the list above does not name, by a class
-      // on the element around it, inside a closed <details>, in paper-coloured text and
-      // in 1 px text, and it was moved below the tests table and into the footer. This
-      // script has no browser, so it cannot work out what a rule does on screen. It pins
-      // the structure instead: the notice's opening tag, the elements around it up to
-      // <main>, its place in the page, and the properties site.css declares for the
-      // classes on that chain. Any change to one of them fails here and becomes a
-      // deliberate edit of the constant beside it, made in the same commit, with the
-      // reason in that commit's message.
-      // What stays out of reach here is the rendered result: the computed colour, the
-      // size on screen and the position in the viewport. Those are measured in a browser
-      // by check S8 of the acceptance script (check.mjs). So are the ways to hide the
-      // notice that name none of these classes: a tag-only selector (div, p), a changed
-      // colour variable, a script.
-      // Changed 2026-12-15, round 5, after a review showed the pin failing harmless edits
-      // and blaming the notice for them: a reordered class list, a space removed from a
-      // selector list, a rule for another element inside .lead, and plate A's height.
-      // Since then a class list is compared as a set, selectors are compared with their
-      // whitespace normalised, and a rule is pinned only when it styles the notice, a
-      // thing inside it, or an element around it (see pins() below). Each message ends
-      // with the constant to edit when the change is meant.
-      const NOTICE_TAG = '<div class="notice-body" id="correction">';
-      const NOTICE_CHAIN = ["<main>", '<section class="hero">', '<div class="lead">', '<div class="notice wide">'];
-      // Every rule in site.css that pins() selects, with the properties it declares, in
-      // file order. Produced from site.css by the parser below, not typed in.
-      const NOTICE_CSS = [
-        [".section, .lead", "column-gap display grid-template-columns margin scroll-margin-top width"],
-        [".lead", "margin-top"],
-        [".section > *, .lead > *", "grid-column min-width"],
-        [".section > .wide, .lead > .wide, .section > h2, .section > .scale", "grid-column"],
-        ["@media (max-width: 1099px) .section, .lead", "grid-template-columns margin-top"],
-        ["@media (max-width: 1099px) .lead", "margin-top"],
-        ["@media (max-width: 1099px) .section > *, .lead > *, .section > .rail, .lead > .rail, .section > .margin, .lead > .margin", "grid-column"],
-        [".notice", "border column-gap display grid-template-columns padding"],
-        [".notice .label", "color font-weight padding-top"],
-        [".notice-body", "max-width scroll-margin-top"],
-        [".notice-body > :last-child", "margin-bottom"],
-        [".notice.quiet", "border-width"],
-        ["@media (max-width: 1099px) .notice", "grid-template-columns padding row-gap"],
-        [".section > .moves, .section > .tablewrap + .notice", "margin-top"],
-      ];
-      // A new rule that declares nothing but these is let through: they add room below
-      // an element and cannot hide, shrink, recolour or move it.
-      const ROOM_BELOW = ["padding-bottom"];
-      // An opening tag in a form that can be compared: name, then attributes in
-      // alphabetical order, the class list sorted and without repeats.
-      const tagForm = (tag) => {
-        const m = tag.match(/^<([\w-]+)([^>]*)>$/);
-        if (!m) return tag;
-        const attrs = [...m[2].matchAll(/([\w:-]+)(?:\s*=\s*("[^"]*"|'[^']*'|[^\s"'>]+))?/g)].map(([, k, v]) => {
-          if (v === undefined) return k.toLowerCase();
-          const val = v.replace(/^["']|["']$/g, "");
-          return k.toLowerCase() + '="' + (k.toLowerCase() === "class" ? [...new Set(val.trim().split(/\s+/))].sort().join(" ") : val) + '"';
-        });
-        return "<" + [m[1].toLowerCase(), ...attrs.sort()].join(" ") + ">";
-      };
-      // 1. the notice's own opening tag: tag name, class list, no other attribute
-      if (tagForm(open[0]) !== tagForm(NOTICE_TAG)) errors.push(`#correction: the notice's opening tag is ${open[0]} and must be ${NOTICE_TAG} (the order of classes is free). A new class or attribute on it can hide or demote the notice. If the change is meant, update NOTICE_TAG.`);
-      // 2. the elements around it, from <main> inward, each by its whole opening tag
-      const mainAt = stack.map((s) => s.name).lastIndexOf("main");
-      const chain = mainAt < 0 ? [] : stack.slice(mainAt).map((s) => s.tag);
-      if (chain.map(tagForm).join(" ") !== NOTICE_CHAIN.map(tagForm).join(" ")) errors.push(`#correction: the notice sits inside ${chain.join(" ") || "no <main>"} and must sit inside ${NOTICE_CHAIN.join(" ")} (the order of classes is free). If the change is meant, update NOTICE_CHAIN.`);
-      for (const s of stack) {
-        if (/^(details|dialog|template|noscript)$/i.test(s.name)) errors.push(`#correction: the notice is inside a <${s.name}> element. No constant allows this: if it is meant, change this check (verify.mjs, section 12 d) in the same commit.`);
-        if (/\s(hidden|inert|style)(?=[\s>=])/i.test(s.tag)) errors.push(`#correction: an element around the notice carries hidden, inert or an inline style (${s.tag.slice(0, 80)}). No constant allows this: if it is meant, change this check (verify.mjs, section 12 d) in the same commit.`);
-      }
-      // 3. its place in the page: first-screen line, notice, estimates, tests
-      const at = { line: html.indexOf('<p class="corrline">'), notice: open.index, estimates: html.indexOf("<!-- LIVE:hero-stats -->"), tests: html.search(/<section\b[^>]*\bid="numbers"/) };
-      if (!(at.line >= 0 && at.line < at.notice && at.notice < at.estimates && at.estimates < at.tests)) {
-        errors.push(`#correction: the page order must be the first-screen line, the notice, the estimates, then the tests (#numbers). Offsets found: line ${at.line}, notice ${at.notice}, estimates ${at.estimates}, tests ${at.tests}. No constant allows another order: if it is meant, change this check (verify.mjs, section 12 d) in the same commit.`);
-      }
-      // 4. what site.css declares for the notice and for the elements around it
-      // pins(): does this rule style the notice, a thing inside it, or an element of its
-      // chain? Yes when any selector in its list (a) names .notice-body, .notice or
-      // #correction anywhere, or (b) names .wide, .lead or .hero and ends on one of
-      // them, or on a bare tag or "*" (".lead > *", ".hero div": these can match the
-      // notice's own frame). No when it names one of those three only as an ancestor
-      // of another named element (".hero > .plate[data-plate]", ".lead .stats-lead"):
-      // that rule styles the other element.
-      const NOTICE_NAMES = /(?:\.notice-body|\.notice|#correction)(?![\w-])/;
-      const CHAIN_NAMES = /\.(?:wide|lead|hero)(?![\w-])/;
-      const pins = (selectors) => {
-        let flat = selectors.replace(/\[[^\]]*\]/g, "[]");
-        if (NOTICE_NAMES.test(flat)) return true;
-        // fold each :not(), :is(), :has() argument away, keeping only whether it named a chain class
-        for (let prev = ""; prev !== flat; ) { prev = flat; flat = flat.replace(/\(([^()]*)\)/g, (m, inner) => (CHAIN_NAMES.test(inner) ? "<.lead>" : "<>")); }
-        return flat.split(",").some((sel) => {
-          if (!CHAIN_NAMES.test(sel)) return false;
-          const subject = sel.trim().split(/\s*[>+~]\s*|\s+/).pop();
-          return CHAIN_NAMES.test(subject) || !/[.#\[]/.test(subject);
-        });
-      };
-      const selForm = (sel) => sel.replace(/\s+/g, " ").replace(/\s*([,>+~])\s*/g, "$1").trim();
-      const rulesOf = (source) => {
-        const out = [];
-        const walk = (block, media) => {
-          let i = 0;
-          while (i < block.length) {
-            const brace = block.indexOf("{", i);
-            if (brace < 0) break;
-            let depth = 1;
-            let j = brace + 1;
-            while (j < block.length && depth) { if (block[j] === "{") depth++; else if (block[j] === "}") depth--; j++; }
-            const head = block.slice(i, brace).replace(/\s+/g, " ").trim();
-            const body = block.slice(brace + 1, j - 1);
-            if (/^@(media|supports)\b/.test(head)) walk(body, (media ? media + " " : "") + head);
-            else if (!head.startsWith("@")) out.push([(media ? media + " " : "") + head, body, head]);
-            i = j;
-          }
-        };
-        walk(source.replace(/\/\*[\s\S]*?\*\//g, ""), "");
-        return out;
-      };
-      const propsOf = (body) => [...new Set(body.replace(/"[^"]*"|'[^']*'/g, '""').split(";").map((d) => d.split(":")[0].trim().toLowerCase()).filter(Boolean))].sort().join(" ");
-      const pinned = NOTICE_CSS.map(([sel, props]) => ({ sel, key: selForm(sel), props }));
-      for (const [sel, body, selectors] of rulesOf(css)) {
-        if (!pins(selectors)) continue;
-        const props = propsOf(body);
-        const key = selForm(sel);
-        const same = pinned.findIndex((p) => p.key === key && p.props === props);
-        if (same >= 0) { pinned.splice(same, 1); continue; }
-        const old = pinned.findIndex((p) => p.key === key);
-        if (old < 0) {
-          if (props && props.split(" ").every((p) => ROOM_BELOW.includes(p))) continue;
-          errors.push(`#correction: site.css has a rule this check does not know, for the notice or an element around it: "${sel}" declares ${props || "nothing"}. If the change is meant, add the rule to NOTICE_CSS.`);
-          continue;
-        }
-        const was = pinned.splice(old, 1)[0].props.split(" ");
-        const now = props.split(" ");
-        const added = now.filter((p) => !was.includes(p));
-        const gone = was.filter((p) => !now.includes(p));
-        errors.push(`#correction: site.css rule "${sel}" changed its declared properties${added.length ? `; new: ${added.join(", ")}` : ""}${gone.length ? `; removed: ${gone.join(", ")}` : ""}. If the change is meant, update the rule in NOTICE_CSS.`);
-      }
-      for (const p of pinned) errors.push(`#correction: site.css no longer has the rule "${p.sel}" (${p.props}). If the change is meant, remove the rule from NOTICE_CSS.`);
+  // (b) Nothing refers to an earlier statement. The terms are those of contract v5, check
+  // S20. A term is looked for in what a reader or a crawler is given: the text between
+  // tags (JSON-LD included, other scripts and comments left out) and the attributes that
+  // carry words. Path data and other geometry are not text, so a coordinate such as
+  // "450.3" does not count. If a later snapshot gives an estimate between ~50 and ~59,
+  // the "~50" term will stop this gate: narrow that one term then, in the same commit.
+  const EARLIER_TERMS = ["correction", "corrected", "withdrawn", "retracted", "no longer", "used to show", "this page showed", "earlier version", "previously", "for the record", "50.3", "983.6", "679,626", "~50", "about 50 percent", "2x baseline"];
+  const readable = (source) => {
+    const kept = source.replace(/<!--[\s\S]*?-->/g, " ").replace(/<script\b(?![^>]*application\/ld\+json)[\s\S]*?<\/script>/gi, " ").replace(/<style\b[\s\S]*?<\/style>/gi, " ");
+    const words = [...kept.matchAll(/\s(?:content|alt|title|aria-label|placeholder)\s*=\s*"([^"]*)"/gi)].map((m) => m[1]);
+    return (kept.replace(/<[^>]+>/g, " ") + " " + words.join(" ")).replace(/&nbsp;/g, " ").replace(/\s+/g, " ").toLowerCase();
+  };
+  const LLMS_FILE = join(HERE, "llms.txt");
+  const README_FILE = join(HERE, "..", "..", "README.md");
+  const readmeRegion = existsSync(README_FILE) ? (readFileSync(README_FILE, "utf8").match(/<!-- LIVE:readme-figures -->([\s\S]*?)<!-- END:readme-figures -->/)?.[1] ?? "") : "";
+  const texts = [
+    ...PAGE_FILES.map(([name, source]) => [name, readable(source)]),
+    ["llms.txt", existsSync(LLMS_FILE) ? readFileSync(LLMS_FILE, "utf8").toLowerCase() : ""],
+    ["README.md (generated region)", readmeRegion.toLowerCase()],
+  ];
+  for (const [name, text] of texts) {
+    for (const term of EARLIER_TERMS) {
+      if (text.includes(term)) errors.push(`Earlier statements: ${name} contains "${term}". The site states its recommendations without reference to what it said before.`);
     }
   }
+  for (const [name, source] of PAGE_FILES) {
+    const struck = source.match(/<(s|del|strike)\b[^>]*>/i);
+    if (struck) errors.push(`Earlier statements: ${name} has a struck-through element (${struck[0]}).`);
+    if (/line-through/i.test(source)) errors.push(`Earlier statements: ${name} uses line-through.`);
+    if (/#correction\b|\bid="correction"/.test(source)) errors.push(`Earlier statements: ${name} still carries or links to the removed #correction anchor.`);
+  }
+  if (/line-through/i.test(css)) errors.push("Earlier statements: assets/site.css uses line-through.");
+  // The words the script prints into readouts are page text too. Words only: its numbers are geometry.
+  for (const term of EARLIER_TERMS.filter((t) => /^[a-z ]+$/.test(t))) {
+    if (js.toLowerCase().includes(term)) errors.push(`Earlier statements: assets/plates.js contains "${term}".`);
+  }
+
+  // (c) The tests table: six rows, four of which open with a link to their source (two studies fill two rows each).
+  const testsSection = html.match(/<section\b[^>]*\bid="numbers"[\s\S]*?<\/section>/)?.[0] ?? "";
+  const testRows = [...(testsSection.match(/<tbody>([\s\S]*?)<\/tbody>/)?.[1] ?? "").matchAll(/<tr>([\s\S]*?)<\/tr>/g)].map((m) => m[1]);
+  const sourced = testRows.filter((row) => /<td data-label="Test"><a href="https:\/\/[^"]+">/.test(row)).length;
+  if (testRows.length !== 6) errors.push(`Tests table: expected 6 body rows under "What the tests found", found ${testRows.length}.`);
+  if (sourced !== 4) errors.push(`Tests table: expected 4 rows that open with a link to their source, found ${sourced}.`);
+
   const costCells = [...html.matchAll(/<td class="n cost"[^>]*>([^<]+)<\/td>/g)].map((m) => Number(m[1].replace(/&minus;|−/g, "-").replace(/[%+\s]/g, "")));
   const still = html.match(/<!-- STILL:b -->([\s\S]*?)<!-- \/STILL:b -->/);
   const stillDots = still ? [...still[1].matchAll(/<circle\b[^>]*\bdata-dot\b[^>]*>/g)].map((m) => ({ v: Number((m[0].match(/data-value="([^"]+)"/) ?? [])[1]), row: Number((m[0].match(/data-row="([^"]+)"/) ?? [])[1]), cy: Number((m[0].match(/\bcy="([^"]+)"/) ?? [])[1]) })) : [];
@@ -721,8 +599,8 @@ if (!errors.some((e) => /assets|plates|event buttons|pause control|another origi
     const byValue = [...stillDots].sort((p, q) => p.v - q.v);
     for (let i = 1; i < byValue.length; i++) if (!(byValue[i].cy < byValue[i - 1].cy)) errors.push("Plate B still: dot heights do not follow the values (a higher cost must sit higher on the paper).");
   }
-  if (!errors.some((e) => /Correction line|Plate B still|Tests table|#correction/.test(e))) {
-    notes.push(`Correction line on the first screen holds the date, 3 struck figures and a link to the notice; the notice (#correction) is not hidden and reads as it did at commit 6d917b4, and its tag, the elements around it, its place in the page and the site.css rules for its classes match the pinned structure; plate B still: ${stillDots.length} dots equal the table's cost cells.`);
+  if (!errors.some((e) => /Recommendations|RTK recommendation|Earlier statements|Plate B still|Tests table/.test(e))) {
+    notes.push(`Recommendations block before the page title: 4 rows, each a link that resolves; RTK listed as "Not recommended"; no struck-through element, no line-through and none of ${EARLIER_TERMS.length} terms about earlier statements in the three pages, llms.txt or the generated README region; tests table: ${testRows.length} rows, ${sourced} source links; plate B still: ${stillDots.length} dots equal the table's cost cells.`);
   }
 }
 

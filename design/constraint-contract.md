@@ -8,6 +8,8 @@ This document governs both the production site and any design specimen or mockup
 
 > **Note, 2026-12-15 (lift).** The owner changed two things that day and this contract was amended to match. First, IBM Plex is replaced by Archivo and a monospace, self-hosted (Section 4; the monospace was JetBrains Mono that morning and Geist Mono from the second review round the same day). Second, one more colour is allowed: cobalt blue, for the machines in the three engraved plates and for the controls that drive them (Section 3.7). Sections 2.14 to 2.19 give the new elements their meanings. The honesty rules are unchanged: the accent green still marks measured values only, none qualifies today, and nothing is drawn in it.
 
+> **Note, 2026-12-15 (recommendations).** The owner removed the correction notice, the first-screen correction line and the struck figures from the site that day. The site states its recommendations without reference to earlier statements; no rule in this contract requires a notice of a changed figure. What counts as measured is unchanged.
+
 ## 1. Scope and precedence
 
 1.1 These rules bind all pages, components, print stylesheets, and generated specimens.

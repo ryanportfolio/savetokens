@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>About savetokens.tips</title>
-<meta name="description" content="How savetokens.tips labels its token-saving figures: what counts as measured, how estimates are marked, and a dated list of corrections.">
+<meta name="description" content="How savetokens.tips labels its token-saving figures: what counts as measured, how estimates are marked, and how each estimate is computed.">
 <meta name="author" content="Ryan">
 <link rel="canonical" href="https://savetokens.tips/about">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23FDF1DC'/%3E%3Ctext x='8' y='12' font-family='monospace' font-size='9' font-weight='600' text-anchor='middle' fill='%2315161C'%3EST%3C/text%3E%3C/svg%3E">
 <meta property="og:title" content="About savetokens.tips">
-<meta property="og:description" content="How savetokens.tips labels its token-saving figures, with a dated list of corrections.">
+<meta property="og:description" content="How savetokens.tips labels its token-saving figures and computes its estimates.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://savetokens.tips/about">
 <meta property="og:site_name" content="savetokens.tips">
@@ -96,7 +96,7 @@
 </header>
 
 <main class="about">
-  <div class="strip"><span class="strip-inner"><span>About</span><span>How the figures are labelled</span><span>Corrections</span></span></div>
+  <div class="strip"><span class="strip-inner"><span>About</span><span>How the figures are labelled</span><span>How the estimates are computed</span></span></div>
   <div class="lead">
     <h1 class="wide">About savetokens.tips</h1>
     <nav class="meta label wide" aria-label="Other pages"><a href="/">Back to the home page</a> / <a href="/guide">Practical token-saving guide</a>.</nav>
@@ -123,14 +123,6 @@
         <p>STK outline size: one minus outline bytes over file bytes for each clamped read in STK's own log, median across clamps.</p>
         <p>STK share that stays out: for each clamp found in a Claude Code session, the part of the file's lines still unread after the outline and after later reads of the same file with the Read tool, mean across clamps. A file printed by a shell command is not counted as read back, so the figure can run high. Codex sessions are not covered, and the extra turn a clamp costs is not counted.</p>
         <p>None of these is a saving on the bill. Counts and the snapshot date are in the home page footer.</p>
-      </div>
-    </section>
-
-    <section class="sub">
-      <h2>Corrections</h2>
-      <div>
-        <p>2026-12-15: the estimate that caveman mode saves about 50 percent of tokens is withdrawn. It assumed a 2x baseline and counted every output token as prose. The site now reports the share of output that is reply text in sessions with caveman on. The saving itself is not measured.</p>
-        <p>2026-12-15: RTK counter readings (<code>rtk gain</code>) are withdrawn as measured savings. The counter reports how much shell output RTK removed, not the bill, and independent tests found no saving they could tell apart from noise. See <a href="/#numbers">what the tests found</a>.</p>
       </div>
     </section>
   </div>

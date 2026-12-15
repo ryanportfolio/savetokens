@@ -105,7 +105,6 @@ a:focus-visible, button:focus-visible, [tabindex]:focus-visible {
 }
 p { margin: 0 0 0.9em; }
 strong { font-weight: 700; }
-s { text-decoration-thickness: 2px; }
 code {
   font-family: var(--font-mono);
   font-size: 0.875em;
@@ -265,7 +264,7 @@ html:not(.plates-on) .panel > .label:first-child { visibility: hidden; }
   overflow: hidden;
   touch-action: pan-y;
 }
-/* The home hero gives up some height so the correction line and the page title
+/* The home hero gives up some height so the recommendations and the page title
    both sit on the first screen. */
 .hero > .plate[data-plate="a"] { height: clamp(15rem, min(82.5rem, 100vw - 2 * var(--gutter)) / var(--ar), max(17rem, 100vh - 25.5rem)); }
 .plate svg { display: block; width: 100%; height: 100%; }
@@ -320,18 +319,64 @@ html:not(.plates-on) .panel > .label:first-child { visibility: hidden; }
 .plate-sec > .section { margin-top: 3.5rem; }
 
 /* ---------- Hero ---------- */
-/* The correction line: the notice's own first words, boxed in the same 2 px
-   ink rule, on the first screen. It links to the full notice. */
-.corrline {
+/* The recommendations: a ruled block on the first screen, between plate A's
+   strip and the page title. Its ink rule takes the place of the strip's pale
+   one. The label sits in the rail, as on the guide's three steps; the four
+   rows run down two columns, numbered by a counter. Each row is one link. */
+.hero > .plate[data-plate="a"] + .strip .strip-inner { border-bottom: 0; }
+.reco {
   width: var(--page);
-  margin: 1.1rem auto 0;
-  border: 2px solid var(--ink);
-  padding: 0.6rem 1rem 0.65rem;
-  line-height: 1.4;
+  margin: 0 auto;
+  border-top: 1px solid var(--ink);
+  display: grid;
+  grid-template-columns: var(--rail) minmax(0, 1fr);
+  column-gap: 2.5rem;
 }
-.corrline strong { font-weight: 800; }
-.corrline a { font-weight: 700; white-space: nowrap; }
-@media (max-width: 639px) { .corrline { margin-top: 0.9rem; padding: 0.55rem 0.75rem 0.6rem; } }
+.reco > .label { color: var(--ink); padding-top: 0.8rem; }
+.reco-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  counter-reset: reco;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-rows: auto auto;
+  grid-auto-flow: column;
+}
+.reco-list li { counter-increment: reco; border-bottom: 1px solid var(--rule); }
+.reco-list a {
+  display: block;
+  position: relative;
+  padding: 0.5rem 2rem 0.5rem 2.1rem;
+  line-height: 1.4;
+  text-wrap: balance;
+}
+.reco-list a::before {
+  content: counter(reco, decimal-leading-zero);
+  position: absolute;
+  left: 0;
+  top: 0.82rem;
+  font-family: var(--font-mono);
+  font-size: var(--label);
+  line-height: 1;
+  letter-spacing: 0.1em;
+  color: var(--graphite);
+}
+.reco-list code { background: none; padding: 0; }
+.reco-list a:hover { background: var(--faint); }
+@media (max-width: 1099px) {
+  .reco { grid-template-columns: minmax(0, 1fr); }
+  .reco > .label { padding-top: 0.55rem; }
+  .reco-list { margin-top: 0.4rem; }
+}
+@media (max-width: 899px) { .reco-list { display: block; } }
+@media (max-width: 639px) {
+  .reco > .label { padding-top: 0.35rem; }
+  .reco-list { margin-top: 0.15rem; }
+  .reco-list a { padding: 0.26rem 0 0.26rem 1.7rem; line-height: 1.35; }
+  .reco-list a::before { top: 0.6rem; }
+  .reco + .hero-head { margin-top: 1.25rem; }
+}
 .hero-head {
   width: var(--page);
   margin: 1.6rem auto 0;
@@ -426,7 +471,7 @@ html:not(.plates-on) .panel > .label:first-child { visibility: hidden; }
 .note { color: var(--graphite); }
 .rail .label + .label { margin-top: 0.3rem; }
 
-/* ---------- Notice (the correction) ---------- */
+/* ---------- Notice: a ruled box for one rule (the guide's caveman rule) ---------- */
 .notice {
   border: 2px solid var(--ink);
   display: grid;
@@ -435,7 +480,7 @@ html:not(.plates-on) .panel > .label:first-child { visibility: hidden; }
   padding: 1.25rem 1.5rem 1.35rem;
 }
 .notice .label { color: var(--ink); font-weight: 700; padding-top: 0.25rem; }
-.notice-body { max-width: 52rem; scroll-margin-top: 6.5rem; }
+.notice-body { max-width: 52rem; }
 .notice-body > :last-child { margin-bottom: 0; }
 .notice.quiet { border-width: 1px; }
 @media (max-width: 1099px) {

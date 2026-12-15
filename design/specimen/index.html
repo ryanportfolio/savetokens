@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Token-saving techniques for AI coding agents | savetokens.tips</title>
-<meta name="description" content="Token-saving techniques for AI coding agents: habits that change the bill, estimates marked with a tilde, and why RTK output filtering is no longer recommended.">
+<meta name="description" content="Token-saving techniques for AI coding agents: habits that change the bill, estimates marked with a tilde, and why RTK output filtering is not recommended.">
 <meta name="author" content="Ryan">
 <link rel="canonical" href="https://savetokens.tips/">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23FDF1DC'/%3E%3Ctext x='8' y='12' font-family='monospace' font-size='9' font-weight='600' text-anchor='middle' fill='%2315161C'%3EST%3C/text%3E%3C/svg%3E">
 <meta property="og:title" content="Token-saving techniques for AI coding agents | savetokens.tips">
-<meta property="og:description" content="Token-saving techniques for AI coding agents: habits that change the bill, estimates marked with a tilde, and why RTK output filtering is no longer recommended.">
+<meta property="og:description" content="Token-saving techniques for AI coding agents: habits that change the bill, estimates marked with a tilde, and why RTK output filtering is not recommended.">
 <meta property="og:image" content="https://savetokens.tips/renders/desktop-1440.png">
 <meta property="og:image:width" content="1440">
 <meta property="og:image:height" content="900">
@@ -42,7 +42,7 @@
       "@type": "TechArticle",
       "@id": "https://savetokens.tips/#article",
       "headline": "Token-saving techniques for AI coding agents",
-      "description": "Token-saving techniques for AI coding agents: session habits, cache timing and shorter replies, with estimates marked by a tilde. Includes a correction: RTK counter readings once shown here as measured savings were withdrawn on 2026-12-15.",
+      "description": "Token-saving techniques for AI coding agents: session habits, cache timing and shorter replies, with estimates marked by a tilde. Output filtering with RTK is not recommended, because paired tests found no saving they could tell apart from noise.",
       "url": "https://savetokens.tips/",
       "datePublished": "2026-07-18",
       "dateModified": "2026-12-15",
@@ -87,7 +87,7 @@
         },
         {
           "@type": "Question",
-          "name": "Why did a 50 percent counter reading not lower the bill?",
+          "name": "Why does a high RTK counter reading not lower the bill?",
           "acceptedAnswer": {
             "@type": "Answer",
             "text": "The RTK counter compares raw and filtered command output, in bytes divided by 4. It does not see the bill. Shell output is a small share of what the model reads, cached rereads bill at about a tenth of the input price, and each extra turn rereads the whole context. One retry caused by trimmed output costs more than the trimming saved."
@@ -212,7 +212,16 @@
       <script>__vb(document.currentScript.previousElementSibling)</script>
     </figure>
     <div class="strip"><span class="strip-inner"><span>Datasheet</span><span>One session on the bench</span><span>Timing not to scale</span></span></div>
-    <p class="corrline"><strong>Correction, 2026-12-15.</strong> <s>50.3%</s> and <s>983.6M tokens</s> were RTK counter readings, not savings on the bill, and are withdrawn. RTK is no longer recommended here. The <s>~50%</s> caveman estimate is withdrawn too. <a href="#correction">Read the notice</a></p>
+    <!-- The site's recommendations, on the first screen. Each row links to where it is covered. -->
+    <div class="reco">
+      <p class="label" id="reco-label">Recommended</p>
+      <ol class="reco-list" aria-labelledby="reco-label">
+        <li><a href="/guide#basics">Run <code>/clear</code> between unrelated tasks.</a></li>
+        <li><a href="/guide#basics">Compact early, then move to a fresh session.</a></li>
+        <li><a href="/guide#cache">Before a break of an hour or more, compact or hand off.</a></li>
+        <li><a href="#numbers">Skip output filtering with RTK. Tests found no saving beyond noise.</a></li>
+      </ol>
+    </div>
 
     <div class="hero-head">
       <div>
@@ -236,16 +245,6 @@
         <p class="sr-only" aria-live="polite" data-say="a"></p>
         <p class="sr-only" id="plate-a-keys">With the plate in focus, the left and right arrow keys move a cursor across the scope screen. Home and End jump to its edges, Escape hides it. The readout gives the four traces at the cursor.</p>
       </aside>
-    </div>
-
-    <div class="lead">
-      <div class="notice wide">
-        <p class="label">Correction notice</p>
-        <div class="notice-body" id="correction">
-          <p><strong>Correction, 2026-12-15.</strong> This page showed <s>50.3%</s> and <s>983.6M tokens</s> as measured savings from the RTK output filter. Those were counter readings, not savings on the bill, and they are withdrawn. RTK is no longer recommended here: <a href="#numbers">what the tests found</a>.</p>
-          <p>The <s>~50%</s> caveman estimate is withdrawn too. It assumed a baseline and counted every output token as prose. With caveman on, reply text is a small part of what the agent writes. How much the style saves on the bill is not measured.</p>
-        </div>
-      </div>
     </div>
 
     <div class="lead">
@@ -397,7 +396,7 @@
           </tbody>
         </table>
       </div>
-      <p class="chartcap note">These are other people's figures, so they print in plain ink and link to their source. No test yet covers rtk 1.3.0 or its API proxy mode. This site's own counter reading, for the record: 50.3 percent of shell output removed across 679,626 commands, 983.6 million tokens by the counter (rtk gain, 2026-12-14). It describes output size and is withdrawn as a saving.</p>
+      <p class="chartcap note">These are other people's figures, so they print in plain ink and link to their source. No test yet covers rtk 1.3.0 or its API proxy mode.</p>
     </div>
   </section>
 
@@ -515,7 +514,7 @@
       <div class="qa" id="faq-best-commands">
         <div class="qa-q">
           <a class="qnum num" href="#faq-best-commands">Q3</a>
-          <h3>Why did a 50 percent counter reading not lower the bill?</h3>
+          <h3>Why does a high RTK counter reading not lower the bill?</h3>
         </div>
         <div class="qa-a">
           <p>The RTK counter compares raw and filtered command output, in bytes divided by 4. It does not see the bill.</p>

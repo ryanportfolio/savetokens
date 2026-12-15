@@ -10,9 +10,8 @@ The three pages share one top bar (the site name, the section links, the Pause c
 
 1.1 Home (`index.html`), top to bottom:
 - Plate A and its facts strip.
-- The correction line: a boxed line with the date, the three struck figures, "withdrawn", "no longer recommended" and a link to the full notice. It sits above the page title so it is on the first screen.
+- The recommendations: a ruled block labelled "Recommended" with four numbered rows, each a link to where the point is covered (three session habits from the guide, and skipping output filtering with RTK). It sits above the page title so it is on the first screen.
 - The page title, beside the scope's three event buttons and its readout.
-- The full correction notice, the block with `id="correction"`. Its words are the words published at commit 6d917b4.
 - The estimates, each in a number drum, and two link rows.
 - 01 The tests (`#numbers`): plate B, the 4 / 0 / 3 tally beside the title, the "Not recommended for new designs" stamp, and the table of other people's test results.
 - 02 Why (`#how`): the block diagram of the RTK filter.
@@ -20,9 +19,11 @@ The three pages share one top bar (the site name, the section links, the Pause c
 - 03 Techniques (`#techniques`) and 04 FAQ (`#faq`).
 - The footer, a revision strip.
 
-1.2 Guide (`guide.html`): plate C and its facts strip, the page title beside the tape's three event buttons and its readout, one estimate, the guide's correction notice, "If you only do three things", then eight numbered sections: 01 Why, 02 Basics, 03 Cache, 04 Caveman, 05 Copy, 06 Advanced, 07 FAQ, 08 Reading.
+1.2 Guide (`guide.html`): plate C and its facts strip, the page title beside the tape's three event buttons and its readout, one estimate, "If you only do three things", then eight numbered sections: 01 Why, 02 Basics, 03 Cache, 04 Caveman, 05 Copy, 06 Advanced, 07 FAQ, 08 Reading.
 
-1.3 About (`about.html`): what the site is, how the figures are labelled, how the estimates are computed, corrections.
+1.3 About (`about.html`): what the site is, how the figures are labelled, how the estimates are computed.
+
+1.4 (2026-12-15) The owner removed the correction notice, the first-screen correction line and the struck figures. The site states its recommendations without reference to earlier statements: no page says what a figure used to be or that one was changed.
 
 ## 2. Type
 
@@ -60,7 +61,7 @@ Families and roles are fixed by the contract (Section 4). Restated in build term
 
 4.5 A numbered section opens with the steel rule (a 2 px `--ink` rule with ruler ticks under it, contract 2.18), then its numbered mono label, then its title. This is the only heavy horizontal rule inside a section.
 
-4.6 A plate's band runs the full width of the window. Its height is `clamp(15rem, content width / the plate's aspect, max(17rem, 100vh - 21rem))`. The home hero's plate A stops at `100vh - 25.5rem` so the correction line and the page title fit on the first screen. Under 640 px the height is `max(15.125rem, 100vw / 1.3)` and the plate shows its phone crop (Section 12).
+4.6 A plate's band runs the full width of the window. Its height is `clamp(15rem, content width / the plate's aspect, max(17rem, 100vh - 21rem))`. The home hero's plate A stops at `100vh - 25.5rem` so the recommendations and the page title fit on the first screen. Under 640 px the height is `max(15.125rem, 100vw / 1.3)` and the plate shows its phone crop (Section 12).
 
 4.7 The tests table has five columns: Test, RTK version, Model, Cost with RTK, Notes. The cost column is mono and right-aligned so digits stack. Text columns are left-aligned. Column and row rules are `--rule` hairlines; rows are separated by rules only, never by zebra fill.
 
@@ -263,6 +264,6 @@ Three engraved plates, each with one working part (contract 2.14 to 2.17). Added
 
 14.1 The three pages carry no styles of their own. `design/specimen/assets/site.css` holds every rule, `assets/plates.js` holds the page chrome (except Invert and Menu, which the head script of each page wires) and the three plates, `assets/fonts/` holds Archivo, Geist Mono and a one-glyph face of the site's own (a blank arrow, so a quoted example can keep its typed arrow beside the drawn one; 2.5), `assets/plates/` holds the art. Nothing is loaded from another origin.
 
-14.2 `verify.mjs` is the static release gate. Section 11 checks that the shared files exist, are referenced and are deployed. Section 12 checks the correction: the first-screen line, the notice's words against the text published at commit 6d917b4, and the notice's structure (its opening tag, the elements around it, its place in the page, and the properties `site.css` declares for its classes). A deliberate change to that structure is made together with the constants in that section.
+14.2 `verify.mjs` is the static release gate. Section 11 checks that the shared files exist, are referenced and are deployed. Section 12 checks the recommendations block (four rows before the page title, each a link that resolves, and RTK listed as "Not recommended"), that no page, `llms.txt` or generated README region refers to an earlier statement (no struck-through element, no `line-through`, none of a fixed list of terms), that the tests table keeps its six rows and source links, and that plate B's dots in the markup equal the table's cells.
 
-14.3 What the browser renders is checked in a browser by the acceptance script, not by `verify.mjs`. For the correction notice its check S8 measures visibility, size on screen, position, hit-testing, a font size of at least 12 px and a contrast of at least 4.5 to 1. Other checks in that script cover the plates in motion.
+14.3 What the browser renders is checked in a browser by the acceptance script, not by `verify.mjs`: the same list of terms in the rendered pages with the script on and off, and the plates in motion.
