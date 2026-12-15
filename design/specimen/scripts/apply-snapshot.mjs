@@ -102,7 +102,6 @@ index = replaceBlock(
         <span class="badge">Caveman</span>
         <span class="fig fig-e" data-figure data-kind="estimated"><span class="tag">estimate</span><span class="val num">~${prosePct}</span><span class="unit">%</span></span>
         <p class="what">of what the agent writes is reply text, with caveman mode on. Tool calls and thinking are the rest. The saving from the style is not measured.</p>
-        <p class="src">${proseSrc}, snapshot ${DATE}, no before-and-after log</p>
       </a>
       <a class="stat stat-link" href="/stk/">
         <span class="badge">STK</span>
@@ -110,7 +109,6 @@ index = replaceBlock(
         <p class="what">smaller: the outline STK sends in place of an oversized file read.</p>
         <span class="fig fig-e" data-figure data-kind="estimated" id="stk-kept" style="margin-top:14px"><span class="tag">estimate</span><span class="val num">~${stk.keptPct}</span><span class="unit">%</span></span>
         <p class="what">of the file stays out of the chat in the end. In about ${stk.backOfTen} of 10 clamps the agent reads most of the file back.</p>
-        <p class="src">outline: median over ${cnt(stkSnap.outlineClamps)} clamps, STK log. stays out: mean over ${cnt(stkSnap.followedClamps)} clamps in Claude Code sessions, follow-up reads counted. snapshot ${DATE}, effect on the bill not measured</p>
         <p class="src"><strong>STK &middot; Session Token Killer &#8594;</strong></p>
       </a>`,
   "index.html"
@@ -120,7 +118,7 @@ index = replaceBlock(
 index = replaceBlock(
   index,
   "footer-note",
-  `    <p>Updated ${DATE}. The caveman and STK estimates are dated samples: snapshot ${DATE} from local session logs and the STK log. Each is labeled and printed with a tilde. Test figures from other parties link to their source. This page carries no measured figure of its own at present. No number here is invented.</p>`,
+  `    <p>Updated ${DATE}. The caveman and STK estimates are dated samples: snapshot ${DATE} from local session logs and the STK log (${cnt(cave.sessions)} sessions with caveman on, ${cnt(stkSnap.outlineClamps)} STK clamps). Each is labeled, printed with a tilde, and has no before-and-after log behind it. <a href="/about">How they are computed</a>. Test figures from other parties link to their source. This page carries no measured figure of its own at present. No number here is invented.</p>`,
   "index.html"
 );
 
@@ -147,7 +145,6 @@ guide = replaceBlock(
         <span class="badge">Estimate</span>
         <span class="fig fig-e" data-figure data-kind="estimated"><span class="tag">estimate</span><span class="val num">~${prosePct}</span><span class="unit">%</span></span>
         <p class="what">of what the agent writes is reply text, with caveman mode on. The saving from the style is not measured.</p>
-        <p class="src">${proseSrc}, no before-and-after log</p>
       </div>`,
   "guide.html"
 );
