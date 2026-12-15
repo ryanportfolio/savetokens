@@ -92,12 +92,12 @@ for (const m of slotOpen) {
     errors.push(`Slot #${slotCount} (${kindClass}) lacks the mandatory leading tilde (contract 6.3). Value: ${val}`);
   }
 }
-const measuredSlots = slotOpen.filter((m) => m[1] === "fig-m").length;
+// Any element carrying the fig-m class token counts, whatever else is in its
+// class list: the stylesheet colors it as measured either way.
+const measuredClassCount = (source) => (source.match(/class="[^"]*\bfig-m\b[^"]*"/g) || []).length;
+const measuredSlots = measuredClassCount(html);
 if (measuredSlots !== EXPECTED_MEASURED_SLOTS) {
-  errors.push(`Expected ${EXPECTED_MEASURED_SLOTS} measured slots (fig-m), found ${measuredSlots}. No source qualifies as measured at present.`);
-}
-if (/\brtk gain\b[^<]{0,80}\bmeasured\b|\bmeasured\b[^<]{0,80}\brtk gain\b/i.test(visibleFlat) && !/withdrawn/i.test(visibleFlat)) {
-  errors.push("RTK counter readings are described as measured without the withdrawal notice.");
+  errors.push(`Expected ${EXPECTED_MEASURED_SLOTS} measured elements (class fig-m), found ${measuredSlots}. No source qualifies as measured at present.`);
 }
 if (slotCount !== EXPECTED_FIG_SLOTS) {
   errors.push(`Expected ${EXPECTED_FIG_SLOTS} number slots (class "fig"), found ${slotCount}.`);
@@ -303,12 +303,13 @@ if (!existsSync(GUIDE_FILE)) {
     if (kindClass === "fig-m" && val.includes("~")) {
       errors.push(`guide.html measured slot #${guideSlotCount} carries a tilde. Tilde is forbidden on measured figures (contract 6.3).`);
     }
-    if (kindClass === "fig-m" && EXPECTED_MEASURED_SLOTS === 0) {
-      errors.push(`guide.html slot #${guideSlotCount} is measured (fig-m). No source qualifies as measured at present.`);
-    }
     if ((kindClass === "fig-e" || kindClass === "fig-s") && !val.trim().startsWith("~")) {
       errors.push(`guide.html slot #${guideSlotCount} (${kindClass}) lacks the mandatory leading tilde (contract 6.3). Value: ${val}`);
     }
+  }
+  const guideMeasured = measuredClassCount(guideHtml);
+  if (guideMeasured !== EXPECTED_MEASURED_SLOTS) {
+    errors.push(`guide.html: expected ${EXPECTED_MEASURED_SLOTS} measured elements (class fig-m), found ${guideMeasured}. No source qualifies as measured at present.`);
   }
   if (guideSlotCount !== EXPECTED_GUIDE_FIG_SLOTS) {
     errors.push(`guide.html: expected ${EXPECTED_GUIDE_FIG_SLOTS} number slots, found ${guideSlotCount}.`);

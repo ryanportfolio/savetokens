@@ -4,7 +4,7 @@
 # apply-snapshot -> verify.mjs gate -> commit the regenerated files -> push
 # origin/main. Vercel's git integration deploys prod on the push.
 #
-# Designed to be driven unattended by Windows Task Scheduler. Every exit path is
+# Written to run without prompts, by hand or from a scheduler. Every exit path is
 # logged to $LOCALAPPDATA\savetokens-refresh\refresh.log. Safe by construction:
 # it refuses to run unless the checkout is on main with no tracked changes, and
 # it discards the regenerated files if the verify gate fails, so a bad snapshot

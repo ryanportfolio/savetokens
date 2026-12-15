@@ -1,6 +1,6 @@
 # savetokens.tips
 
-> Token-saving techniques for AI coding agents (Claude Code, Codex): session habits, cache timing and terse replies. The site carries no measured figure at present. RTK counter readings once shown as measured savings were withdrawn on 2026-12-15 after independent tests found no lower bill. Estimates carry no before-and-after log and are marked with a tilde, snapshot 2026-12-15.
+> Token-saving techniques for AI coding agents (Claude Code, Codex): session habits, cache timing and terse replies. The site carries no measured figure at present. RTK counter readings once shown as measured savings were withdrawn on 2026-12-15 after independent tests found no saving they could tell apart from noise. Estimates carry no before-and-after log and are marked with a tilde, snapshot 2026-12-15.
 
 ## Pages
 

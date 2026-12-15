@@ -128,6 +128,11 @@ async function cavemanEstimate() {
 }
 
 const caveman = await cavemanEstimate();
+// An empty scan (missing or unreadable projects folder, or a changed log
+// format) must not publish zeros: stop before the snapshot is written.
+if (!(caveman.sessions > 0) || !(caveman.outputTokens > 0)) {
+  throw new Error(`caveman scan found ${caveman.sessions} sessions and ${caveman.outputTokens} output tokens; refusing to write an empty snapshot`);
+}
 
 const snapshot = { snapshotDate, caveman };
 

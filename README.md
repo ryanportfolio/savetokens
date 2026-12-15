@@ -12,7 +12,7 @@
 
 Source for [savetokens.tips](https://savetokens.tips): token-saving techniques for AI coding agents (Claude Code, Codex), published as a component datasheet. A measured figure needs a before-and-after on the bill from the author's own logs; none qualifies today, so the measured slots stay empty. Estimates carry no such log and print gray with a tilde. No number on the site is invented.
 
-**Correction, 2026-12-15.** Earlier versions showed RTK's `rtk gain` counter readings as measured savings, but that counter measures how much shell output it trimmed, not the bill, and paired tests found no lower bill: [JetBrains](https://blog.jetbrains.com/ai/2026/07/rtk-claude-code-token-savings/) saw median cost per task rise 7.6% at low effort and no difference at high effort, and [Quesma](https://quesma.com/blog/does-rtk-make-ai-coding-cheaper/) found per-task cost flat with Claude Fable (total bill 5% lower, almost all from one task). Those readings are withdrawn and RTK is no longer recommended; no published test covers rtk 1.3.0 or its API proxy mode.
+**Correction, 2026-12-15.** Earlier versions showed RTK's `rtk gain` counter readings as measured savings, but that counter measures how much shell output it trimmed, not the bill, and paired tests found no saving they could tell apart from noise: [JetBrains](https://blog.jetbrains.com/ai/2026/07/rtk-claude-code-token-savings/) saw median cost per task rise 7.6% at low effort and no difference at high effort, and [Quesma](https://quesma.com/blog/does-rtk-make-ai-coding-cheaper/) found per-task cost flat with Claude Fable (total bill 5% lower, almost all from one task). Those readings are withdrawn and RTK is no longer recommended; no published test covers rtk 1.3.0 or its API proxy mode.
 
 <!-- LIVE:readme-figures -->
 > **Current figures** (snapshot 2026-12-15)
@@ -23,7 +23,7 @@ Source for [savetokens.tips](https://savetokens.tips): token-saving techniques f
 > | **[E] ~50%** | shorter replies with caveman mode. Deliberately lowballed target, est ~64M tokens, no before-and-after log |
 <!-- END:readme-figures -->
 
-<a href="https://savetokens.tips"><img src="design/specimen/renders/desktop-1440.png" alt="The savetokens.tips measurements page, laid out as an engineering datasheet"></a>
+<a href="https://savetokens.tips"><img src="design/specimen/renders/desktop-1440.png" alt="The savetokens.tips home page, laid out as an engineering datasheet"></a>
 
 ## The guide, condensed
 

@@ -126,7 +126,7 @@ index = replaceBlock(
 index = replaceBlock(
   index,
   "footer-note",
-  `    <p>Updated ${DATE}. Estimates are a dated sample: snapshot ${DATE} from local session logs, labeled and printed with a tilde. Test figures from other parties link to their source. This page carries no measured figure of its own at present. No number here is invented.</p>`,
+  `    <p>Updated ${DATE}. The caveman estimate is a dated sample: snapshot ${DATE} from local session logs. The STK estimate carries its own date on its card. Both are labeled and printed with a tilde. Test figures from other parties link to their source. This page carries no measured figure of its own at present. No number here is invented.</p>`,
   "index.html"
 );
 
@@ -178,7 +178,7 @@ guide = replaceBlock(
 guide = replaceBlock(
   guide,
   "guide-footer-note",
-  `    <p>Updated ${DATE}. Estimates come from local session logs, snapshot ${DATE}, and are printed with a tilde. This guide carries no measured figure at present.</p>`,
+  `    <p>Updated ${DATE}. The caveman estimate comes from local session logs, snapshot ${DATE}, and is printed with a tilde. This guide carries no measured figure at present.</p>`,
   "guide.html"
 );
 
@@ -188,7 +188,7 @@ writeFileSync(join(ROOT, "guide.html"), lf(guide));
 let llms = readFileSync(join(ROOT, "llms.txt"), "utf8");
 llms = llms.replace(
   /^> .*$/m,
-  `> Token-saving techniques for AI coding agents (Claude Code, Codex): session habits, cache timing and terse replies. The site carries no measured figure at present. RTK counter readings once shown as measured savings were withdrawn on 2026-12-15 after independent tests found no lower bill. Estimates carry no before-and-after log and are marked with a tilde, snapshot ${DATE}.`
+  `> Token-saving techniques for AI coding agents (Claude Code, Codex): session habits, cache timing and terse replies. The site carries no measured figure at present. RTK counter readings once shown as measured savings were withdrawn on 2026-12-15 after independent tests found no saving they could tell apart from noise. Estimates carry no before-and-after log and are marked with a tilde, snapshot ${DATE}.`
 );
 writeFileSync(join(ROOT, "llms.txt"), lf(llms));
 

@@ -13,7 +13,7 @@
 <meta property="og:image" content="https://savetokens.tips/renders/desktop-1440.png">
 <meta property="og:image:width" content="1440">
 <meta property="og:image:height" content="900">
-<meta property="og:image:alt" content="savetokens.tips token-saving measurements">
+<meta property="og:image:alt" content="savetokens.tips home page: token-saving techniques, estimates, and what tests found on RTK">
 <meta property="og:type" content="article">
 <meta property="og:url" content="https://savetokens.tips/">
 <meta property="og:site_name" content="savetokens.tips">
@@ -74,7 +74,7 @@
           "name": "Should I install RTK to save tokens?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Not for cost. RTK shrinks the shell output it rewrites, but no independent paired test has shown a lower bill. JetBrains measured a 7.6 percent higher median cost per task at low effort and no difference at high effort (rtk 0.43.0, Claude Sonnet 5). Quesma found per-task cost flat on Claude Fable and 17 percent higher on DeepSeek (rtk 0.45.0). No test yet covers rtk 1.3.0 or its API proxy mode."
+            "text": "Not for cost. RTK shrinks the shell output it rewrites, but no independent paired test has shown a saving it could tell apart from noise. JetBrains measured a 7.6 percent higher median cost per task at low effort and no difference at high effort (rtk 0.43.0, Claude Sonnet 5). Quesma found per-task cost flat on Claude Fable and 17 percent higher on DeepSeek (rtk 0.45.0). No test yet covers rtk 1.3.0 or its API proxy mode."
           }
         },
         {
@@ -876,7 +876,7 @@
         <li>Every extra turn rereads the whole context. When trimmed output makes the agent retry a command, that one retry costs more than the trimming saved.</li>
       </ul>
       <p><strong>What RTK does well.</strong> It does shrink the shell output it rewrites, and no test found worse task results. Compression is a sound idea in itself: <a href="https://arxiv.org/abs/2310.05736">Jiang et al., <cite>LLMLingua</cite></a> compress prompts by up to 20x with little loss in performance. Less context pressure on long sessions, and setups without prompt caching, are plausible gains that nobody has measured yet.</p>
-      <p><strong>What counts against it.</strong> No independent test shows a lower bill. Two open issues report that its Claude Code hook lets rewritten commands skip permission deny rules (<a href="https://github.com/rtk-ai/rtk/issues/5157">#5157</a>, <a href="https://github.com/rtk-ai/rtk/issues/5259">#5259</a>, both open on 2026-12-15). On my own machine it caused retries, so I removed it on 2026-12-04.</p>
+      <p><strong>What counts against it.</strong> No independent test shows a saving it could tell apart from noise. Two open issues report that its Claude Code hook lets rewritten commands skip permission deny rules (<a href="https://github.com/rtk-ai/rtk/issues/5157">#5157</a>, <a href="https://github.com/rtk-ai/rtk/issues/5259">#5259</a>, both open on 2026-12-15). On my own machine it caused retries, so I removed it on 2026-12-04.</p>
     </div>
   </section>
 
@@ -950,7 +950,7 @@
           <h3>Should I install RTK to save tokens?</h3>
         </div>
         <div class="qa-a">
-          <p>Not for cost. RTK shrinks the shell output it rewrites, but no independent paired test has shown a lower bill.</p>
+          <p>Not for cost. RTK shrinks the shell output it rewrites, but no independent paired test has shown a saving it could tell apart from noise.</p>
           <p>JetBrains measured a 7.6 percent higher median cost per task at low effort and no difference at high effort (rtk 0.43.0, Claude Sonnet 5). Quesma found per-task cost flat on Claude Fable and 17 percent higher on DeepSeek (rtk 0.45.0). No test yet covers rtk 1.3.0 or its API proxy mode.</p>
         </div>
       </div>
@@ -988,7 +988,7 @@
 
   <footer class="footer">
     <!-- LIVE:footer-note -->
-    <p>Updated 2026-12-15. Estimates are a dated sample: snapshot 2026-12-15 from local session logs, labeled and printed with a tilde. Test figures from other parties link to their source. This page carries no measured figure of its own at present. No number here is invented.</p>
+    <p>Updated 2026-12-15. The caveman estimate is a dated sample: snapshot 2026-12-15 from local session logs. The STK estimate carries its own date on its card. Both are labeled and printed with a tilde. Test figures from other parties link to their source. This page carries no measured figure of its own at present. No number here is invented.</p>
 <!-- END:footer-note -->
     <p><a href="/guide">Practical token-saving guide</a> · <a href="/about">About this site</a> · <a href="https://fullbuild.ai"><strong>fullbuild.ai</strong></a></p>
   </footer>
