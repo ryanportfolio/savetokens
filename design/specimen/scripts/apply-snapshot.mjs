@@ -33,13 +33,22 @@ const tokProse = (x) =>
   x >= 1e6 ? (x / 1e6).toFixed(1) + " million" : x >= 1e3 ? (x / 1e3).toFixed(1) + " thousand" : String(x);
 // Estimates print coarse: whole millions/thousands, always with the tilde.
 const estTok = (x) => "~" + (x >= 1e6 ? Math.round(x / 1e6) + "M" : x >= 1e3 ? Math.round(x / 1e3) + "K" : String(x));
-// Share of output tokens that is chat prose, the only part a reply style can
-// shorten. Printed coarse, as a whole percent with a tilde (0.049 -> "~5").
-const prosePct = Math.max(1, Math.round(cave.proseShare * 100));
-const proseSrc = `text length / ${cave.charsPerToken} over ${tokProse(cave.outputTokens)} output tokens, ${cnt(cave.sessions)} sessions`;
+// A snapshot from before the reply-text share existed must not be rendered:
+// stop before any file is written and ask for a fresh export.
+for (const field of ["sessions", "outputTokens", "proseChars", "charsPerToken", "proseShare"]) {
+  if (typeof cave?.[field] !== "number" || !Number.isFinite(cave[field])) {
+    throw new Error(`snapshot.json lacks caveman.${field}; run export-snapshot.mjs again before applying`);
+  }
+}
+// Share of output tokens that is reply text (text blocks, which include any
+// code shown in a reply) in sessions with the caveman style on. It says how
+// big the part a reply style touches is, not how much the style saves.
+// Printed coarse, as a whole percent with a tilde (0.049 -> "~5").
+const prosePct = Math.round(cave.proseShare * 100);
+const proseSrc = `text-block length / ${cave.charsPerToken} over ${tokProse(cave.outputTokens)} output tokens, ${cnt(cave.sessions)} sessions with caveman on`;
 
 // ---------- shared copy ----------
-const caveFaqLead = `Little, on the bill. Caveman mode shortens chat prose, and chat prose is roughly ${prosePct} percent of the tokens the agent writes in my sessions (${tokProse(cave.outputTokens)} output tokens across ${cnt(cave.sessions)} sessions, estimated from text length, with no before-and-after log behind it). Tool calls and thinking make up the rest.`;
+const caveFaqLead = `Not measured here. With caveman mode on, reply text is roughly ${prosePct} percent of the tokens the agent writes in my sessions (${tokProse(cave.outputTokens)} output tokens across ${cnt(cave.sessions)} sessions, estimated from text length). Tool calls and thinking make up the rest, and a reply style does not shorten those. How long the replies would be without it is not logged, so the saving is unknown: there is no before-and-after log behind it.`;
 const caveFaqStyle = `It is still worth using for replies that are quicker to read: caveats, code, and error strings are preserved exactly. An earlier version of this guide estimated about 50 percent saved. That figure assumed a baseline and is withdrawn.`;
 // Joined form feeds the FAQPage JSON-LD; the visible FAQ renders it as two paragraphs.
 const caveFaq = `${caveFaqLead} ${caveFaqStyle}`;
@@ -108,7 +117,7 @@ index = replaceBlock(
   `      <a class="stat stat-link" href="/guide#caveman">
         <span class="badge">Caveman</span>
         <span class="fig fig-e" data-figure data-kind="estimated"><span class="tag">estimate</span><span class="val num">~${prosePct}</span><span class="unit">%</span></span>
-        <p class="what">of what the agent writes is chat prose, the only part a terse reply style such as caveman mode can shorten.</p>
+        <p class="what">of what the agent writes is reply text, with caveman mode on. Tool calls and thinking are the rest. The saving from the style is not measured.</p>
         <p class="src">${proseSrc}, snapshot ${DATE}, no before-and-after log</p>
       </a>
       <a class="stat stat-link" href="/stk/">
@@ -151,7 +160,7 @@ guide = replaceBlock(
   `      <div class="stat">
         <span class="badge">Estimate</span>
         <span class="fig fig-e" data-figure data-kind="estimated"><span class="tag">estimate</span><span class="val num">~${prosePct}</span><span class="unit">%</span></span>
-        <p class="what">of what the agent writes is chat prose, the only part caveman mode can shorten.</p>
+        <p class="what">of what the agent writes is reply text, with caveman mode on. The saving from the style is not measured.</p>
         <p class="src">${proseSrc}, no before-and-after log</p>
       </div>`,
   "guide.html"
@@ -161,7 +170,7 @@ guide = replaceBlock(
 guide = replaceBlock(
   guide,
   "guide-caveman-target",
-  `      <p>It will not move the bill much: in my sessions chat prose is <span class="fig fig-e" data-figure data-kind="estimated"><span class="tag">estimate</span><span class="val num">~${prosePct}</span></span>% of what the agent writes, and tool calls and thinking are the rest. Use it because short replies are quicker to read.</p>`,
+  `      <p>How much it saves on the bill is not measured here. With it on, reply text is <span class="fig fig-e" data-figure data-kind="estimated"><span class="tag">estimate</span><span class="val num">~${prosePct}</span></span>% of what the agent writes in my sessions. Tool calls and thinking are the rest, and a reply style does not shorten those. Use it because short replies are quicker to read.</p>`,
   "guide.html"
 );
 
@@ -202,7 +211,7 @@ readme = replaceBlock(
 > | | |
 > |---|---|
 > | **[M] none** | no measured figure at present. RTK counter readings were withdrawn on 2026-12-15: the counter measures output size, not the bill |
-> | **[E] ~${prosePct}%** | of what the agent writes is chat prose, the only part caveman mode can shorten. ${proseSrc}, no before-and-after log |`,
+> | **[E] ~${prosePct}%** | of what the agent writes is reply text, with caveman mode on. The saving from the style is not measured. ${proseSrc}, no before-and-after log |`,
   "README.md"
 );
 writeFileSync(readmePath, lf(readme));
@@ -264,4 +273,4 @@ ${pages.map(([loc, lastmod]) => `  <url>\n    <loc>${loc}</loc>\n    <lastmod>${
 `
 );
 
-console.log(`applied snapshot ${DATE}: chat prose ~${prosePct}% of output, STK ${stk.fig}, no measured figures`);
+console.log(`applied snapshot ${DATE}: reply text ~${prosePct}% of output, STK ${stk.fig}, no measured figures`);

@@ -20,7 +20,7 @@ Source for [savetokens.tips](https://savetokens.tips): token-saving techniques f
 > | | |
 > |---|---|
 > | **[M] none** | no measured figure at present. RTK counter readings were withdrawn on 2026-12-15: the counter measures output size, not the bill |
-> | **[E] ~5%** | of what the agent writes is chat prose, the only part caveman mode can shorten. text length / 3.5 over 63.8 million output tokens, 791 sessions, no before-and-after log |
+> | **[E] ~5%** | of what the agent writes is reply text, with caveman mode on. The saving from the style is not measured. text-block length / 3.5 over 63.9 million output tokens, 792 sessions with caveman on, no before-and-after log |
 <!-- END:readme-figures -->
 
 <a href="https://savetokens.tips"><img src="design/specimen/renders/desktop-1440.png" alt="The savetokens.tips home page, laid out as an engineering datasheet"></a>
@@ -38,7 +38,7 @@ Audit before you optimize: `/context` shows what fills the window at session sta
 | `/compact` with work left | Keeps conclusions, drops the transcript; the summary costs extra up front | With plenty of the task left; not mid-investigation or right before you finish. Say what to keep, or use [`/smart-compact`](https://github.com/ryanportfolio/Harness-Firmware/tree/main/.claude/skills/smart-compact) |
 | Name paths, do not paste files | A pasted file is reread every turn; an agent read happens once | "Fix the expiry check in auth middleware" beats "look at auth" |
 | Work in bursts | Cached rereads cost a tenth of input or less until the cache expires: 1 hour for Claude Code's main chat within a subscription's included usage, 5 minutes otherwise; at least 30 minutes by default for Codex on GPT-5.6 and later | Reply before it expires; before a longer break, `/clear` or `/compact` |
-| Caveman mode | Reply prose is billed output; terse style cuts it roughly in half without dropping facts | Paste the [copy block](https://savetokens.tips/guide#copy) into your instruction file |
+| Caveman mode | Shorter replies that are quicker to read, without dropping facts. The saving on the bill is not measured | Paste the [copy block](https://savetokens.tips/guide#copy) into your instruction file |
 | Thin instruction file | `CLAUDE.md` / `AGENTS.md` reloads every session, so every line is a recurring cost | Cross-cutting rules only; topical detail in files loaded on demand |
 | Prune connectors | Every MCP server ships its tool definitions into context at session start, used or not | `/context` shows each one's cost; disconnect the idle ones |
 | Match the model to the task | Mechanical work does not need the strongest model at the highest effort | Route bulk work to a cheaper tier, keep the strong tier for hard problems |

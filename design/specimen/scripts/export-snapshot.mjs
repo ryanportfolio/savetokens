@@ -34,6 +34,7 @@ const snapshotDate = [
 // The earlier "~50% saved" estimate was withdrawn on 2026-12-15: it treated
 // every output token as prose and assumed a 2x baseline.
 const CHARS_PER_TOKEN = 3.5;
+const SCAN_VERSION = 3;
 const PROJECTS_DIR = process.env.CLAUDE_PROJECTS_DIR || join(homedir(), ".claude", "projects");
 const CACHE_FILE = join(
   process.env.LOCALAPPDATA || join(homedir(), ".local", "share"),
@@ -76,11 +77,17 @@ async function scanFile(path) {
     if (line.includes('"type":"assistant"')) {
       const m = line.match(/"output_tokens":\s*(\d+)/);
       if (!m) continue;
+      // Notices the app writes itself ("No response requested.") are not model output.
+      if (line.includes('"model":"<synthetic>"')) continue;
       // Text blocks: a message's blocks arrive on separate lines, so count
       // them on every line, before the per-message token dedupe below.
       if (line.includes('"type":"text"')) {
         try {
-          const content = JSON.parse(line)?.message?.content;
+          const record = JSON.parse(line);
+          // A user or tool-result line can quote transcript text that looks
+          // like an assistant record; only real assistant records count.
+          if (record?.type !== "assistant") continue;
+          const content = record?.message?.content;
           if (Array.isArray(content)) {
             for (const block of content) {
               if (block?.type === "text" && typeof block.text === "string") text += block.text.length;
@@ -122,11 +129,12 @@ async function cavemanEstimate() {
     const key = file;
     const hit = cache[key];
     let rec;
-    // Records cached before the prose count existed lack `text`: rescan them.
-    if (hit && hit.mtimeMs === st.mtimeMs && hit.size === st.size && typeof hit.text === "number") rec = hit;
+    // SCAN_VERSION changes whenever scanFile counts differently, so records
+    // cached by older logic are rescanned.
+    if (hit && hit.v === SCAN_VERSION && hit.mtimeMs === st.mtimeMs && hit.size === st.size) rec = hit;
     else {
       try {
-        rec = { mtimeMs: st.mtimeMs, size: st.size, ...(await scanFile(file)) };
+        rec = { v: SCAN_VERSION, mtimeMs: st.mtimeMs, size: st.size, ...(await scanFile(file)) };
       } catch {
         continue;
       }
@@ -151,8 +159,8 @@ async function cavemanEstimate() {
 const caveman = await cavemanEstimate();
 // An empty scan (missing or unreadable projects folder, or a changed log
 // format) must not publish zeros: stop before the snapshot is written.
-if (!(caveman.sessions > 0) || !(caveman.outputTokens > 0)) {
-  throw new Error(`caveman scan found ${caveman.sessions} sessions and ${caveman.outputTokens} output tokens; refusing to write an empty snapshot`);
+if (!(caveman.sessions > 0) || !(caveman.outputTokens > 0) || !(caveman.proseChars > 0)) {
+  throw new Error(`caveman scan found ${caveman.sessions} sessions, ${caveman.outputTokens} output tokens and ${caveman.proseChars} text characters; refusing to write an empty snapshot`);
 }
 
 const snapshot = { snapshotDate, caveman };
@@ -160,5 +168,5 @@ const snapshot = { snapshotDate, caveman };
 mkdirSync(OUT_DIR, { recursive: true });
 writeFileSync(OUT_FILE, JSON.stringify(snapshot, null, 2) + "\n");
 console.log(
-  `snapshot ${snapshotDate}: chat prose ${(caveman.proseShare * 100).toFixed(1)}% of ${caveman.outputTokens} output tokens over ${caveman.sessions} sessions -> ${OUT_FILE}`
+  `snapshot ${snapshotDate}: reply text ${(caveman.proseShare * 100).toFixed(1)}% of ${caveman.outputTokens} output tokens over ${caveman.sessions} sessions -> ${OUT_FILE}`
 );

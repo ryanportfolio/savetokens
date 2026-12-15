@@ -94,7 +94,8 @@ for (const m of slotOpen) {
 }
 // Any element carrying the fig-m class token counts, whatever else is in its
 // class list: the stylesheet colors it as measured either way.
-const measuredClassCount = (source) => (source.match(/class="[^"]*\bfig-m\b[^"]*"/g) || []).length;
+const measuredClassCount = (source) =>
+  [...source.matchAll(/\bclass\s*=\s*(["'])([^"']*)\1/g)].filter((m) => m[2].split(/\s+/).includes("fig-m")).length;
 const measuredSlots = measuredClassCount(html);
 if (measuredSlots !== EXPECTED_MEASURED_SLOTS) {
   errors.push(`Expected ${EXPECTED_MEASURED_SLOTS} measured elements (class fig-m), found ${measuredSlots}. No source qualifies as measured at present.`);
