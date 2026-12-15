@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Token-saving techniques for AI coding agents | savetokens.tips</title>
-<meta name="description" content="Token-saving techniques for AI coding agents: 50.3% token reduction measured across 679,626 real commands. Measured numbers in green, estimates marked with a tilde.">
+<meta name="description" content="Token-saving techniques for AI coding agents: habits that change the bill, estimates marked with a tilde, and why RTK output filtering is no longer recommended.">
 <meta name="author" content="Ryan">
 <link rel="canonical" href="https://savetokens.tips/">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23F6F4EE'/%3E%3Ctext x='8' y='12' font-family='monospace' font-size='9' font-weight='600' text-anchor='middle' fill='%2316171A'%3EST%3C/text%3E%3C/svg%3E">
 <meta property="og:title" content="Token-saving techniques for AI coding agents | savetokens.tips">
-<meta property="og:description" content="Token-saving techniques for AI coding agents: 50.3% token reduction measured across 679,626 real commands. Measured numbers in green, estimates marked with a tilde.">
+<meta property="og:description" content="Token-saving techniques for AI coding agents: habits that change the bill, estimates marked with a tilde, and why RTK output filtering is no longer recommended.">
 <meta property="og:image" content="https://savetokens.tips/renders/desktop-1440.png">
 <meta property="og:image:width" content="1440">
 <meta property="og:image:height" content="900">
@@ -42,10 +42,10 @@
       "@type": "TechArticle",
       "@id": "https://savetokens.tips/#article",
       "headline": "Token-saving techniques for AI coding agents",
-      "description": "Token-saving techniques for AI coding agents, with measured figures from logged raw-versus-filtered token deltas: 50.3% typical reduction across 679,626 real commands, snapshot 2026-12-14. Estimates carry no before-and-after log and are marked with a tilde.",
+      "description": "Token-saving techniques for AI coding agents: session habits, cache timing and shorter replies, with estimates marked by a tilde. Includes a correction: RTK counter readings once shown here as measured savings were withdrawn on 2026-12-15.",
       "url": "https://savetokens.tips/",
       "datePublished": "2026-07-18",
-      "dateModified": "2026-12-14",
+      "dateModified": "2026-12-15",
       "author": {
         "@id": "https://savetokens.tips/#author"
       },
@@ -71,10 +71,10 @@
       "mainEntity": [
         {
           "@type": "Question",
-          "name": "How much does filtering command output reduce token usage?",
+          "name": "Should I install RTK to save tokens?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Measured across 679,626 real commands in the snapshot dated 2026-12-14: routing shell output through the RTK filter reduced output tokens by 50.3 percent overall, 983.6 million tokens saved. Per-command savings range from 13.2 percent for file reads to 98.8 percent for one large git diff --cached. Every number's sample count and source is in the table on this page."
+            "text": "Not for cost. RTK shrinks the shell output it rewrites, but no independent paired test has shown a lower bill. JetBrains measured a 7.6 percent higher median cost per task at low effort and no difference at high effort (rtk 0.43.0, Claude Sonnet 5). Quesma found per-task cost flat on Claude Fable and 17 percent higher on DeepSeek (rtk 0.45.0). No test yet covers rtk 1.3.0 or its API proxy mode."
           }
         },
         {
@@ -82,15 +82,15 @@
           "name": "What is the difference between a measured number and an estimate?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "A measured number has a real before-and-after: raw output tokens versus filtered output tokens, logged per command. An estimate has no such log, so it prints gray, deliberately coarse, with a leading tilde, and never in the green reserved for measured numbers."
+            "text": "A measured number comes from the author's own logs and has a real before-and-after on the bill. No figure on this site meets that today, so none prints in green. An estimate has no such log, so it prints gray, deliberately coarse, with a leading tilde, and never in the green reserved for measured numbers."
           }
         },
         {
           "@type": "Question",
-          "name": "Which commands save the most tokens?",
+          "name": "Why did a 50 percent counter reading not lower the bill?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Commands with large raw output filter best: git diff --cached saved 98.8 percent (n=2), ls -la saved 67.8 percent (n=152), diff saved 63.5 percent (n=1437). Figures with n at or below 3 are single observations, not distributions. High-frequency commands save a lower percentage but large absolute totals: file reads saved 13.2 percent, 468.0 million tokens, across 119,626 runs."
+            "text": "The RTK counter compares raw and filtered command output, in bytes divided by 4. It does not see the bill. Shell output is a small share of what the model reads, cached rereads bill at about a tenth of the input price, and each extra turn rereads the whole context. One retry caused by trimmed output costs more than the trimming saved."
           }
         },
         {
@@ -98,7 +98,7 @@
           "name": "Does savetokens.tips apply to both Claude Code and Codex?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Yes. Every technique on this site applies to both Claude Code and Codex. The filter sits between the agent and the shell, so it works the same regardless of which agent runs the command."
+            "text": "Yes. The habits on this site apply to both Claude Code and Codex: short sessions, replies inside the cache window, and terse output. Cache windows differ by agent and are listed in the guide."
           }
         }
       ]
@@ -338,7 +338,7 @@
   }
   .stats {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(2, 1fr);
     gap: 12px;
     margin: 12px 0 0;
   }
@@ -743,8 +743,8 @@
   <div class="topbar-inner">
     <a class="brand" href="/">savetokens<span>.tips</span></a>
     <nav class="toc" id="site-toc" aria-label="Page sections">
-      <a href="#numbers">Numbers</a>
-      <a href="#how">How it works</a>
+      <a href="#numbers">The tests</a>
+      <a href="#how">Why</a>
       <a href="/stk">STK</a>
       <a href="#faq">FAQ</a>
       <a href="/guide" class="guide-link">Guide &#8594;</a>
@@ -765,22 +765,20 @@
     </a>
     <h1>Token-saving techniques for AI coding agents</h1>
     <p class="lede">Token-saving techniques for AI coding agents are the habits and tools that shrink how much the model reads and writes, without losing anything it needs.</p>
-    <p class="stats-lead">My sessions have saved:</p>
+    <div class="callout" id="correction">
+      <p><strong>Correction, 2026-12-15.</strong> This page showed <s>50.3%</s> and <s>983.6M tokens</s> as measured savings from the RTK output filter. Those were counter readings, not savings on the bill, and they are withdrawn. RTK is no longer recommended here: <a href="#numbers">what the tests found</a>.</p>
+    </div>
+
+    <p class="stats-lead">Estimates from my sessions:</p>
 
     <div class="stats">
       <!-- LIVE:hero-stats -->
-      <div class="stat">
-        <span class="badge">RTK</span>
-        <span class="fig fig-m" data-figure data-kind="measured"><span class="tag">measured</span><span class="val num">50.3</span><span class="unit">%</span></span>
-        <p class="what">of output tokens removed across every command routed through the filter.</p>
-        <p class="src">rtk gain, snapshot 2026-12-14, 679,626 commands</p>
-      </div>
-      <div class="stat">
-        <span class="badge">RTK</span>
-        <span class="fig fig-m" data-figure data-kind="measured"><span class="tag">measured</span><span class="val num">983.6M</span></span>
-        <p class="what">tokens saved in total by filtering command output before the agent reads it.</p>
-        <p class="src">rtk gain, snapshot 2026-12-14, global scope</p>
-      </div>
+      <a class="stat stat-link" href="/guide#caveman">
+        <span class="badge">Caveman</span>
+        <span class="fig fig-e" data-figure data-kind="estimated"><span class="tag">estimate</span><span class="val num">~50</span><span class="unit">%</span></span>
+        <p class="what">shorter replies with caveman mode, a terse reply style.</p>
+        <p class="src">assumed 2x prose baseline, est ~64M tokens across 788 sessions, snapshot 2026-12-15, no before-and-after log</p>
+      </a>
       <a class="stat stat-link" href="/stk/">
         <span class="badge">STK</span>
         <span class="fig fig-e" data-figure data-kind="estimated" id="stk-live"><span class="tag">estimate</span><span class="val num">~67M</span></span>
@@ -792,148 +790,76 @@
     </div>
 
     <div class="callout">
-      <p style="font-size:1.25em"><strong><a href="/guide">Practical guide</a>:</strong> daily habits, caveman mode for shorter replies, RTK, and copy-paste rules for your agent.</p>
+      <p style="font-size:1.25em"><strong><a href="/guide">Practical guide</a>:</strong> daily habits, cache timing, caveman mode for shorter replies, and copy-paste rules for your agent.</p>
     </div>
   </section>
 
   <!-- ===================== NUMBERS ===================== -->
   <section class="section" id="numbers">
-    <h2>The measurements</h2>
+    <h2>What the tests found</h2>
     <div class="prose">
-      <!-- LIVE:numbers-intro -->
-      <p>Every percentage below is measured in production.</p>
-<!-- END:numbers-intro -->
+      <p>Four paired tests ran the same coding tasks with and without the RTK output filter and compared the cost. None found a saving it could tell apart from noise, and three found a higher cost in at least one setup.</p>
     </div>
     <div class="tablewrap">
       <table class="plain">
         <thead>
-          <tr><th>Command</th><th>Output tokens saved</th><th>Total saved</th><th>Sample</th><th>Notes</th></tr>
+          <tr><th>Test</th><th>RTK version</th><th>Model</th><th>Cost with RTK</th><th>Notes</th></tr>
         </thead>
         <tbody>
-          <!-- LIVE:table-rows -->
-          <tr class="row-m">
-            <td class="cmd" data-label="Command">rtk read</td>
-            <td class="n" data-label="Output tokens saved"><span class="fig fig-m" data-figure data-kind="measured"><span class="tag">measured</span><span class="val num">13.2</span></span>%</td>
-            <td class="n" data-label="Total saved">468.0M</td>
-            <td class="n" data-label="Sample">n=119,626</td>
-            <td class="note" data-label="Notes">Biggest total saver in the log</td>
-          </tr>
-          <tr class="row-m">
-            <td class="cmd" data-label="Command">rtk grep</td>
-            <td class="n" data-label="Output tokens saved"><span class="fig fig-m" data-figure data-kind="measured"><span class="tag">measured</span><span class="val num">20.7</span></span>%</td>
-            <td class="n" data-label="Total saved">237.3M</td>
-            <td class="n" data-label="Sample">n=176,046</td>
-            <td class="note" data-label="Notes">The most frequent command in the log</td>
-          </tr>
-          <tr class="row-m">
-            <td class="cmd" data-label="Command">rtk rg</td>
-            <td class="n" data-label="Output tokens saved"><span class="fig fig-m" data-figure data-kind="measured"><span class="tag">measured</span><span class="val num">17.6</span></span>%</td>
-            <td class="n" data-label="Total saved">78.8M</td>
-            <td class="n" data-label="Sample">n=5,947</td>
-            <td class="note" data-label="Notes">&nbsp;</td>
-          </tr>
-          <tr class="row-m">
-            <td class="cmd" data-label="Command">rtk ls -la</td>
-            <td class="n" data-label="Output tokens saved"><span class="fig fig-m" data-figure data-kind="measured"><span class="tag">measured</span><span class="val num">67.8</span></span>%</td>
-            <td class="n" data-label="Total saved">36.6M</td>
-            <td class="n" data-label="Sample">n=152</td>
-            <td class="note" data-label="Notes">&nbsp;</td>
-          </tr>
-          <tr class="row-m">
-            <td class="cmd" data-label="Command">rtk diff</td>
-            <td class="n" data-label="Output tokens saved"><span class="fig fig-m" data-figure data-kind="measured"><span class="tag">measured</span><span class="val num">63.5</span></span>%</td>
-            <td class="n" data-label="Total saved">17.2M</td>
-            <td class="n" data-label="Sample">n=1,437</td>
-            <td class="note" data-label="Notes">&nbsp;</td>
-          </tr>
-          <tr class="row-m">
-            <td class="cmd" data-label="Command">rtk git diff --cached</td>
-            <td class="n" data-label="Output tokens saved"><span class="fig fig-m" data-figure data-kind="measured"><span class="tag">measured</span><span class="val num">98.8</span></span>%</td>
-            <td class="n" data-label="Total saved">4.0M</td>
-            <td class="n" data-label="Sample">n=2</td>
-            <td class="note" data-label="Notes">Small sample dominated by one run; read as a single sample, not an average</td>
+          <tr>
+            <td data-label="Test"><a href="https://blog.jetbrains.com/ai/2026/07/rtk-claude-code-token-savings/">JetBrains</a>, July 2026</td>
+            <td class="n" data-label="RTK version">0.43.0</td>
+            <td data-label="Model">Claude Sonnet 5, low effort</td>
+            <td class="n" data-label="Cost with RTK">+7.6%</td>
+            <td class="note" data-label="Notes">Median per task, p=0.004, with 13.8 percent more turns. SkillsBench, 86 tasks, 425 trials</td>
           </tr>
           <tr>
-            <td class="cmd" data-label="Command">caveman replies (terse prompting)</td>
-            <td class="n" data-label="Output tokens saved"><span class="fig fig-e" data-figure data-kind="estimated"><span class="tag">estimate</span><span class="val num">~50</span></span>%</td>
-            <td class="n" data-label="Total saved">~63M</td>
-            <td class="n" data-label="Sample">780 sessions</td>
-            <td class="note" data-label="Notes">Estimate: assumed 2x prose baseline, no before-and-after log. See <a href="/guide#caveman">caveman mode</a></td>
+            <td data-label="Test">JetBrains, same study</td>
+            <td class="n" data-label="RTK version">0.43.0</td>
+            <td data-label="Model">Claude Sonnet 5, high effort</td>
+            <td class="n" data-label="Cost with RTK">+0.1%</td>
+            <td class="note" data-label="Notes">p=0.99, no difference</td>
           </tr>
-          <tr class="row-m totals">
-            <td class="cmd" data-label="Command">All commands</td>
-            <td class="n" data-label="Output tokens saved"><span class="fig fig-m" data-figure data-kind="measured"><span class="tag">measured</span><span class="val num">50.3</span></span>%</td>
-            <td class="n" data-label="Total saved">983.6M</td>
-            <td class="n" data-label="Sample">n=679,626</td>
-            <td class="note" data-label="Notes">Everything routed through the filter</td>
+          <tr>
+            <td data-label="Test"><a href="https://quesma.com/blog/does-rtk-make-ai-coding-cheaper/">Quesma</a>, 2026-09-11</td>
+            <td class="n" data-label="RTK version">0.45.0</td>
+            <td data-label="Model">Claude Fable</td>
+            <td class="n" data-label="Cost with RTK">+1%</td>
+            <td class="note" data-label="Notes">Per task, not distinguishable from zero. Total bill 5 percent lower, almost all from one task. Terminal-Bench 2.1, 1,740 attempts</td>
           </tr>
-<!-- END:table-rows -->
+          <tr>
+            <td data-label="Test">Quesma, same study</td>
+            <td class="n" data-label="RTK version">0.45.0</td>
+            <td data-label="Model">DeepSeek</td>
+            <td class="n" data-label="Cost with RTK">+17%</td>
+            <td class="note" data-label="Notes">Per task. Total bill 5 percent higher</td>
+          </tr>
+          <tr>
+            <td data-label="Test"><a href="https://github.com/rtk-ai/rtk/issues/5087">TokenTrial</a>, 2026-11-12</td>
+            <td class="n" data-label="RTK version">1.1.0</td>
+            <td data-label="Model">Claude Haiku 5.5</td>
+            <td class="n" data-label="Cost with RTK">+36%</td>
+            <td class="note" data-label="Notes">Per solved task, 95% CI +17 to +53. 10 small tasks, 8 repeats each. Posted as an issue, not yet answered by the maintainers</td>
+          </tr>
+          <tr>
+            <td data-label="Test"><a href="https://www.rtk-ai.app/blog/rtk-on-skillsbench/">RTK maintainers</a>, own rerun</td>
+            <td class="n" data-label="RTK version">0.45.0</td>
+            <td data-label="Model">Claude Sonnet 5</td>
+            <td class="n" data-label="Cost with RTK">&minus;4.8%</td>
+            <td class="note" data-label="Notes">p=0.305, not significant. 13 tasks. They call the result cost-neutral</td>
+          </tr>
         </tbody>
       </table>
     </div>
+    <p class="chartcap">These are other people's figures, so they print in plain ink and link to their source. No test yet covers rtk 1.3.0 or its API proxy mode. This site's own counter reading, for the record: 50.3 percent of shell output removed across 679,626 commands, 983.6 million tokens by the counter (rtk gain, 2026-12-14). It describes output size and is withdrawn as a saving.</p>
 
-    <div class="chartwrap">
-      <svg class="chart" viewBox="0 0 720 300" width="100%" style="min-width:600px;display:block" role="img" aria-label="Scatter of saved percent versus command count, measured points solid, estimate as a dashed reference line">
-        <!-- axes -->
-        <line class="axis" x1="70" y1="20" x2="70" y2="250"/>
-        <line class="axis" x1="70" y1="250" x2="690" y2="250"/>
-        <!-- y gridlines and scale at 0,25,50,75,100 -->
-        <line class="grid base" x1="70" y1="250" x2="690" y2="250"/>
-        <line class="grid" x1="70" y1="192" x2="690" y2="192"/>
-        <line class="grid" x1="70" y1="135" x2="690" y2="135"/>
-        <line class="grid" x1="70" y1="77"  x2="690" y2="77"/>
-        <line class="grid" x1="70" y1="20"  x2="690" y2="20"/>
-        <text x="62" y="253" text-anchor="end">0</text>
-        <text x="62" y="195" text-anchor="end">25</text>
-        <text x="62" y="138" text-anchor="end">50</text>
-        <text x="62" y="80"  text-anchor="end">75</text>
-        <text x="62" y="23"  text-anchor="end">100</text>
-        <!-- x tick marks and labels, log10 scale: x = 110 + 172 * log10(n) -->
-        <line class="axis" x1="110" y1="250" x2="110" y2="255"/>
-        <line class="axis" x1="282" y1="250" x2="282" y2="255"/>
-        <line class="axis" x1="454" y1="250" x2="454" y2="255"/>
-        <line class="axis" x1="626" y1="250" x2="626" y2="255"/>
-        <text x="110" y="266" text-anchor="middle">1</text>
-        <text x="282" y="266" text-anchor="middle">10</text>
-        <text x="454" y="266" text-anchor="middle">100</text>
-        <text x="626" y="266" text-anchor="middle">1000</text>
-        <!-- axis labels -->
-        <text class="axlabel" x="380" y="292" text-anchor="middle">TIMES THE COMMAND RAN, LOG SCALE</text>
-        <text class="axlabel" x="20" y="135" text-anchor="middle" transform="rotate(-90 20 135)">SAVED PERCENT</text>
-        <!-- LIVE:chart-points -->
-        <!-- measured points: x = 110 + 172 * log10(n), y = 250 - 2.3 * pct.
-             Marker area encodes sample confidence: r = 2.5 + 1.5 * log10(n).
-             Generated from data/snapshot.json, snapshot 2026-12-14. -->
-        <circle class="pt-m" cx="690" cy="220" r="10.1"/><!-- read 13.2% n=119626 -->
-        <text class="ptlbl" x="682" y="222" text-anchor="end">read, n=119,626</text>
-        <circle class="pt-m" cx="690" cy="202" r="10.4"/><!-- grep 20.7% n=176046 -->
-        <text class="ptlbl" x="682" y="194" text-anchor="end">grep, n=176,046</text>
-        <circle class="pt-m" cx="690" cy="210" r="8.2"/><!-- rg 17.6% n=5947 -->
-        <text class="ptlbl" x="682" y="208" text-anchor="end">rg, n=5,947</text>
-        <circle class="pt-m" cx="485" cy="94" r="5.8"/><!-- ls 67.8% n=152 -->
-        <text class="ptlbl" x="493" y="86" text-anchor="start">ls, n=152</text>
-        <circle class="pt-m" cx="653" cy="104" r="7.2"/><!-- diff 63.5% n=1437 -->
-        <text class="ptlbl" x="645" y="96" text-anchor="end">diff, n=1,437</text>
-        <circle class="pt-m" cx="162" cy="23" r="3"/><!-- diff 98.8% n=2 -->
-        <text class="ptlbl" x="170" y="37" text-anchor="start">diff, n=2</text>
-<!-- END:chart-points -->
-        <!-- LIVE:chart-refline -->
-        <!-- estimate: caveman replies ~50%, no measured frequency, so a horizontal
-             dashed line that claims no x position rather than a point. -->
-        <line class="refline" x1="70" y1="135" x2="690" y2="135"/>
-        <text class="lbl-full" x="680" y="124" text-anchor="end">estimate ~50, no measured frequency</text>
-        <text class="lbl-short" x="680" y="124" text-anchor="end">estimate ~50</text>
-<!-- END:chart-refline -->
-      </svg>
-    </div>
-    <p class="chartcap">Two clusters, and the gap between them is the finding: structural commands (diff, log, pull, test runs) filter down 90 to 100 percent, while content commands (file reads, grep) sit near 23 to 25 percent. Bigger dots mean more runs behind the number; the dashed line is the estimate and holds no position on the run-count axis.</p>
   </section>
 
   <!-- ===================== HOW IT WORKS ===================== -->
   <section class="section" id="how" data-tip-entry>
-    <h2>How output filtering works</h2>
+    <h2>Why the counter is not the bill</h2>
     <div class="prose">
-      <p>A proxy called <a href="https://github.com/rtk-ai/rtk">RTK</a> sits between the agent and the shell. The command runs normally; RTK condenses the raw output before the agent reads it, and logs both token counts. That pair of counts is where every green number on this page comes from.</p>
+      <p>A proxy called <a href="https://github.com/rtk-ai/rtk">RTK</a> sits between the agent and the shell. The command runs normally; RTK condenses the raw output before the agent reads it, and a counter (rtk gain) logs the difference.</p>
     </div>
     <div class="blockdiag" aria-hidden="false">
       <span class="box">git diff<br>raw output</span>
@@ -943,37 +869,14 @@
       <span class="box">compact summary<br>to the agent</span>
     </div>
     <div class="prose">
-      <p>The summary keeps what a reviewer actually uses:</p>
+      <p>That counter is output size: raw bytes minus filtered bytes, divided by 4. RTK's own documentation says its totals <a href="https://github.com/rtk-ai/rtk/blob/develop/docs/guide/resources/savings-explained.md">do not match provider billing</a>. Three things sit between the counter and the bill:</p>
       <ul>
-        <li>which files changed and by how much</li>
-        <li>the shape of the change, with the parts that need review</li>
-        <li>failing tests and error lines, quoted exactly</li>
+        <li>The filter only sees shell output. In the JetBrains runs it could touch about a third of shell calls, which caps the saving near 3 percent of input tokens.</li>
+        <li>Cached context is cheap to reread, about a tenth of the input price, so trimming it saves little.</li>
+        <li>Every extra turn rereads the whole context. When trimmed output makes the agent retry a command, that one retry costs more than the trimming saved.</li>
       </ul>
-      <p>Compressing text before it reaches the model saves tokens without losing meaning: <a href="https://arxiv.org/abs/2310.05736">Jiang et al., <cite>LLMLingua</cite></a> compress prompts by up to 20x with little loss in performance. RTK applies the same principle to command output instead of prompts.</p>
-    </div>
-
-    <a class="repocard" href="https://github.com/rtk-ai/rtk">
-      <span class="chrome" aria-hidden="true">
-        <span class="dots"><span></span><span></span><span></span></span>
-        <span class="urlbar">github.com/rtk-ai/rtk</span>
-      </span>
-      <img src="https://opengraph.githubassets.com/1/rtk-ai/rtk" alt="RTK repository on GitHub: CLI proxy that reduces LLM token consumption by 60-90% on common dev commands. Single Rust binary, zero dependencies." width="1200" height="600" loading="lazy">
-      <p class="repocap"><strong>rtk-ai/rtk</strong> on GitHub: the open-source filter behind every measured number on this page &#8594;</p>
-    </a>
-
-    <div class="feature">
-      <!-- LIVE:feature -->
-      <div>
-        <div class="big fig-m"><span class="fig fig-m" data-figure data-kind="measured"><span class="tag">measured</span><span class="val num">98.8</span></span>%</div>
-        <div class="biglabel">Tokens saved on one large diff</div>
-        <div class="big fig-m" style="font-size:1.5rem;margin-top:10px"><span class="fig fig-m" data-figure data-kind="measured"><span class="tag">measured</span><span class="val num">4.0M</span></span></div>
-        <div class="biglabel">Absolute tokens saved</div>
-        <p class="src">rtk gain, snapshot 2026-12-14, n=2</p>
-      </div>
-      <div class="prose">
-        <p>A full git diff of a large change can send millions of characters to the model, most of which the agent never reads line by line. Filtered, the same diff came back 98.8 percent smaller: 4.0 million tokens the agent never had to read.</p>
-      </div>
-<!-- END:feature -->
+      <p><strong>What RTK does well.</strong> It does shrink the shell output it rewrites, and no test found worse task results. Compression is a sound idea in itself: <a href="https://arxiv.org/abs/2310.05736">Jiang et al., <cite>LLMLingua</cite></a> compress prompts by up to 20x with little loss in performance. Less context pressure on long sessions, and setups without prompt caching, are plausible gains that nobody has measured yet.</p>
+      <p><strong>What counts against it.</strong> No independent test shows a lower bill. Two open issues report that its Claude Code hook lets rewritten commands skip permission deny rules (<a href="https://github.com/rtk-ai/rtk/issues/5157">#5157</a>, <a href="https://github.com/rtk-ai/rtk/issues/5259">#5259</a>, both open on 2026-12-15). On my own machine it caused retries, so I removed it on 2026-12-04.</p>
     </div>
   </section>
 
@@ -988,8 +891,8 @@
     </span>
     <span class="termbody">
       <span class="termcmd" aria-hidden="true"><span class="prompt">$</span> open <span class="cmdpath">/guide</span><span class="cursor"></span></span>
-      <span class="termout">&#8594; the practical guide: daily habits, caveman mode, RTK setup, copy-paste rules for your agent</span>
-      <span class="termout dim"># everything measured on this page, turned into steps you can run today</span>
+      <span class="termout">&#8594; the practical guide: daily habits, cache timing, caveman mode, copy-paste rules for your agent</span>
+      <span class="termout dim"># the habits that do change the bill, as steps you can run today</span>
     </span>
   </a>
 
@@ -1004,8 +907,8 @@
         <tbody>
           <tr>
             <td data-label="Technique">Filter command output through a proxy (RTK)</td>
-            <td data-label="Status">In use, measured</td>
-            <td data-label="Where it is covered">This page, table above</td>
+            <td data-label="Status"><span class="notrec">Not recommended</span></td>
+            <td data-label="Where it is covered">No measured saving on the bill. See <a href="#numbers">the tests above</a></td>
           </tr>
           <tr>
             <td data-label="Technique">Caveman mode: compressed agent replies</td>
@@ -1044,12 +947,11 @@
       <div class="qa" id="faq-how-much">
         <div class="qa-q">
           <a class="qnum num" href="#faq-how-much">Q1</a>
-          <h3>How much does filtering command output reduce token usage?</h3>
+          <h3>Should I install RTK to save tokens?</h3>
         </div>
         <div class="qa-a">
-          <!-- LIVE:faq-q1 -->
-      <p>Measured across 679,626 real commands in the snapshot dated <span class="num">2026-12-14</span>: routing shell output through the RTK filter reduced output tokens by 50.3 percent overall, 983.6 million tokens saved. Per-command savings range from 13.2 percent for file reads to 98.8 percent for one large git diff --cached. Every number's sample count and source is in the table above.</p>
-<!-- END:faq-q1 -->
+          <p>Not for cost. RTK shrinks the shell output it rewrites, but no independent paired test has shown a lower bill.</p>
+          <p>JetBrains measured a 7.6 percent higher median cost per task at low effort and no difference at high effort (rtk 0.43.0, Claude Sonnet 5). Quesma found per-task cost flat on Claude Fable and 17 percent higher on DeepSeek (rtk 0.45.0). No test yet covers rtk 1.3.0 or its API proxy mode.</p>
         </div>
       </div>
       <div class="qa" id="faq-measured-vs-estimate">
@@ -1058,19 +960,18 @@
           <h3>What is the difference between a measured number and an estimate?</h3>
         </div>
         <div class="qa-a">
-          <p>A measured number has a real before-and-after: raw output tokens versus filtered output tokens, logged per command.</p>
+          <p>A measured number comes from my own logs and has a real before-and-after on the bill. No figure on this site meets that today, so none prints in green.</p>
           <p>An estimate has no such log, so it prints gray, deliberately coarse, with a leading tilde, and never in the green reserved for measured numbers.</p>
         </div>
       </div>
       <div class="qa" id="faq-best-commands">
         <div class="qa-q">
           <a class="qnum num" href="#faq-best-commands">Q3</a>
-          <h3>Which commands save the most tokens?</h3>
+          <h3>Why did a 50 percent counter reading not lower the bill?</h3>
         </div>
         <div class="qa-a">
-          <!-- LIVE:faq-q3 -->
-      <p>Commands with large raw output filter best: git diff --cached saved 98.8 percent (n=2), ls -la saved 67.8 percent (n=152), diff saved 63.5 percent (n=1437). Figures with n at or below 3 are single observations, not distributions. High-frequency commands save a lower percentage but large absolute totals: file reads saved 13.2 percent, 468.0 million tokens, across 119,626 runs.</p>
-<!-- END:faq-q3 -->
+          <p>The RTK counter compares raw and filtered command output, in bytes divided by 4. It does not see the bill.</p>
+          <p>Shell output is a small share of what the model reads, cached rereads bill at about a tenth of the input price, and each extra turn rereads the whole context. One retry caused by trimmed output costs more than the trimming saved.</p>
         </div>
       </div>
       <div class="qa" id="faq-both-agents">
@@ -1079,7 +980,7 @@
           <h3>Does savetokens.tips apply to both Claude Code and Codex?</h3>
         </div>
         <div class="qa-a">
-          <p>Yes. Every technique on this site applies to both <a href="https://code.claude.com/docs/en/overview">Claude Code</a> and Codex. The filter sits between the agent and the shell, so it works the same regardless of which agent runs the command.</p>
+          <p>Yes. The habits on this site apply to both <a href="https://code.claude.com/docs/en/overview">Claude Code</a> and Codex: short sessions, replies inside the cache window, and terse output. Cache windows differ by agent and are listed in the <a href="/guide#cache">guide</a>.</p>
         </div>
       </div>
     </div>
@@ -1087,7 +988,7 @@
 
   <footer class="footer">
     <!-- LIVE:footer-note -->
-    <p>Updated 2026-12-14. All measured figures are a dated sample: snapshot 2026-12-14 from rtk gain logs, global scope, values revise as samples grow. Estimates are labeled and printed with a tilde. No number here is invented.</p>
+    <p>Updated 2026-12-15. Estimates are a dated sample: snapshot 2026-12-15 from local session logs, labeled and printed with a tilde. Test figures from other parties link to their source. This page carries no measured figure of its own at present. No number here is invented.</p>
 <!-- END:footer-note -->
     <p><a href="/guide">Practical token-saving guide</a> · <a href="/about">About this site</a> · <a href="https://fullbuild.ai"><strong>fullbuild.ai</strong></a></p>
   </footer>

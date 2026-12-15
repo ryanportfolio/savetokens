@@ -19,7 +19,7 @@
     <text class="dim" x="888" y="70" font-size="13">DOC. NO.</text>
     <text class="ink" x="1160" y="70" font-size="13" text-anchor="end" font-weight="600">STK-001</text>
     <text class="dim" x="888" y="112" font-size="13">CHARACTERIZATION</text>
-    <text class="ink" x="1160" y="112" font-size="13" text-anchor="end" font-weight="600">rtk gain logs</text>
+    <text class="ink" x="1160" y="112" font-size="13" text-anchor="end" font-weight="600">session logs</text>
     <text class="dim" x="888" y="154" font-size="13">REVISED</text>
     <text class="ink" x="1160" y="154" font-size="13" text-anchor="end" font-weight="600">daily</text>
   </g>

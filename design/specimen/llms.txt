@@ -1,9 +1,9 @@
 # savetokens.tips
 
-> Token-saving techniques for AI coding agents (Claude Code, Codex). Measured figures come from per-command raw-versus-filtered token deltas logged by the RTK proxy: 50.3% typical reduction across 679,626 real commands, snapshot 2026-12-14. Estimates carry no before-and-after log and are marked with a tilde.
+> Token-saving techniques for AI coding agents (Claude Code, Codex): session habits, cache timing and terse replies. The site carries no measured figure at present. RTK counter readings once shown as measured savings were withdrawn on 2026-12-15 after independent tests found no lower bill. Estimates carry no before-and-after log and are marked with a tilde, snapshot 2026-12-15.
 
 ## Pages
 
-- [Measurements](https://savetokens.tips/): all techniques with measured versus estimated figures, per-command savings, FAQ
-- [Token-saving guide](https://savetokens.tips/guide): practical guide, /clear versus /compact versus new session, caveman mode, agent copy blocks, auditing with /context and /usage, connector pruning, model routing, subagent economics, output filtering with RTK, further reading
-- [About](https://savetokens.tips/about): who characterizes the data and how the figures are measured
+- [Home](https://savetokens.tips/): techniques with estimated figures, what independent tests found on RTK output filtering, FAQ
+- [Token-saving guide](https://savetokens.tips/guide): practical guide, /clear versus /compact versus new session, caveman mode, agent copy blocks, auditing with /context and /usage, connector pruning, model routing, subagent economics, why output filtering with RTK is not recommended (no measured bill saving), further reading
+- [About](https://savetokens.tips/about): what counts as a measured figure, how estimates are labelled, dated corrections

@@ -4,6 +4,8 @@ Binding rules for the whole site. A violation is a bug, not a preference. The si
 
 This document governs both the production site and any design specimen or mockup. If a build decision is not covered here, it must not contradict here.
 
+> **Note, 2026-12-15.** Where this contract names RTK (`rtk gain`) as the measuring instrument or the 2026-07-18 snapshot as the real numbers, read it as withdrawn. The RTK counter measures how much shell output it trimmed, not the bill, so its readings no longer count as measured. A measured figure now requires a before-and-after on the bill from the author's own logs. No figure qualifies at present; every measured slot renders the no-data state, which Sections 8.3 and 9 already make legal. The accent rule is unchanged: the accent color appears only on measured values.
+
 ## 1. Scope and precedence
 
 1.1 These rules bind all pages, components, print stylesheets, and generated specimens.
@@ -148,7 +150,7 @@ Every number states where it came from. No number is invented.
 
 8.1 Provenance chip contents. A measured figure shows source, date, scope, and sample count, for example: `M, rtk gain, 2026-07-18, global, n=571`. An estimated figure shows: `E, by design, no counterfactual`. A vendor-spec figure shows: `S, vendor spec, no counterfactual`. Chip fields separate with commas; the middot is reserved for the not-characterized mark (Section 2.8).
 
-8.2 The only real numbers permitted today are the 2026-07-18 rtk gain global snapshot listed in the project brief. No additional measured numbers may be invented, rounded into new figures, or interpolated. When a figure is not in that snapshot, its slot renders in the no-data state (Section 9), never a guess.
+8.2 (Amended 2026-12-15: the rtk gain snapshot is withdrawn, so no measured number is permitted today; see the note at the top.) The only real numbers permitted today are the 2026-07-18 rtk gain global snapshot listed in the project brief. No additional measured numbers may be invented, rounded into new figures, or interpolated. When a figure is not in that snapshot, its slot renders in the no-data state (Section 9), never a guess.
 
 8.3 Empty is an honest state. A parameter with no measured Min or Max leaves those cells at the not-characterized mark. Blank is legal and expected in a datasheet.
 
