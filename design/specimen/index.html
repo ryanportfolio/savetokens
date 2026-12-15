@@ -107,7 +107,7 @@
 }
 </script>
 <link rel="preload" href="/assets/fonts/archivo-latin-standard-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/assets/fonts/jetbrains-mono-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/geist-mono-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/plates/plate-a-bench.webp" as="image" type="image/webp">
 <link rel="stylesheet" href="/assets/site.css">
 <script>
@@ -118,6 +118,7 @@
       var t = localStorage.getItem('theme');
       if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t);
     } catch (e) {}
+    document.documentElement.classList.add('js');
     window.__vb = function (svg) {
       try {
         var mq = window.matchMedia('(max-width: 639px)');
@@ -142,7 +143,7 @@
       <a href="#faq">FAQ</a>
       <a href="/guide" class="guide-link">Guide &#8594;</a>
     </nav>
-    <div class="tools">
+    <div class="tools needs-js">
       <button type="button" class="toolbtn" data-plates-pause aria-pressed="false" aria-label="Pause the moving plates">Pause</button>
       <button type="button" class="toolbtn" id="themebtn" aria-label="Toggle light or dark rendering">Invert</button>
       <button type="button" class="toolbtn menubtn" id="menubtn" aria-expanded="false" aria-controls="site-toc">Menu</button>
@@ -154,10 +155,10 @@
 
   <!-- ===================== HERO: PLATE A ===================== -->
   <section class="hero">
-    <!-- Plate A. Crop of plate-a-bench-raw.png (1536x1024): desktop 0 178 1536 653, phone 772 178 624 468.
+    <!-- Plate A. Crop of plate-a-bench-raw.png (1536x1024): desktop 0 178 1536 653, phone 772 178 624 480.
          Scope screen in plate pixels: 826.8,278.6 to 1203.9,506.9. -->
-    <figure class="plate" data-plate="a" style="--ar:2.3522;--ar-s:1.3333">
-      <svg viewBox="0 178 1536 653" data-vb="0 178 1536 653" data-vb-s="772 178 624 468" preserveAspectRatio="xMidYMid meet" role="img" aria-labelledby="plate-a-title plate-a-desc" focusable="false">
+    <figure class="plate" data-plate="a" style="--ar:2.3522;--ar-s:1.3">
+      <svg viewBox="0 178 1536 653" data-vb="0 178 1536 653" data-vb-s="772 178 624 480" preserveAspectRatio="xMidYMid meet" role="img" aria-labelledby="plate-a-title plate-a-desc" focusable="false">
         <title id="plate-a-title">A chip under test, wired to a bench oscilloscope</title>
         <desc id="plate-a-desc">Engraving of a test bench. The scope screen draws one agent session as four traces: your turns, what is reread each turn, whether the cache is warm or expired, and the cost per turn. Timing is not to scale.</desc>
         <defs>
@@ -179,18 +180,19 @@
 <!-- /PLATE-EXT:a -->
         <image href="/assets/plates/plate-a-bench.webp" x="0" y="178" width="1536" height="653" preserveAspectRatio="none" onerror="this.onerror=null;this.setAttribute('href','/assets/plates/plate-a-bench.jpg')"/>
         <rect class="edge" x="0.5" y="178.5" width="1535" height="652"/>
-        <g class="live" data-live clip-path="url(#a-screen)"></g>
+        <g class="live" data-live clip-path="url(#a-screen)"><!-- STILL:a --><g><path class="ink-fill" d="M829.5 323.5l6 3.5l-6 3.5zM829.5 388.5l6 3.5l-6 3.5zM829.5 428.5l6 3.5l-6 3.5zM829.5 490.5l6 3.5l-6 3.5z"></path><path class="ink" d="M840 327H855V304H871V327H889V304H904V327H929V304H944V327H959V304H975V327H992V304H1009V327H1030V304H1050V327H1130V304H1149V327H1168V304H1183V327H1192M840 387.5H871V383.5H904V379.5H944V375H975V370.5H1009V366.5H1050V363H1149V358.5H1183V354H1192M840 411H1097V432H1130V411H1192M840 494H855V487.5H871V494H889V486.5H904V494H929V485H944V494H959V484H975V494H992V482.5H1009V494H1030V481.5H1050V494H1130V465.5H1149V494H1168V479.5H1183V494H1192"></path></g><!-- /STILL:a --></g>
       </svg>
       <script>__vb(document.currentScript.previousElementSibling)</script>
     </figure>
     <div class="strip"><span class="strip-inner"><span>Datasheet</span><span>One session on the bench</span><span>Timing not to scale</span></span></div>
+    <p class="corrline"><strong>Correction, 2026-12-15.</strong> <s>50.3%</s> and <s>983.6M tokens</s> were RTK counter readings, not savings on the bill, and are withdrawn. RTK is no longer recommended here. The <s>~50%</s> caveman estimate is withdrawn too. <a href="#correction">Read the notice</a></p>
 
     <div class="hero-head">
       <div>
         <h1>Token-saving techniques for AI coding agents</h1>
         <p class="lede">Token-saving techniques for AI coding agents are the habits and tools that shrink how much the model reads and writes, without losing anything it needs.</p>
       </div>
-      <aside class="panel" aria-label="Scope controls and readout">
+      <aside class="panel needs-js" aria-label="Scope controls and readout">
         <p class="label">Fire an event on the scope</p>
         <div class="evrow">
           <button type="button" class="evbtn" data-event="clear" data-for="a">/clear</button>
@@ -199,9 +201,9 @@
         </div>
         <dl class="readout" data-readout="a">
           <dt><span class="ch">1</span>Your turns</dt><dd data-ch="0">waiting</dd>
-          <dt><span class="ch">2</span>Reread each turn</dt><dd data-ch="1">short</dd>
+          <dt><span class="ch">2</span>Reread each turn</dt><dd data-ch="1">long</dd>
           <dt><span class="ch">3</span>Cache</dt><dd data-ch="2">warm</dd>
-          <dt><span class="ch">4</span>Cost per turn</dt><dd data-ch="3">low</dd>
+          <dt><span class="ch">4</span>Cost per turn</dt><dd data-ch="3">idle</dd>
         </dl>
         <p class="label readout-cap"><span data-readout-mode>At the pen</span> / <span data-readout-event>No event fired yet</span></p>
       </aside>
@@ -256,35 +258,48 @@
 
   <!-- ===================== NUMBERS: PLATE B ===================== -->
   <section class="plate-sec" id="numbers">
-    <!-- Plate B. Crop of plate-b-recorder-raw.png (1536x1024): desktop 0 196 1536 622, phone 428 200 984 615.
-         Chart paper in plate pixels: 507.7,407 / 1350.8,407 / 1415.8,654 / 449.5,654. Zero line y 543.
-         One minor grid row (12.35 px) is 4 percent. -->
-    <figure class="plate" data-plate="b" style="--ar:2.4695;--ar-s:1.6">
-      <svg viewBox="0 196 1536 622" data-vb="0 196 1536 622" data-vb-s="428 200 984 615" preserveAspectRatio="xMidYMid meet" role="img" aria-labelledby="plate-b-title plate-b-desc" focusable="false">
+    <!-- Plate B. Print: plate-b-recorder-nopen-raw.png (1536x1024), exported 0 120 1536 780. Shown: desktop 0 196 1536 622,
+         phone 428 129 984 757. Chart paper in plate pixels: 507.7,407 / 1350.8,407 / 1415.8,654 / 449.5,654. Zero line y 543.
+         One minor grid row is 12.35 px. The pen carriage is pen-carriage-sprite-raw.png at 0.4 plate px per sprite px, cut into
+         block, arm and pen by the three clip paths below (sprite pixels). The script moves it; the marks below are the finished
+         state, for a page without the script. -->
+    <figure class="plate" data-plate="b" style="--ar:2.4695;--ar-s:1.3">
+      <svg viewBox="0 196 1536 622" data-vb="0 196 1536 622" data-vb-s="428 129 984 757" preserveAspectRatio="xMidYMid meet" role="img" aria-labelledby="plate-b-title plate-b-desc" focusable="false">
         <title id="plate-b-title">A struck-out tally counter beside a strip-chart recorder</title>
-        <desc id="plate-b-desc">Engraving of a counter with its reading struck out, wired to a chart recorder. The paper carries six ink dots, one for each row of the table below, placed by the cost with RTK around a zero line.</desc>
+        <desc id="plate-b-desc">Engraving of a counter with its reading struck out, wired to a chart recorder. The paper carries six ink dots, one for each row of the table below, placed by the cost with RTK around a zero line. The pen carriage that lays them is parked at the right of its rail.</desc>
+        <defs>
+          <clipPath id="b-pen-block"><path d="M360 150H664V304H442L467 392H360Z"/></clipPath>
+          <clipPath id="b-pen-arm"><path d="M442 304H512L545 390L612 552L607.6 557.3L596.3 561L588.7 566.5L586 573V622H548L520 560L463 400L467 392Z"/></clipPath>
+          <clipPath id="b-pen-nib"><path d="M586 573L588.7 566.5L596.3 561L607.6 557.3L621 556L634.4 557.3L645.7 561L653.3 566.5L656 573L657 880H586Z"/></clipPath>
+          <clipPath id="b-pen-slot"><path d="M300 300H760V900H300Z"/></clipPath>
+        </defs>
 <!-- PLATE-EXT:b -->
         <!-- The plate's own drafting grid, continued past the raster in plate pixels:
-             vertical pitch 21.32 px, 30 measured horizontal lines. Light theme only. -->
+             vertical pitch 21.29 px, 37 measured horizontal lines. Light theme only. -->
         <g class="ext" aria-hidden="true">
           <defs>
-            <pattern id="grid-b-l" patternUnits="userSpaceOnUse" x="-19.6" y="0" width="21.32" height="8"><path d="M0.5 0v8" stroke="#F0E3CE" stroke-width="1"/></pattern>
-            <pattern id="grid-b-r" patternUnits="userSpaceOnUse" x="1533.4" y="0" width="21.32" height="8"><path d="M0.5 0v8" stroke="#F0E3CE" stroke-width="1"/></pattern>
+            <pattern id="grid-b-l" patternUnits="userSpaceOnUse" x="-19.8" y="0" width="21.29" height="8"><path d="M0.5 0v8" stroke="#F0E3CE" stroke-width="1"/></pattern>
+            <pattern id="grid-b-r" patternUnits="userSpaceOnUse" x="1516.9" y="0" width="21.29" height="8"><path d="M0.5 0v8" stroke="#F0E3CE" stroke-width="1"/></pattern>
           </defs>
-          <rect class="ext-paper" x="-1700" y="196" width="4936" height="622"/>
-          <rect x="-1700" y="196" width="1700" height="622" fill="url(#grid-b-l)"/>
-          <rect x="1536" y="196" width="1700" height="622" fill="url(#grid-b-r)"/>
-          <path class="ext-grid" stroke="#F0E3CE" d="M-1700 203.9h1700m1536 0h1700M-1700 224.9h1700m1536 0h1700M-1700 246h1700m1536 0h1700M-1700 267.1h1700m1536 0h1700M-1700 288.2h1700m1536 0h1700M-1700 309.4h1700m1536 0h1700M-1700 330.5h1700m1536 0h1700M-1700 351.4h1700m1536 0h1700M-1700 372.4h1700m1536 0h1700M-1700 393.6h1700m1536 0h1700M-1700 414.7h1700m1536 0h1700M-1700 435.9h1700m1536 0h1700M-1700 457h1700m1536 0h1700M-1700 478h1700m1536 0h1700M-1700 499.2h1700m1536 0h1700M-1700 520.5h1700m1536 0h1700M-1700 541.4h1700m1536 0h1700M-1700 562.3h1700m1536 0h1700M-1700 583.3h1700m1536 0h1700M-1700 604.1h1700m1536 0h1700M-1700 625h1700m1536 0h1700M-1700 646.1h1700m1536 0h1700M-1700 667.2h1700m1536 0h1700M-1700 688.4h1700m1536 0h1700M-1700 709.8h1700m1536 0h1700M-1700 731h1700m1536 0h1700M-1700 752.1h1700m1536 0h1700M-1700 773h1700m1536 0h1700M-1700 794.2h1700m1536 0h1700M-1700 815.2h1700m1536 0h1700"/>
+          <rect class="ext-paper" x="-1700" y="120" width="4936" height="780"/>
+          <rect x="-1700" y="120" width="1700" height="780" fill="url(#grid-b-l)"/>
+          <rect x="1536" y="120" width="1700" height="780" fill="url(#grid-b-r)"/>
+          <path class="ext-grid" stroke="#F0E3CE" d="M-1700 140.9h1700m1536 0h1700M-1700 162.2h1700m1536 0h1700M-1700 183.4h1700m1536 0h1700M-1700 204.4h1700m1536 0h1700M-1700 225.4h1700m1536 0h1700M-1700 246.5h1700m1536 0h1700M-1700 267.7h1700m1536 0h1700M-1700 288.9h1700m1536 0h1700M-1700 310h1700m1536 0h1700M-1700 331.3h1700m1536 0h1700M-1700 352.1h1700m1536 0h1700M-1700 373.3h1700m1536 0h1700M-1700 394.5h1700m1536 0h1700M-1700 415.6h1700m1536 0h1700M-1700 436.6h1700m1536 0h1700M-1700 457.6h1700m1536 0h1700M-1700 478.6h1700m1536 0h1700M-1700 499.8h1700m1536 0h1700M-1700 520.9h1700m1536 0h1700M-1700 542h1700m1536 0h1700M-1700 562.9h1700m1536 0h1700M-1700 583.7h1700m1536 0h1700M-1700 604.6h1700m1536 0h1700M-1700 625.7h1700m1536 0h1700M-1700 646.5h1700m1536 0h1700M-1700 667.7h1700m1536 0h1700M-1700 689h1700m1536 0h1700M-1700 710.4h1700m1536 0h1700M-1700 731.4h1700m1536 0h1700M-1700 752.6h1700m1536 0h1700M-1700 773.5h1700m1536 0h1700M-1700 794.6h1700m1536 0h1700M-1700 815.5h1700m1536 0h1700M-1700 836.4h1700m1536 0h1700M-1700 856.3h1700m1536 0h1700M-1700 876.7h1700m1536 0h1700M-1700 897.4h1700m1536 0h1700"/>
         </g>
 <!-- /PLATE-EXT:b -->
-        <image href="/assets/plates/plate-b-recorder.webp" x="0" y="196" width="1536" height="622" preserveAspectRatio="none" onerror="this.onerror=null;this.setAttribute('href','/assets/plates/plate-b-recorder.jpg')"/>
+        <image href="/assets/plates/plate-b-recorder.webp" x="0" y="120" width="1536" height="780" preserveAspectRatio="none" onerror="this.onerror=null;this.setAttribute('href','/assets/plates/plate-b-recorder.jpg')"/>
         <rect class="edge" x="0.5" y="196.5" width="1535" height="621"/>
-        <g class="live" data-live></g>
+        <g class="live" data-live><!-- STILL:b --><line data-zero="" class="hair" x1="475.6" y1="543" x2="1386.4" y2="543"></line><g><circle data-dot="" data-value="7.6" data-row="0" class="ink-fill" cx="635.37" cy="527.36" r="4.5"></circle><circle data-dot="" data-value="0.1" data-row="1" class="ink-fill" cx="756.23" cy="542.79" r="4.5"></circle><circle data-dot="" data-value="1" data-row="2" class="ink-fill" cx="878.75" cy="540.94" r="4.5"></circle><circle data-dot="" data-value="17" data-row="3" class="ink-fill" cx="999.45" cy="508.01" r="4.5"></circle><circle data-dot="" data-value="36" data-row="4" class="ink-fill" cx="1115.99" cy="468.90" r="4.5"></circle><circle data-dot="" data-value="-4.8" data-row="5" class="ink-fill" cx="1247.90" cy="552.88" r="4.5"></circle></g><!-- /STILL:b --></g>
+        <g class="pen" data-pen aria-hidden="true" transform="translate(1093.50 204.48) scale(0.4)">
+          <g clip-path="url(#b-pen-slot)"><g data-pen-arm transform="translate(-54.50 -120.95)"><image clip-path="url(#b-pen-arm)" href="/assets/plates/plate-b-pen.webp" x="364" y="151" width="296" height="724" preserveAspectRatio="none" onerror="this.onerror=null;this.setAttribute('href','/assets/plates/plate-b-pen.png')"/></g></g>
+          <image clip-path="url(#b-pen-block)" href="/assets/plates/plate-b-pen.webp" x="364" y="151" width="296" height="724" preserveAspectRatio="none" onerror="this.onerror=null;this.setAttribute('href','/assets/plates/plate-b-pen.png')"/>
+          <g data-pen-nib transform="translate(-54.50 -138.45)"><image clip-path="url(#b-pen-nib)" href="/assets/plates/plate-b-pen.webp" x="364" y="151" width="296" height="724" preserveAspectRatio="none" onerror="this.onerror=null;this.setAttribute('href','/assets/plates/plate-b-pen.png')"/></g>
+        </g>
       </svg>
       <script>__vb(document.currentScript.previousElementSibling)</script>
     </figure>
-    <div class="strip"><span class="strip-inner"><span>Cost with RTK, six results on the chart</span><span>One grid row is 4 percent</span><span>The heavy line is no change</span></span></div>
-    <div class="strip readline"><span class="strip-inner" data-readout="b"><span>Above the line costs more</span><span>A hairline reads the dots in table order</span></span></div>
+    <div class="strip"><span class="strip-inner"><span>Cost with RTK, six results on the chart</span><span data-b-scale>One grid row is 6 percent</span><span>The heavy line is no change</span></span></div>
+    <div class="strip readline"><span class="strip-inner" data-readout="b"><span>Above the line costs more</span></span></div>
 
     <div class="section">
       <div class="titlerow">
@@ -389,6 +404,7 @@
        guide is the next thing to run. A cream print in both themes. -->
   <div class="wrap">
     <a class="tapelink" href="/guide" aria-label="Open the practical guide">
+      <span class="termtitle label">next session</span>
       <span class="termcmd" aria-hidden="true"><span class="prompt">$</span> open <span class="cmdpath">/guide</span></span>
       <span class="termout">&#8594; the practical guide: daily habits, cache timing, caveman mode, copy-paste rules for your agent</span>
       <span class="termout dim"># the habits that do change the bill, as steps you can run today</span>

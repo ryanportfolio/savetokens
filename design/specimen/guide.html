@@ -112,7 +112,7 @@
 }
 </script>
 <link rel="preload" href="/assets/fonts/archivo-latin-standard-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/assets/fonts/jetbrains-mono-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/geist-mono-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/plates/plate-c-tape.webp" as="image" type="image/webp">
 <link rel="stylesheet" href="/assets/site.css">
 <script>
@@ -123,6 +123,7 @@
       var t = localStorage.getItem('theme');
       if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t);
     } catch (e) {}
+    document.documentElement.classList.add('js');
     window.__vb = function (svg) {
       try {
         var mq = window.matchMedia('(max-width: 639px)');
@@ -149,7 +150,7 @@
       <a href="#advanced">Advanced</a>
       <a href="#faq">FAQ</a>
     </nav>
-    <div class="tools">
+    <div class="tools needs-js">
       <button type="button" class="toolbtn" data-plates-pause aria-pressed="false" aria-label="Pause the moving plates">Pause</button>
       <button type="button" class="toolbtn" id="themebtn" aria-label="Toggle light or dark rendering">Invert</button>
       <button type="button" class="toolbtn menubtn" id="menubtn" aria-expanded="false" aria-controls="site-toc">Menu</button>
@@ -161,12 +162,30 @@
 
   <!-- ===================== HERO: PLATE C ===================== -->
   <section class="hero">
-    <!-- Plate C. Crop of plate-c-tape-raw.png and its two variants (1536x1024, registered to each other
-         within 1 px): desktop 0 150 1536 682, phone 40 151 880 660. Tape centrelines are in plate pixels. -->
-    <figure class="plate" data-plate="c" style="--ar:2.2522;--ar-s:1.3333">
-      <svg viewBox="0 150 1536 682" data-vb="0 150 1536 682" data-vb-s="40 151 880 660" preserveAspectRatio="xMidYMid meet" role="img" aria-labelledby="plate-c-title plate-c-desc" focusable="false">
+    <!-- Plate C. Three prints of one bench, exported 0 60 1536 900 from plate-c-tape-raw.png and its two variants (1536x1024).
+         Shown: desktop 0 150 1536 682, phone 56 60 1160 892. The short and empty prints hold the full print's pixels everywhere
+         except the tape, the pile and the basket, so the page changes state behind hard-edged masks: the zone right of the
+         reader (x 664 on) under a level line, and the loop along its own centreline. Tape centrelines are in plate pixels. -->
+    <figure class="plate" data-plate="c" data-state="full" style="--ar:2.2522;--ar-s:1.3">
+      <svg viewBox="0 150 1536 682" data-vb="0 150 1536 682" data-vb-s="56 60 1160 892" preserveAspectRatio="xMidYMid meet" role="img" aria-labelledby="plate-c-title plate-c-desc" focusable="false">
         <title id="plate-c-title">A paper-tape reader with one long loop of tape</title>
-        <desc id="plate-c-desc">Engraving of a paper-tape reader. One long loop of punched tape runs through the read head again and again and piles up in a wire basket. The controls below cut the loop short.</desc>
+        <desc id="plate-c-desc">Engraving of a paper-tape reader. One long loop of punched tape runs through the read head again and again and piles up in a wire basket.</desc>
+        <defs>
+          <path id="c-back" d="M79.6 441.7 C77.2 434.7 66.7 414 65.3 399.6 C63.9 385.2 67.5 369.6 71 355.2 C74.6 340.8 80.4 326.6 86.5 313 C92.6 299.3 99.5 285.8 107.6 273.3 C115.7 260.7 124.7 248.4 135 237.7 C145.3 226.9 160.8 215.1 169.3 208.8 C177.9 202.4 172.4 204.3 186.4 199.4 C200.4 194.6 230.5 183.5 253.3 179.6 C276.1 175.6 299.8 175.5 323 175.5 C346.3 175.6 369.6 178 392.9 179.8 C416.2 181.6 439.4 183.9 462.6 186.2 C485.8 188.4 509 191 532.2 193.2 C555.5 195.5 578.7 197.8 601.9 199.5 C625.2 201.2 648.5 202.8 671.8 203.5 C695.1 204.2 718.5 204.2 741.8 203.5 C765.1 202.8 788.4 201.3 811.7 199.2 C834.9 197.2 858.1 194.3 881.2 191.4 C904.4 188.5 927.4 184.6 950.6 181.9 C973.7 179.2 997 175.1 1020.2 175 C1043.4 174.9 1067.6 175.6 1089.7 181.4 C1111.9 187.2 1137.2 198.1 1153.1 209.7 C1169.1 221.4 1180 244.3 1185.4 251.2"/>
+          <clipPath id="c-zone"><path d="M664 222L741 222L811 217L881 209L950 200L1020 193L1090 199L1140 218L1168 244L1190 266L1196 150L1536 150L1536 960L664 960Z"/></clipPath>
+          <mask id="c-m-full" maskUnits="userSpaceOnUse" x="0" y="60" width="1536" height="900">
+            <g clip-path="url(#c-zone)"><rect class="m-on" data-m="zone-full" x="664" y="60" width="872" height="900"/></g>
+            <use class="m-band" data-m="loop-full" href="#c-back" stroke-width="130"/>
+            <use class="m-band" data-m="band-full" href="#c-back" stroke-width="56"/>
+            <use class="m-band" data-m="tail-full" href="#c-back" stroke-width="36"/>
+          </mask>
+          <mask id="c-m-short" maskUnits="userSpaceOnUse" x="0" y="60" width="1536" height="900">
+            <g clip-path="url(#c-zone)"><rect class="m-on" data-m="zone-short" x="664" y="60" width="872" height="900"/></g>
+            <use class="m-band" data-m="loop-short" href="#c-back" stroke-width="130"/>
+            <use class="m-band" data-m="band-short" href="#c-back" stroke-width="56"/>
+            <use class="m-band" data-m="tail-short" href="#c-back" stroke-width="36"/>
+          </mask>
+        </defs>
 <!-- PLATE-EXT:c -->
         <!-- The plate's own drafting grid, continued past the raster in plate pixels:
              vertical pitch 12.69 px, 59 measured horizontal lines. Light theme only. -->
@@ -181,15 +200,17 @@
           <path class="ext-grid" stroke="#F8ECD6" d="M-1700 158.3h1700m1536 0h1700M-1700 169h1700m1536 0h1700M-1700 180h1700m1536 0h1700M-1700 191h1700m1536 0h1700M-1700 202h1700m1536 0h1700M-1700 212.7h1700m1536 0h1700M-1700 223.1h1700m1536 0h1700M-1700 232.9h1700m1536 0h1700M-1700 243.3h1700m1536 0h1700M-1700 253.9h1700m1536 0h1700M-1700 264.8h1700m1536 0h1700M-1700 276.1h1700m1536 0h1700M-1700 287.2h1700m1536 0h1700M-1700 298.3h1700m1536 0h1700M-1700 307h1700m1536 0h1700M-1700 317.8h1700m1536 0h1700M-1700 328.7h1700m1536 0h1700M-1700 339.7h1700m1536 0h1700M-1700 350.5h1700m1536 0h1700M-1700 361.7h1700m1536 0h1700M-1700 372.7h1700m1536 0h1700M-1700 384.1h1700m1536 0h1700M-1700 395.2h1700m1536 0h1700M-1700 406h1700m1536 0h1700M-1700 429.5h1700m1536 0h1700M-1700 440.3h1700m1536 0h1700M-1700 451.5h1700m1536 0h1700M-1700 463h1700m1536 0h1700M-1700 474.2h1700m1536 0h1700M-1700 485.7h1700m1536 0h1700M-1700 496.9h1700m1536 0h1700M-1700 508.3h1700m1536 0h1700M-1700 519.7h1700m1536 0h1700M-1700 530.9h1700m1536 0h1700M-1700 542.2h1700m1536 0h1700M-1700 553.6h1700m1536 0h1700M-1700 565.1h1700m1536 0h1700M-1700 576.6h1700m1536 0h1700M-1700 588.1h1700m1536 0h1700M-1700 599h1700m1536 0h1700M-1700 609.8h1700m1536 0h1700M-1700 630.4h1700m1536 0h1700M-1700 640.7h1700m1536 0h1700M-1700 651.4h1700m1536 0h1700M-1700 662.9h1700m1536 0h1700M-1700 672.8h1700m1536 0h1700M-1700 683h1700m1536 0h1700M-1700 694h1700m1536 0h1700M-1700 705.3h1700m1536 0h1700M-1700 716.4h1700m1536 0h1700M-1700 727.7h1700m1536 0h1700M-1700 739.2h1700m1536 0h1700M-1700 750.6h1700m1536 0h1700M-1700 761.9h1700m1536 0h1700M-1700 773.4h1700m1536 0h1700M-1700 785h1700m1536 0h1700M-1700 796.8h1700m1536 0h1700M-1700 809h1700m1536 0h1700M-1700 821.2h1700m1536 0h1700"/>
         </g>
 <!-- /PLATE-EXT:c -->
-        <g data-state="empty" style="display:none">
-          <image data-href="/assets/plates/plate-c-tape-empty.webp" x="0" y="150" width="1536" height="682" preserveAspectRatio="none" onerror="this.onerror=null;this.setAttribute('href','/assets/plates/plate-c-tape-empty.jpg')"/>
+        <g data-print="empty" style="display:none">
+          <image data-href="/assets/plates/plate-c-tape-empty.webp" data-href-alt="/assets/plates/plate-c-tape-empty.jpg" x="0" y="60" width="1536" height="900" preserveAspectRatio="none"/>
+          <path class="tape-cover" d="M353 477.4L457.6 481"/>
+          <path class="tape-holes" data-run="head" data-pitch="15" data-dir="1" data-s0="0" stroke-dasharray="1.2 13.80" d="M353 477.4L457.6 481"/>
+          <path class="tape-cover" d="M500.4 482.4L605 486"/>
+          <path class="tape-holes" data-run="head" data-pitch="15" data-dir="1" data-s0="147.5" stroke-dasharray="1.2 13.80" d="M500.4 482.4L605 486"/>
         </g>
-        <g data-state="short" style="display:none">
-          <image data-href="/assets/plates/plate-c-tape-short.webp" x="0" y="150" width="1536" height="682" preserveAspectRatio="none" onerror="this.onerror=null;this.setAttribute('href','/assets/plates/plate-c-tape-short.jpg')"/>
-          <path class="tape-cover" d="M210.7 190.4 C214.5 189.3 226 185.6 233.8 183.8 C241.5 182 249.5 180.7 257.4 179.5 C265.3 178.3 273.2 177.1 281.2 176.5 C289.1 175.8 297.1 175.6 305.1 175.5 C313.1 175.4 321.1 175.6 329.1 175.9 C337.1 176.1 345.1 176.6 353.1 177.1 C361.1 177.7 369 178.4 377 179.1 C385 179.8 393 180.5 400.9 181.1 C408.9 181.8 416.9 182.4 424.9 183.1 C432.8 183.7 440.8 184.4 448.8 185.1 C456.7 185.8 464.7 186.5 472.7 187.3 C480.6 188.1 488.6 189.1 496.5 189.9 C504.5 190.8 512.4 191.6 520.4 192.4 C528.3 193.3 536.3 194.1 544.3 194.8 C552.2 195.6 560.2 196.4 568.2 197.1 C576.1 197.8 584.1 198.4 592.1 199 C600.1 199.6 608 200.1 616 200.7 C624 201.2 632 201.9 640 202.3 C648 202.8 656 203.1 663.9 203.3 C671.9 203.6 679.9 203.8 687.9 203.9 C695.9 204.1 703.9 204.3 711.9 204.3 C719.9 204.3 727.9 204.2 735.9 204.1 C743.9 203.9 751.9 203.7 759.9 203.4 C767.9 203.1 775.9 202.7 783.9 202.1 C791.9 201.6 799.8 200.8 807.8 200 C815.8 199.3 823.7 198.6 831.7 197.7 C839.6 196.8 847.6 195.6 855.5 194.7 C863.4 193.7 871.4 192.7 879.3 191.8 C887.3 190.8 895.2 189.9 903.1 188.9 C911.1 187.8 919 186.7 926.9 185.6 C934.8 184.5 942.8 183.3 950.7 182.3 C958.6 181.3 966.6 180.5 974.5 179.7 C982.5 178.9 990.5 177.9 998.4 177.3 C1006.4 176.7 1014.4 176.1 1022.4 175.9 C1030.4 175.7 1038.4 175.8 1046.4 176.2 C1054.4 176.7 1062.3 177.4 1070.2 178.6 C1078.2 179.7 1086.1 181.1 1093.8 183.1 C1101.6 185 1109.3 187.2 1116.8 190.1 C1124.2 192.9 1131.5 196.3 1138.4 200.3 C1145.3 204.3 1151.8 209.2 1158.1 214.1 C1164.4 218.9 1170.5 224.1 1176.3 229.7 C1182 235.3 1188.5 242.9 1192.5 247.4 C1196.4 251.9 1198.7 255.2 1200 256.7"/>
-          <path class="tape-holes" data-run="back" data-pitch="17" data-dir="-1" data-s0="0" stroke-dasharray="1.2 15.80" d="M210.7 190.4 C214.5 189.3 226 185.6 233.8 183.8 C241.5 182 249.5 180.7 257.4 179.5 C265.3 178.3 273.2 177.1 281.2 176.5 C289.1 175.8 297.1 175.6 305.1 175.5 C313.1 175.4 321.1 175.6 329.1 175.9 C337.1 176.1 345.1 176.6 353.1 177.1 C361.1 177.7 369 178.4 377 179.1 C385 179.8 393 180.5 400.9 181.1 C408.9 181.8 416.9 182.4 424.9 183.1 C432.8 183.7 440.8 184.4 448.8 185.1 C456.7 185.8 464.7 186.5 472.7 187.3 C480.6 188.1 488.6 189.1 496.5 189.9 C504.5 190.8 512.4 191.6 520.4 192.4 C528.3 193.3 536.3 194.1 544.3 194.8 C552.2 195.6 560.2 196.4 568.2 197.1 C576.1 197.8 584.1 198.4 592.1 199 C600.1 199.6 608 200.1 616 200.7 C624 201.2 632 201.9 640 202.3 C648 202.8 656 203.1 663.9 203.3 C671.9 203.6 679.9 203.8 687.9 203.9 C695.9 204.1 703.9 204.3 711.9 204.3 C719.9 204.3 727.9 204.2 735.9 204.1 C743.9 203.9 751.9 203.7 759.9 203.4 C767.9 203.1 775.9 202.7 783.9 202.1 C791.9 201.6 799.8 200.8 807.8 200 C815.8 199.3 823.7 198.6 831.7 197.7 C839.6 196.8 847.6 195.6 855.5 194.7 C863.4 193.7 871.4 192.7 879.3 191.8 C887.3 190.8 895.2 189.9 903.1 188.9 C911.1 187.8 919 186.7 926.9 185.6 C934.8 184.5 942.8 183.3 950.7 182.3 C958.6 181.3 966.6 180.5 974.5 179.7 C982.5 178.9 990.5 177.9 998.4 177.3 C1006.4 176.7 1014.4 176.1 1022.4 175.9 C1030.4 175.7 1038.4 175.8 1046.4 176.2 C1054.4 176.7 1062.3 177.4 1070.2 178.6 C1078.2 179.7 1086.1 181.1 1093.8 183.1 C1101.6 185 1109.3 187.2 1116.8 190.1 C1124.2 192.9 1131.5 196.3 1138.4 200.3 C1145.3 204.3 1151.8 209.2 1158.1 214.1 C1164.4 218.9 1170.5 224.1 1176.3 229.7 C1182 235.3 1188.5 242.9 1192.5 247.4 C1196.4 251.9 1198.7 255.2 1200 256.7"/>
-          <path class="tape-cover" d="M168.6 209.8 C165.4 212.2 155.5 219.2 149.4 224.3 C143.3 229.5 137.4 234.9 132 240.8 C126.6 246.6 121.8 253.1 117.1 259.6 C112.5 266.1 108.2 272.9 104.2 279.8 C100.2 286.7 96.5 293.9 92.9 301 C89.4 308.2 85.8 315.4 82.7 322.7 C79.6 330.1 76.6 337.5 74.2 345.2 C71.9 352.8 69.8 360.6 68.3 368.4 C66.8 376.2 65.4 384.3 65.4 392.2 C65.3 400.1 66.5 409.3 67.9 416 C69.2 422.7 72.4 429.8 73.3 432.6"/>
-          <path class="tape-holes" data-run="back" data-pitch="16.5" data-dir="1" data-s0="0" stroke-dasharray="1.2 15.30" d="M168.6 209.8 C165.4 212.2 155.5 219.2 149.4 224.3 C143.3 229.5 137.4 234.9 132 240.8 C126.6 246.6 121.8 253.1 117.1 259.6 C112.5 266.1 108.2 272.9 104.2 279.8 C100.2 286.7 96.5 293.9 92.9 301 C89.4 308.2 85.8 315.4 82.7 322.7 C79.6 330.1 76.6 337.5 74.2 345.2 C71.9 352.8 69.8 360.6 68.3 368.4 C66.8 376.2 65.4 384.3 65.4 392.2 C65.3 400.1 66.5 409.3 67.9 416 C69.2 422.7 72.4 429.8 73.3 432.6"/>
+        <g data-print="short" style="display:none">
+          <image data-href="/assets/plates/plate-c-tape-short.webp" data-href-alt="/assets/plates/plate-c-tape-short.jpg" x="0" y="60" width="1536" height="900" preserveAspectRatio="none"/>
+          <path class="tape-cover" d="M79.6 441.7 C77.2 434.7 66.7 414 65.3 399.6 C63.9 385.2 67.5 369.6 71 355.2 C74.6 340.8 80.4 326.6 86.5 313 C92.6 299.3 99.5 285.8 107.6 273.3 C115.7 260.7 124.7 248.4 135 237.7 C145.3 226.9 160.8 215.1 169.3 208.8 C177.9 202.4 172.4 204.3 186.4 199.4 C200.4 194.6 230.5 183.5 253.3 179.6 C276.1 175.6 299.8 175.5 323 175.5 C346.3 175.6 369.6 178 392.9 179.8 C416.2 181.6 439.4 183.9 462.6 186.2 C485.8 188.4 509 191 532.2 193.2 C555.5 195.5 578.7 197.8 601.9 199.5 C625.2 201.2 648.5 202.8 671.8 203.5 C695.1 204.2 718.5 204.2 741.8 203.5 C765.1 202.8 788.4 201.3 811.7 199.2 C834.9 197.2 858.1 194.3 881.2 191.4 C904.4 188.5 927.4 184.6 950.6 181.9 C973.7 179.2 997 175.1 1020.2 175 C1043.4 174.9 1067.6 175.6 1089.7 181.4 C1111.9 187.2 1137.2 198.1 1153.1 209.7 C1169.1 221.4 1180 244.3 1185.4 251.2"/>
+          <path class="tape-holes" data-run="back" data-pitch="17" data-dir="-1" data-s0="0" stroke-dasharray="1.2 15.80" d="M79.6 441.7 C77.2 434.7 66.7 414 65.3 399.6 C63.9 385.2 67.5 369.6 71 355.2 C74.6 340.8 80.4 326.6 86.5 313 C92.6 299.3 99.5 285.8 107.6 273.3 C115.7 260.7 124.7 248.4 135 237.7 C145.3 226.9 160.8 215.1 169.3 208.8 C177.9 202.4 172.4 204.3 186.4 199.4 C200.4 194.6 230.5 183.5 253.3 179.6 C276.1 175.6 299.8 175.5 323 175.5 C346.3 175.6 369.6 178 392.9 179.8 C416.2 181.6 439.4 183.9 462.6 186.2 C485.8 188.4 509 191 532.2 193.2 C555.5 195.5 578.7 197.8 601.9 199.5 C625.2 201.2 648.5 202.8 671.8 203.5 C695.1 204.2 718.5 204.2 741.8 203.5 C765.1 202.8 788.4 201.3 811.7 199.2 C834.9 197.2 858.1 194.3 881.2 191.4 C904.4 188.5 927.4 184.6 950.6 181.9 C973.7 179.2 997 175.1 1020.2 175 C1043.4 174.9 1067.6 175.6 1089.7 181.4 C1111.9 187.2 1137.2 198.1 1153.1 209.7 C1169.1 221.4 1180 244.3 1185.4 251.2"/>
           <path class="tape-cover" d="M353 477.4L457.6 481"/>
           <path class="tape-holes" data-run="head" data-pitch="15" data-dir="1" data-s0="0" stroke-dasharray="1.2 13.80" d="M353 477.4L457.6 481"/>
           <path class="tape-cover" d="M500.4 482.4L605 486"/>
@@ -197,8 +218,8 @@
           <path class="tape-cover" d="M675.5 489.9 C679.5 489.9 691.5 490.4 699.5 490 C707.5 489.6 715.6 489.1 723.3 487.6 C731.1 486 739 483.7 746.3 480.6 C753.5 477.4 760.3 473 767.1 468.7 C773.8 464.4 779.9 459.1 786.6 454.7 C793.3 450.3 799.9 445.7 807.2 442.4 C814.4 439.2 822.2 436.3 829.9 434.9 C837.6 433.6 849.6 434.5 853.6 434.4"/>
           <path class="tape-holes" data-run="out" data-pitch="15.4" data-dir="1" data-s0="0" stroke-dasharray="1.2 14.20" d="M675.5 489.9 C679.5 489.9 691.5 490.4 699.5 490 C707.5 489.6 715.6 489.1 723.3 487.6 C731.1 486 739 483.7 746.3 480.6 C753.5 477.4 760.3 473 767.1 468.7 C773.8 464.4 779.9 459.1 786.6 454.7 C793.3 450.3 799.9 445.7 807.2 442.4 C814.4 439.2 822.2 436.3 829.9 434.9 C837.6 433.6 849.6 434.5 853.6 434.4"/>
         </g>
-        <g data-state="full">
-          <image href="/assets/plates/plate-c-tape.webp" x="0" y="150" width="1536" height="682" preserveAspectRatio="none" onerror="this.onerror=null;this.setAttribute('href','/assets/plates/plate-c-tape.jpg')"/>
+        <g data-print="full">
+          <image href="/assets/plates/plate-c-tape.webp" onerror="this.onerror=null;this.setAttribute('href','/assets/plates/plate-c-tape.jpg')" x="0" y="60" width="1536" height="900" preserveAspectRatio="none"/>
           <path class="tape-cover" d="M79.6 441.7 C77.2 434.7 66.7 414 65.3 399.6 C63.9 385.2 67.5 369.6 71 355.2 C74.6 340.8 80.4 326.6 86.5 313 C92.6 299.3 99.5 285.8 107.6 273.3 C115.7 260.7 124.7 248.4 135 237.7 C145.3 226.9 160.8 215.1 169.3 208.8 C177.9 202.4 172.4 204.3 186.4 199.4 C200.4 194.6 230.5 183.5 253.3 179.6 C276.1 175.6 299.8 175.5 323 175.5 C346.3 175.6 369.6 178 392.9 179.8 C416.2 181.6 439.4 183.9 462.6 186.2 C485.8 188.4 509 191 532.2 193.2 C555.5 195.5 578.7 197.8 601.9 199.5 C625.2 201.2 648.5 202.8 671.8 203.5 C695.1 204.2 718.5 204.2 741.8 203.5 C765.1 202.8 788.4 201.3 811.7 199.2 C834.9 197.2 858.1 194.3 881.2 191.4 C904.4 188.5 927.4 184.6 950.6 181.9 C973.7 179.2 997 175.1 1020.2 175 C1043.4 174.9 1067.6 175.6 1089.7 181.4 C1111.9 187.2 1137.2 198.1 1153.1 209.7 C1169.1 221.4 1180 244.3 1185.4 251.2"/>
           <path class="tape-holes" data-run="back" data-pitch="17" data-dir="-1" data-s0="0" stroke-dasharray="1.2 15.80" d="M79.6 441.7 C77.2 434.7 66.7 414 65.3 399.6 C63.9 385.2 67.5 369.6 71 355.2 C74.6 340.8 80.4 326.6 86.5 313 C92.6 299.3 99.5 285.8 107.6 273.3 C115.7 260.7 124.7 248.4 135 237.7 C145.3 226.9 160.8 215.1 169.3 208.8 C177.9 202.4 172.4 204.3 186.4 199.4 C200.4 194.6 230.5 183.5 253.3 179.6 C276.1 175.6 299.8 175.5 323 175.5 C346.3 175.6 369.6 178 392.9 179.8 C416.2 181.6 439.4 183.9 462.6 186.2 C485.8 188.4 509 191 532.2 193.2 C555.5 195.5 578.7 197.8 601.9 199.5 C625.2 201.2 648.5 202.8 671.8 203.5 C695.1 204.2 718.5 204.2 741.8 203.5 C765.1 202.8 788.4 201.3 811.7 199.2 C834.9 197.2 858.1 194.3 881.2 191.4 C904.4 188.5 927.4 184.6 950.6 181.9 C973.7 179.2 997 175.1 1020.2 175 C1043.4 174.9 1067.6 175.6 1089.7 181.4 C1111.9 187.2 1137.2 198.1 1153.1 209.7 C1169.1 221.4 1180 244.3 1185.4 251.2"/>
           <path class="tape-cover" d="M353 477.4L457.6 481"/>
@@ -220,7 +241,7 @@
         <h1>Save tokens<br>Claude Code and Codex</h1>
         <p class="lede"><strong>Every word in your session gets reread on every turn.</strong></p>
       </div>
-      <aside class="panel" aria-label="Tape controls and readout">
+      <aside class="panel needs-js" aria-label="Tape controls and readout">
         <p class="label">Shorten the loop</p>
         <div class="evrow">
           <button type="button" class="evbtn" data-event="clear" data-for="c">/clear</button>
@@ -401,7 +422,7 @@
     <div class="copyblock">
       <div class="copyhead">
         <span class="cb-label">Caveman mode as a skill</span>
-        <button type="button" class="copybtn" data-copy-target="cb-skill">Copy for Agent</button>
+        <button type="button" class="copybtn needs-js" data-copy-target="cb-skill">Copy for Agent</button>
       </div>
       <pre id="cb-skill">Install this as a skill for me: save the file below, starting at the --- line,
 as .claude/skills/caveman/SKILL.md for Claude Code or
@@ -442,7 +463,7 @@ Off switch: "stop caveman" / "normal mode".</pre>
     <div class="copyblock">
       <div class="copyhead">
         <span class="cb-label">Handoff audit as a skill</span>
-        <button type="button" class="copybtn" data-copy-target="cb-handoff">Copy for Agent</button>
+        <button type="button" class="copybtn needs-js" data-copy-target="cb-handoff">Copy for Agent</button>
       </div>
       <pre id="cb-handoff">Install this as a skill for me: save the file below, starting at the --- line,
 as .claude/skills/handoff-audit/SKILL.md for Claude Code or

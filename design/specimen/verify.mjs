@@ -447,7 +447,8 @@ for (const [name, source] of PAGE_FILES) {
   // Subresources only: links in <a> may point anywhere, files the page loads may not.
   for (const tag of source.match(/<(?:link|script|img|image|source|video|audio|iframe)\b[^>]*>/gi) ?? []) {
     if (/\brel\s*=\s*["'](?:canonical|icon)["']/i.test(tag)) continue;
-    for (const m of tag.matchAll(/\b(?:href|src|data-href|srcset)\s*=\s*["']([^"']+)["']/gi)) {
+    // data-href-alt (round 2): the fallback file of a plate print that loads on demand. Added so it is checked like the rest.
+    for (const m of tag.matchAll(/\b(?:href|src|data-href|data-href-alt|srcset)\s*=\s*["']([^"']+)["']/gi)) {
       const ref = m[1];
       if (/^(?:https?:)?\/\//i.test(ref)) errors.push(`${name}: loads a file from another origin (${ref}). Fonts, art and script are served from assets/.`);
       else if (ref.startsWith("/assets/")) localRefs.add(ref);
@@ -494,6 +495,44 @@ if (aboutVisible.includes(EM_DASH)) errors.push("about.html: em dash (U+2014) fo
 if (js.includes(EM_DASH)) errors.push("assets/plates.js: em dash (U+2014) found. Readout strings are user-visible text.");
 if (!errors.some((e) => /assets|plates|event buttons|pause control|another origin|<style>|Referenced file|about\.html: em dash/.test(e))) {
   notes.push(`Shared assets: ${localRefs.size} local files referenced and present, no file loaded from another origin, plates a and b on the home page and c on the guide, accent unused outside its two reserved selectors.`);
+}
+
+// ---------- 12. First-screen correction line and the plate stills (added 2026-12-15, round 2) ----------
+// Why this section exists. (a) A review found that no part of the correction was
+// on the first screen of the home page. The hero now carries a correction line
+// above the page title; it must keep the date, all three struck figures and a
+// link to the full notice, and it must come before the h1 in the source.
+// (b) Plate B's six dots are also written into the markup, so a page without the
+// script shows what its text alternative says. Those copies are figures on the
+// page, so they must equal the "Cost with RTK" cells of the table, in order.
+// Nothing above this line was loosened to make room for it.
+{
+  const line = html.match(/<p class="corrline">([\s\S]*?)<\/p>/);
+  if (!line) errors.push("index.html: the first-screen correction line (p.corrline) is missing.");
+  else {
+    const body = line[1];
+    if (!body.includes("Correction, 2026-12-15")) errors.push("Correction line: the dated label \"Correction, 2026-12-15\" is missing.");
+    for (const struck of ["50.3%", "983.6M tokens", "~50%"]) {
+      if (!body.includes(`<s>${struck}</s>`)) errors.push(`Correction line: the struck figure ${struck} is missing or not struck.`);
+    }
+    if (!/<a href="#correction">/.test(body)) errors.push("Correction line: no link to the full notice (#correction).");
+    if (!/withdrawn/.test(body) || !/no longer recommended/.test(body)) errors.push("Correction line: it must say the figures are withdrawn and that RTK is no longer recommended. It may not be softer than the notice.");
+    if (html.indexOf(line[0]) > html.indexOf("<h1")) errors.push("Correction line: it must come before the page title so it sits on the first screen.");
+  }
+  if (!/id="correction"/.test(html)) errors.push("index.html: the full correction notice (#correction) is missing.");
+  const costCells = [...html.matchAll(/<td class="n cost"[^>]*>([^<]+)<\/td>/g)].map((m) => Number(m[1].replace(/&minus;|−/g, "-").replace(/[%+\s]/g, "")));
+  const still = html.match(/<!-- STILL:b -->([\s\S]*?)<!-- \/STILL:b -->/);
+  const stillDots = still ? [...still[1].matchAll(/<circle\b[^>]*\bdata-dot\b[^>]*>/g)].map((m) => ({ v: Number((m[0].match(/data-value="([^"]+)"/) ?? [])[1]), row: Number((m[0].match(/data-row="([^"]+)"/) ?? [])[1]), cy: Number((m[0].match(/\bcy="([^"]+)"/) ?? [])[1]) })) : [];
+  if (costCells.length !== 6) errors.push(`Tests table: expected 6 "Cost with RTK" cells, found ${costCells.length}.`);
+  if (stillDots.length !== costCells.length) errors.push(`Plate B still: ${stillDots.length} dots in the markup, ${costCells.length} rows in the table. Rerun the still export after changing the table.`);
+  else {
+    stillDots.forEach((d, i) => { if (d.v !== costCells[i] || d.row !== i) errors.push(`Plate B still: dot ${i + 1} carries ${d.v}, the table row says ${costCells[i]}.`); });
+    const byValue = [...stillDots].sort((p, q) => p.v - q.v);
+    for (let i = 1; i < byValue.length; i++) if (!(byValue[i].cy < byValue[i - 1].cy)) errors.push("Plate B still: dot heights do not follow the values (a higher cost must sit higher on the paper).");
+  }
+  if (!errors.some((e) => /Correction line|Plate B still|Tests table|#correction/.test(e))) {
+    notes.push(`Correction line on the first screen holds the date, 3 struck figures and a link to the notice; plate B still: ${stillDots.length} dots equal the table's cost cells.`);
+  }
 }
 
 // ---------- Report ----------

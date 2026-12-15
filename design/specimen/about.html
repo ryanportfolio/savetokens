@@ -28,7 +28,7 @@
 }
 </script>
 <link rel="preload" href="/assets/fonts/archivo-latin-standard-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/assets/fonts/jetbrains-mono-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/geist-mono-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/site.css">
 <script>
   // Before first paint: apply the stored manual theme (system preference rules
@@ -38,6 +38,7 @@
       var t = localStorage.getItem('theme');
       if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t);
     } catch (e) {}
+    document.documentElement.classList.add('js');
     window.__vb = function (svg) {
       try {
         var mq = window.matchMedia('(max-width: 639px)');
@@ -60,7 +61,7 @@
       <a href="/stk">STK</a>
       <a href="/guide" class="guide-link">Guide &#8594;</a>
     </nav>
-    <div class="tools">
+    <div class="tools needs-js">
       <button type="button" class="toolbtn" id="themebtn" aria-label="Toggle light or dark rendering">Invert</button>
       <button type="button" class="toolbtn menubtn" id="menubtn" aria-expanded="false" aria-controls="site-toc">Menu</button>
     </div>

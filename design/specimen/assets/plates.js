@@ -176,10 +176,11 @@
     pt.y = e.clientY;
     return pt.matrixTransform(m.inverse());
   }
+  // A pressed event button stays cobalt while its event is still crossing the plate.
   function flash(btn) {
     btn.classList.add('is-firing');
     clearTimeout(btn._t);
-    btn._t = setTimeout(function () { btn.classList.remove('is-firing'); }, 650);
+    btn._t = setTimeout(function () { btn.classList.remove('is-firing'); }, 1600);
   }
 
   /* ---------- Plate A: the scope ----------
@@ -210,6 +211,7 @@
     var cursorX = null;
     var lastEvent = '';
 
+    while (live.firstChild) live.removeChild(live.firstChild);   // the still drawn for a page without the script
     var gPaths = svgEl('g', {}, live);
     var marks = svgEl('path', { 'class': 'ink-fill', d: CH.map(function (c) { return 'M829.5 ' + (c.lo - 3.5) + 'l6 3.5l-6 3.5z'; }).join('') }, gPaths);
     var pOld = svgEl('path', { 'class': 'ink' }, gPaths);
@@ -425,14 +427,17 @@
     }
 
     function inScope(p) { return p && p.x > 792 && p.x < 1478 && p.y > 196 && p.y < 612; }
-    fig.addEventListener('pointermove', function (e) {
-      var p = userPoint(svg, e);
-      if (!inScope(p)) { hideCursor(); return; }
-      cursorX = clamp(p.x, X0, X1 - 1);
+    function showCursor(x) {
+      cursorX = clamp(x, X0, X1 - 1);
       gCur.removeAttribute('hidden');
       cLine.setAttribute('x1', cursorX);
       cLine.setAttribute('x2', cursorX);
       readout();
+    }
+    fig.addEventListener('pointermove', function (e) {
+      var p = userPoint(svg, e);
+      if (!inScope(p)) { hideCursor(); return; }
+      showCursor(p.x);
     });
     function hideCursor() {
       if (cursorX === null) return;
@@ -442,6 +447,20 @@
     }
     fig.addEventListener('pointerleave', hideCursor);
     fig.addEventListener('pointercancel', hideCursor);
+    // Keyboard: focus the plate, then the arrow keys walk the cursor across the screen.
+    svg.setAttribute('tabindex', '0');
+    svg.addEventListener('keydown', function (e) {
+      var stepX = e.shiftKey ? 40 : 8;
+      var at = cursorX === null ? X0 + Math.min(N, filled) - 1 : cursorX;
+      if (e.key === 'ArrowLeft') showCursor(at - stepX);
+      else if (e.key === 'ArrowRight') showCursor(at + stepX);
+      else if (e.key === 'Home') showCursor(X0);
+      else if (e.key === 'End') showCursor(X1 - 1);
+      else if (e.key === 'Escape') hideCursor();
+      else return;
+      e.preventDefault();
+    });
+    svg.addEventListener('blur', hideCursor);
 
     return {
       el: fig,
@@ -457,8 +476,9 @@
 
   /* ---------- Plate B: the chart recorder ----------
      Six ink dots, one per row of the tests table, read from the table's own
-     cells when the page runs. One minor grid row of the chart paper is 4
-     percent; the heavy line is zero. */
+     cells when the page runs. The heavy line is zero. The pen carriage lays
+     each dot: the block travels along the rail, the arm slides through the
+     block to reach the row, the pen drops, the ink spreads, the pen lifts. */
   function plateB(fig) {
     var svg = $('svg', fig);
     var live = $('[data-live]', svg);
@@ -470,34 +490,59 @@
     var rows = $$('tbody tr', table);
     if (col < 0 || !rows.length) return null;
 
-    var ZERO = 543.0;
-    var PX_PER_PCT = 37.05 / 12;              // a major row (37.05 px) is 12 percent
+    var ZERO = 543.0;                         // the heavy line, plate y
+    var ROW = 12.35;                          // one minor grid row of the chart paper
     var TOPY = 412, FRONT = 648;
+    var DOT_R = 4.5;
     function colX(i, y) { return 878.88 - 0.001 * (y - 407) + i * (57.6467 + 0.0266 * (y - 407)); }
     function colAt(x) { return (x - 878.88) / 61.27; }
     var first = -4, step = rows.length > 1 ? Math.min(2, 10 / (rows.length - 1)) : 0;
 
+    var read = rows.map(function (tr) {
+      var cell = tr.children[col];
+      var text = cell ? cell.textContent.trim() : '';
+      return { tr: tr, text: text, v: Number(text.replace(/−/g, '-').replace(/[%+\s]/g, '')) };
+    }).filter(function (d) { return isFinite(d.v); });
+    if (!read.length) return null;
+
+    // The scale: percent per minor grid row, the finest step on a fixed ladder
+    // that keeps every dot on the paper and inside the pen arm's reach.
+    var REACH = 88;
+    var lo = Math.min.apply(null, read.map(function (d) { return d.v; }));
+    var hi = Math.max.apply(null, read.map(function (d) { return d.v; }));
+    var LADDER = [1, 2, 3, 4, 5, 6, 8, 10, 12, 15, 20, 25, 30, 40, 50, 60, 80, 100];
+    var pct = LADDER[LADDER.length - 1];
+    for (var li = 0; li < LADDER.length; li++) {
+      var k = ROW / LADDER[li];
+      if ((hi - lo) * k <= REACH && ZERO - hi * k >= TOPY + 6 && ZERO - lo * k <= FRONT - 6) { pct = LADDER[li]; break; }
+    }
+    var PX_PER_PCT = ROW / pct;
+    setText(doc.querySelector('[data-b-scale]'), 'One grid row is ' + pct + ' percent');
+
+    while (live.firstChild) live.removeChild(live.firstChild);   // the still drawn for a page without the script
     svgEl('line', { 'data-zero': '', 'class': 'hair', x1: 475.6, y1: ZERO, x2: 1386.4, y2: ZERO }, live);
     var index = svgEl('line', { 'class': 'hair', hidden: '' }, live);
     var gDots = svgEl('g', {}, live);
-    var dots = rows.map(function (tr, r) {
-      var cell = tr.children[col];
-      var text = cell ? cell.textContent.trim() : '';
-      var v = Number(text.replace(/−/g, '-').replace(/[%+\s]/g, ''));
+    var dots = read.map(function (d, r) {
       var ci = first + r * step;
-      var y = clamp(ZERO - v * PX_PER_PCT, TOPY + 6, FRONT - 6);
-      var x = colX(ci, y);
-      return { tr: tr, v: v, text: text, ci: ci, x: x, y: y, el: null, ring: null, age: -1 };
-    }).filter(function (d) { return isFinite(d.v); });
+      var y = clamp(ZERO - d.v * PX_PER_PCT, TOPY + 6, FRONT - 6);
+      return { tr: d.tr, v: d.v, text: d.text, ci: ci, x: colX(ci, y), y: y, el: null, ring: null };
+    });
 
     var out = doc.querySelector('[data-readout="b"]');
+    if (out && !$('[data-b-pass]', out)) {
+      var hint = doc.createElement('span');
+      hint.setAttribute('data-b-pass', '');
+      hint.textContent = 'A hairline reads the dots in table order';
+      out.appendChild(hint);
+    }
     var outIdle = out ? out.innerHTML : '';
     function cellText(tr, i) { return tr.children[i] ? tr.children[i].textContent.replace(/\s+/g, ' ').trim() : ''; }
 
-    function place(d, r) {
+    function place(d, r, radius) {
       if (d.el) return;
-      d.ring = svgEl('circle', { 'class': 'ring', cx: d.x, cy: d.y, r: 11, hidden: '' }, gDots);
-      d.el = svgEl('circle', { 'data-dot': '', 'data-value': String(d.v), 'data-row': String(r), 'class': 'ink-fill', cx: d.x, cy: d.y, r: 4.5 }, gDots);
+      d.ring = svgEl('circle', { 'class': 'ring', cx: d.x.toFixed(2), cy: d.y.toFixed(2), r: 11, hidden: '' }, gDots);
+      d.el = svgEl('circle', { 'data-dot': '', 'data-value': String(d.v), 'data-row': String(r), 'class': 'ink-fill', cx: d.x.toFixed(2), cy: d.y.toFixed(2), r: radius }, gDots);
     }
     var linked = -1;
     function link(r) {
@@ -530,28 +575,90 @@
       index.setAttribute('y2', FRONT);
     }
 
-    var landed = 0, landT = 0.5, scanU = first - 1.2, scanMode = 'wait', scanT = 0;
+    /* The pen carriage. One sprite, three parts cut from it by clip paths in
+       the sprite's own pixels: the block and knob, the arm, the pen. The whole
+       group is scaled into plate pixels. Pose: where the block sits on the rail
+       (kx), how far the arm is drawn back through the block (e, plate pixels
+       along the arm), and how far the pen is lifted in its holder. */
+    var gPen = $('[data-pen]', svg);
+    var gArm = gPen ? $('[data-pen-arm]', gPen) : null;
+    var gNib = gPen ? $('[data-pen-nib]', gPen) : null;
+    var PS = 0.4;                             // plate pixels per sprite pixel
+    var TIPX = 619.5, TIPY = 871;             // the nib's point, sprite pixels
+    var AXX = 0.4108, AXY = 0.9117;           // unit vector along the arm
+    var LIFT = 7;
+    var Y0 = Math.max.apply(null, dots.map(function (d) { return d.y; }));   // lowest dot: the arm at full reach
+    var KY = Y0 - PS * TIPY;
+    function poseFor(x, y) {
+      var e = Math.max(0, (Y0 - y) / AXY);
+      return { kx: x - PS * TIPX + AXX * e, e: e };
+    }
+    // Parked: over the right margin of the paper, pen up, where the engraving first drew it.
+    var PARK = poseFor(1319.5, Math.min(Y0, 504.5));
+    var pen = { kx: PARK.kx, e: PARK.e, lift: LIFT };
+    function drawPen() {
+      if (!gPen) return;
+      var sx = -pen.e * AXX / PS, sy = -pen.e * AXY / PS;
+      gPen.setAttribute('transform', 'translate(' + pen.kx.toFixed(2) + ' ' + KY.toFixed(2) + ') scale(' + PS + ')');
+      gArm.setAttribute('transform', 'translate(' + sx.toFixed(2) + ' ' + sy.toFixed(2) + ')');
+      gNib.setAttribute('transform', 'translate(' + sx.toFixed(2) + ' ' + (sy - pen.lift / PS).toFixed(2) + ')');
+    }
+    function minJerk(t) { t = clamp(t, 0, 1); return t * t * t * (10 - 15 * t + 6 * t * t); }
+
+    var landed = 0;
+    var phase = 'wait', pt = 0, pdur = 0.5;   // wait | travel | settle | down | ink | dwell | up | park | idle
+    var fromPose = null, toPose = null;
+    var scanU = first - 1.2, scanMode = 'wait', scanT = 0;
     var hover = null, source = '';
     var LAST = first + (dots.length - 1) * step;
 
+    function travelTo(target, next) {
+      fromPose = { kx: pen.kx, e: pen.e };
+      toPose = target;
+      pdur = 0.34 + 0.0009 * Math.abs(target.kx - pen.kx) + 0.002 * Math.abs(target.e - pen.e);
+      phase = next; pt = 0;
+    }
     function frame(dt) {
-      // Dots land one at a time, in table order.
-      if (landed < dots.length) {
-        landT -= dt;
-        if (landT <= 0) { place(dots[landed], landed); dots[landed].age = 0; landed++; landT = 0.78; }
+      pt += dt;
+      if (phase === 'wait') {
+        if (pt >= pdur) travelTo(poseFor(dots[landed].x, dots[landed].y), 'travel');
+      } else if (phase === 'travel' || phase === 'park') {
+        // The block runs along the rail; the arm starts a beat later and both ease to rest.
+        var u = pt / pdur;
+        pen.kx = fromPose.kx + (toPose.kx - fromPose.kx) * minJerk(u);
+        pen.e = fromPose.e + (toPose.e - fromPose.e) * minJerk((u - 0.12) / 0.88);
+        if (u >= 1) {
+          pen.kx = toPose.kx; pen.e = toPose.e;
+          if (phase === 'park') { phase = 'idle'; scanMode = 'wait'; scanT = 0; }
+          else { phase = 'settle'; pdur = 0.08; }
+          pt = 0;
+        }
+      } else if (phase === 'settle') {
+        if (pt >= pdur) { phase = 'down'; pt = 0; pdur = 0.11; }
+      } else if (phase === 'down') {
+        var a = clamp(pt / pdur, 0, 1);
+        pen.lift = LIFT * (1 - a * a);
+        if (a >= 1) { pen.lift = 0; place(dots[landed], landed, 0.6); phase = 'ink'; pt = 0; pdur = 0.26; }
+      } else if (phase === 'ink') {
+        // Ink: the spot grows to its size under the nib and stops.
+        var g = clamp(pt / pdur, 0, 1), eo = 1 - (1 - g) * (1 - g) * (1 - g);
+        dots[landed].el.setAttribute('r', (0.6 + (DOT_R - 0.6) * eo).toFixed(2));
+        if (g >= 1) { dots[landed].el.setAttribute('r', String(DOT_R)); phase = 'dwell'; pt = 0; pdur = 0.1; }
+      } else if (phase === 'dwell') {
+        if (pt >= pdur) { phase = 'up'; pt = 0; pdur = 0.12; }
+      } else if (phase === 'up') {
+        var b = clamp(pt / pdur, 0, 1);
+        pen.lift = LIFT * (1 - (1 - b) * (1 - b));
+        if (b >= 1) {
+          pen.lift = LIFT;
+          landed++;
+          if (landed < dots.length) travelTo(poseFor(dots[landed].x, dots[landed].y), 'travel');
+          else travelTo(PARK, 'park');
+        }
       }
-      for (var i = 0; i < landed; i++) {
-        var d = dots[i];
-        if (d.age < 0 || d.age > 1.6) continue;
-        d.age += dt;
-        // Wet ink: the blot spreads past its size, then settles as it dries.
-        var a = d.age;
-        var r = a < 0.09 ? 6.4 * (a / 0.09) : a < 0.5 ? 6.4 - 1.9 * ((a - 0.09) / 0.41) : 4.5;
-        d.el.setAttribute('r', r.toFixed(2));
-        if (a > 1.6) d.el.setAttribute('r', '4.5');
-      }
-      if (landed < dots.length || hover !== null) return;
-      // Then a hairline reads across the chart, dot by dot, and goes back.
+      drawPen();
+      if (phase !== 'idle' || hover !== null) return;
+      // With the pen parked, a hairline reads across the chart, dot by dot, and goes back.
       if (scanMode === 'wait') { scanT += dt; if (scanT > 1.2) { scanMode = 'scan'; scanU = first - 1.2; } return; }
       if (scanMode === 'scan') {
         scanU += dt * 0.62;
@@ -562,16 +669,20 @@
         if (scanU > LAST + 1.2) { scanMode = 'back'; scanT = 0; }
       } else {
         scanT += dt;
-        var k = clamp(scanT / 0.7, 0, 1), e = k * k * (3 - 2 * k);
-        setIndex(LAST + 1.2 - e * (LAST - first + 2.4));
-        if (k >= 1) { scanMode = 'wait'; scanT = -1.5; setIndex(null); }
+        var kk = clamp(scanT / 0.7, 0, 1), ee = kk * kk * (3 - 2 * kk);
+        setIndex(LAST + 1.2 - ee * (LAST - first + 2.4));
+        if (kk >= 1) { scanMode = 'wait'; scanT = -1.5; setIndex(null); }
       }
     }
+    // The finished state: six dots on the paper, the pen parked.
     function finish() {
-      dots.forEach(function (d, r) { place(d, r); d.el.setAttribute('r', '4.5'); d.age = 9; });
+      dots.forEach(function (d, r) { place(d, r, DOT_R); d.el.setAttribute('r', String(DOT_R)); });
       landed = dots.length;
+      phase = 'idle';
+      pen.kx = PARK.kx; pen.e = PARK.e; pen.lift = LIFT;
+      drawPen();
     }
-    if (reduce.matches) finish();
+    if (reduce.matches) finish(); else drawPen();
 
     rows.forEach(function (tr) {
       function on() { var r = -1; dots.forEach(function (d, i) { if (d.tr === tr) r = i; }); source = 'table'; link(r); }
@@ -595,9 +706,8 @@
       if (hover === null) return;
       hover = null; source = '';
       link(-1);
-      if (reduce.matches || paused) setIndex(null);
+      setIndex(null);
       scanMode = 'wait'; scanT = 0;
-      if (scanMode === 'wait') setIndex(null);
     }
     fig.addEventListener('pointerleave', leave);
     fig.addEventListener('pointercancel', leave);
@@ -605,18 +715,27 @@
     return { el: fig, frame: frame, onReduce: function () { if (reduce.matches) { finish(); setIndex(null); } } };
   }
 
-  /* ---------- Plate C: the tape reader ---------- */
+  /* ---------- Plate C: the tape reader ----------
+     Three prints of one bench: the full loop, a short loop, an empty basket.
+     They hold the same pixels everywhere except the tape, the pile and the
+     basket, so a change of state is a hard-edged reveal that follows the tape:
+     the pile drains under a falling level line, and the loop runs out along its
+     own path. No print is ever faded over another. */
   function plateC(fig) {
     var svg = $('svg', fig);
     var live = $('[data-live]', svg);
     if (!live) return null;
-    // Three prints of the same bench: the full loop, a short loop, an empty
-    // basket. Each state is one group: its print, then the tape drawn over it.
-    var states = {};
-    $$('[data-state]', svg).forEach(function (g) {
-      states[g.getAttribute('data-state')] = {
+    var prints = {};
+    $$('[data-print]', svg).forEach(function (g) {
+      var name = g.getAttribute('data-print');
+      prints[name] = {
         g: g,
         img: $('image', g),
+        ready: !!$('image', g).getAttribute('href'),
+        zone: $('[data-m="zone-' + name + '"]', svg),
+        loop: $('[data-m="loop-' + name + '"]', svg),
+        band: $('[data-m="band-' + name + '"]', svg),
+        tail: $('[data-m="tail-' + name + '"]', svg),
         runs: $$('path[data-run]', g).map(function (p) {
           return {
             el: p,
@@ -628,27 +747,43 @@
         })
       };
     });
-    var order = ['empty', 'short', 'full'];   // also the stacking order in the SVG
-    function loadVariants() {
-      order.forEach(function (n) {
-        var im = states[n] && states[n].img;
-        if (im && !im.getAttribute('href') && im.getAttribute('data-href')) im.setAttribute('href', im.getAttribute('data-href'));
-      });
+    if (!prints.full) return null;
+    var TOP = 150, BOT = 762;                 // level line travel, plate y
+    var ZX = 664, ZY = 60, ZH = 900;          // the zone right of the reader, and the raster's extent
+    // The loop's centreline. Left of the zone its band is wide (it lies over plain
+    // paper); inside the zone it is the width of the tape, so it carries no pile.
+    var backPath = doc.getElementById('c-back');
+    var bandLen = backPath ? backPath.getTotalLength() : 1;
+    var SPLIT = 1, LOOPF = 0;                 // where the loop enters the zone, and where it leaves the reel
+    if (backPath) {
+      for (var bl = 0; bl <= bandLen; bl += 3) {
+        var bp = backPath.getPointAtLength(bl);
+        if (!LOOPF && bp.x >= 200) LOOPF = bl / bandLen;
+        if (bp.x >= ZX) { SPLIT = bl / bandLen; break; }
+      }
     }
-    if (doc.readyState === 'complete') setTimeout(loadVariants, 600);
-    else window.addEventListener('load', function () { setTimeout(loadVariants, 600); });
-    var state = 'full';
-    var from = null, fade = 1;
-    var feed = 0, speed = 0, target = 46;     // plate pixels a second
-    var grow = 0, hold = 0;
+
+    var state = 'full';                       // full | short | empty: also data-state on the figure
+    var how = '';                             // which event emptied the basket: clear | new
+    // What the masks show. Full print: below its level line in the zone, and the
+    // loop between f0 and f1 of its length. Short print: above its level line, and
+    // the loop between s0 and s1. The empty print lies under both.
+    var v = { fl: TOP, f0: 0, f1: 1, sl: BOT, s0: 0, s1: 1 };
+    var masked = false;
+    var queue = [], cur = null, rate = 1, after = null;
+    var feed = 0, speed = 0, target = 46, boost = 1, hold = 0;
+    var grow = 0;
     var out = doc.querySelector('[data-readout="c"]');
     var outs = out ? $$('[data-c]', out) : [];
     var WORDS = {
       full: ['long', 'the whole session', 'overflowing'],
       short: ['short', 'a summary, then new turns', 'nearly empty'],
-      empty: ['cut', 'nothing yet', 'empty']
+      clear: ['cut', 'nothing yet', 'empty'],
+      'new': ['a fresh leader', 'only what you send next', 'empty']
     };
-    var tick = svgEl('circle', { 'class': 'ring', r: 7, hidden: '' }, live);
+    var ring = svgEl('circle', { 'class': 'ring', r: 7, hidden: '' }, live);
+    var blade = svgEl('circle', { 'class': 'ring', cx: 742, cy: 716, r: 34, hidden: '' }, live);
+    var bladeT = 0;
     var zoneOut = out ? $('[data-c-zone]', out.parentNode) : null;
     var zoneIdle = zoneOut ? zoneOut.textContent : '';
     var ZONE = {
@@ -656,61 +791,202 @@
       head: 'Under the pointer: at the read head, being read again this turn',
       out: 'Under the pointer: read once more, dropping into the basket until the next turn'
     };
+    var buttons = $$('button[data-event][data-for="c"]');
 
-    function show() {
-      // One print is always fully opaque underneath; the one above it fades.
-      var ia = order.indexOf(from), ib = order.indexOf(state);
-      order.forEach(function (n) {
-        var s = states[n];
-        if (!s) return;
-        var o = 0;
-        if (n === state) o = from && ia > ib ? 1 : fade;
-        else if (n === from) o = ia > ib ? 1 - fade : 1;
-        s.g.style.opacity = o;
-        s.g.style.display = o > 0 ? '' : 'none';
-      });
-      var w = WORDS[state];
+    function words() {
+      var w = WORDS[state === 'empty' ? (how || 'clear') : state];
       for (var i = 0; i < outs.length; i++) setText(outs[i], w[i]);
+      fig.setAttribute('data-state', state);
+      buttons.forEach(function (b) {
+        var k = b.getAttribute('data-event');
+        b.classList.toggle('is-held', (state === 'short' && k === 'compact') || (state === 'empty' && k === (how || 'clear')));
+      });
     }
-    function go(next) {
-      if (!states[next] || next === state) return;
-      loadVariants();
-      from = state; state = next; fade = reduce.matches ? 1 : 0;
-      if (fade === 1) from = null;
-      show();
+    function showPrint(name, on) {
+      var p = prints[name];
+      if (p) p.g.style.display = on ? '' : 'none';
     }
-    function setOffsets(s) {
-      if (s) s.runs.forEach(function (r) { r.el.style.strokeDashoffset = (-((feed * r.dir + r.s0) % r.pitch)).toFixed(2); });
+    function setMasked(on) {
+      masked = on;
+      ['full', 'short'].forEach(function (n) {
+        var p = prints[n];
+        if (!p) return;
+        if (on) p.g.setAttribute('mask', 'url(#c-m-' + n + ')'); else p.g.removeAttribute('mask');
+      });
     }
-    function offsets() {
-      setOffsets(states[state]);
-      if (from) setOffsets(states[from]);
+    function bandAttrs(p, a, b) {
+      // Show the loop between fractions a and b of its length: one dash, the rest gap.
+      // Three widths along the loop: the doubled strand by the reel, the single
+      // strand over plain paper, and the strand inside the zone.
+      var loop0 = Math.min(a, LOOPF), loop1 = Math.min(b, LOOPF);
+      var main0 = clamp(a, LOOPF, SPLIT), main1 = clamp(b, LOOPF, SPLIT);
+      var tail0 = Math.max(a, SPLIT), tail1 = Math.max(b, SPLIT);
+      function dash(el, x0, x1) {
+        if (!el) return;
+        if (x1 - x0 <= 0.0005) { el.setAttribute('visibility', 'hidden'); return; }
+        el.removeAttribute('visibility');
+        el.setAttribute('stroke-dasharray', '0 ' + (x0 * bandLen).toFixed(1) + ' ' + ((x1 - x0) * bandLen).toFixed(1) + ' ' + (bandLen * 2).toFixed(0));
+      }
+      dash(p.loop, loop0, loop1);
+      dash(p.band, main0, main1);
+      dash(p.tail, tail0, tail1);
+    }
+    function applyMasks() {
+      var f = prints.full, s = prints.short;
+      if (f && f.zone) { f.zone.setAttribute('y', v.fl.toFixed(1)); f.zone.setAttribute('height', Math.max(0, ZY + ZH - v.fl).toFixed(1)); bandAttrs(f, v.f0, v.f1); }
+      if (s && s.zone) { s.zone.setAttribute('y', ZY); s.zone.setAttribute('height', Math.max(0, v.sl - ZY).toFixed(1)); bandAttrs(s, v.s0, v.s1); }
+    }
+    // The steady picture of a state: one print, no mask.
+    function settle() {
+      setMasked(false);
+      showPrint('full', state === 'full');
+      showPrint('short', state === 'short');
+      showPrint('empty', state === 'empty');
+      cur = null; queue = []; rate = 1; boost = 1;
+      words();
+    }
+
+    /* Variants load on the first event, or when the pointer or the focus first
+       reaches the buttons. A change never starts before both have decoded. */
+    var loading = null;
+    function loadOne(p) {
+      return new Promise(function (resolve) {
+        if (!p || p.ready) { resolve(); return; }
+        var href = p.img.getAttribute('data-href'), alt = p.img.getAttribute('data-href-alt');
+        var im = new Image();
+        function done(url) {
+          var set = function () { p.img.setAttribute('href', url); p.ready = true; resolve(); };
+          if (im.decode) im.decode().then(set, set); else set();
+        }
+        im.onload = function () { done(im.src); };
+        im.onerror = function () {
+          if (alt && im.src.indexOf(alt) < 0) { im.src = alt; return; }
+          p.ready = true; resolve();
+        };
+        im.src = href;
+      });
+    }
+    function loadVariants() {
+      if (!loading) loading = Promise.all([loadOne(prints.short), loadOne(prints.empty)]);
+      return loading;
+    }
+    var panel = buttons.length ? buttons[0].parentNode : null;
+    if (panel) {
+      panel.addEventListener('pointerenter', loadVariants);
+      panel.addEventListener('focusin', loadVariants);
+    }
+
+    function easeInOut(t) { return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
+    function easeIn(t) { return t * t; }
+    function step(key, to, dur, ease) { return { key: key, to: to, dur: dur, ease: ease || easeInOut }; }
+
+    // Start a change from one steady state to another: stack the prints, set the
+    // masks to show the old picture exactly, then run the steps.
+    function begin(next, kind, steps, done) {
+      var from = state;
+      state = next;
+      if (next === 'empty') how = kind;
+      else how = '';
+      words();
+      if (reduce.matches) { settle(); return; }
+      showPrint('empty', true);
+      showPrint('short', from === 'short' || next === 'short');
+      showPrint('full', from === 'full' || next === 'full');
+      if (from === 'full') { v.fl = TOP; v.f0 = 0; v.f1 = 1; v.sl = BOT; v.s0 = 0; v.s1 = 1; }
+      else if (from === 'short') { v.fl = BOT; v.f0 = 0; v.f1 = 0; v.sl = BOT; v.s0 = 0; v.s1 = 1; }
+      else { v.fl = BOT; v.f0 = 0; v.f1 = 0; v.sl = TOP; v.s0 = 0; v.s1 = 0; }
+      if (from === 'full' && next === 'short') { v.f1 = 0; }     // the short print has the same loop: nothing to protect
+      setMasked(true);
+      applyMasks();
+      queue = steps.slice();
+      cur = null;
+      after = done || null;
+      rate = 1;
+      if (!rafId) { finishNow(); }
+    }
+    function finishNow() { queue = []; cur = null; settle(); if (after) { var a = after; after = null; a(); } }
+    function runSteps(dt) {
+      if (!masked) return;
+      var left = dt * rate;
+      while (left > 0) {
+        if (!cur) {
+          if (!queue.length) { finishNow(); return; }
+          cur = queue.shift();
+          cur.t = 0;
+          if (cur.key === 'call') { cur.to(); cur = null; continue; }
+          cur.from = cur.key === 'wait' ? 0 : v[cur.key];
+        }
+        var use = Math.min(left, cur.dur - cur.t);
+        cur.t += use; left -= use;
+        if (cur.key !== 'wait') v[cur.key] = cur.from + (cur.to - cur.from) * cur.ease(cur.dur > 0 ? cur.t / cur.dur : 1);
+        if (cur.t >= cur.dur - 1e-6) { if (cur.key !== 'wait') v[cur.key] = cur.to; cur = null; } else break;
+      }
+      applyMasks();
+    }
+
+    function event(kind) {
+      grow = 0;
+      loadVariants().then(function () {
+        // A change still running is run out quickly first, then this one starts.
+        if (masked) { rate = 9; var prev = after; after = function () { if (prev) prev(); fire(kind); }; return; }
+        fire(kind);
+      });
+    }
+    function fire(kind) {
+      grow = 0;
+      var fast = function () { boost = 5; }, slow = function () { boost = 1; };
+      if (kind === 'compact') {
+        // Nothing left to shorten: the blade still drops, on a loop that is already short or cut.
+        if (state !== 'full') { bladeT = 0.6; return; }
+        // The blade drops, the tape stops, then the pile drains down to one short loop.
+        hold = 0.45; bladeT = 0.6;
+        begin('short', kind, [step('wait', 0, 0.4), step('call', fast, 0), step('fl', BOT, 1.35), step('call', slow, 0)]);
+      } else if (kind === 'clear') {
+        if (state === 'empty') { how = 'clear'; words(); return; }
+        // The loop runs out through the head: the pile drains, then the tail of
+        // the tape leaves the basket, crosses the top and passes the reel.
+        if (state === 'full') begin('empty', kind, [step('call', fast, 0), step('fl', BOT, 1.2), step('f1', 0, 0.85, easeIn), step('call', slow, 0)]);
+        else begin('empty', kind, [step('call', fast, 0), step('sl', TOP, 0.7), step('s1', 0, 0.85, easeIn), step('call', slow, 0)]);
+      } else if (kind === 'new') {
+        if (state === 'empty') { how = 'new'; words(); return; }
+        // A new session: the tape stops, the old loop is drawn out of the reader
+        // from the head end and lifted away, and a fresh leader stays in the head.
+        hold = 2.4;
+        if (state === 'full') begin('empty', kind, [step('wait', 0, 0.25), step('f0', 1, 0.95), step('fl', BOT, 1.05)]);
+        else begin('empty', kind, [step('wait', 0, 0.25), step('s0', 1, 0.95), step('sl', TOP, 0.6)]);
+      }
+    }
+    // A shortened loop grows back as the session goes on: the tape threads round
+    // the loop again, then the pile rises.
+    function growBack() {
+      if (state === 'empty') begin('short', 'grow', [step('s1', 1, 1.3), step('sl', BOT, 0.9)]);
+      else if (state === 'short') begin('full', 'grow', [step('fl', TOP, 1.8)]);
+    }
+
+    function setOffsets(p) {
+      if (p && p.g.style.display !== 'none') p.runs.forEach(function (r) { r.el.style.strokeDashoffset = (-((feed * r.dir + r.s0) % r.pitch)).toFixed(2); });
     }
     function frame(dt) {
-      if (from) {
-        fade = Math.min(1, fade + dt / 0.7);
-        if (fade >= 1) from = null;
-        show();
-      }
+      runSteps(dt);
       // The sprocket: the tape picks up speed and coasts down, it never jumps.
-      var want = state === 'empty' || hold > 0 ? 0 : target;
+      var want = (state === 'empty' && !masked) || hold > 0 ? 0 : target * boost;
       speed += (want - speed) * Math.min(1, dt * 4);
       feed += speed * dt;
       if (hold > 0) hold -= dt;
-      offsets();
-      // A shortened loop grows back as the session goes on.
-      if (state !== 'full' && !from) {
+      setOffsets(prints.full); setOffsets(prints.short); setOffsets(prints.empty);
+      if (bladeT > 0) { bladeT -= dt; if (bladeT > 0.12) blade.removeAttribute('hidden'); else blade.setAttribute('hidden', ''); }
+      if (state !== 'full' && !masked) {
         grow += dt;
-        if (grow > (state === 'empty' ? 6 : 10)) { grow = 0; go(state === 'empty' ? 'short' : 'full'); }
+        if (grow > (state === 'empty' ? 6 : 10)) { grow = 0; loadVariants().then(growBack); }
       }
     }
-    show();
-    offsets();
+    settle();
+    setOffsets(prints.full);
 
     fig.addEventListener('pointermove', function (e) {
       var p = userPoint(svg, e);
-      var s = states[state];
-      if (!p || !s || !s.runs.length) return;
+      var s = prints[state];
+      if (!p || !s || !s.runs.length || masked) { leave(); return; }
       var best = null, bd = 60 * 60;
       s.runs.forEach(function (r) {
         var len = r.len || (r.len = r.el.getTotalLength());
@@ -721,25 +997,21 @@
         }
       });
       if (best) {
-        tick.removeAttribute('hidden');
-        tick.setAttribute('cx', best.x);
-        tick.setAttribute('cy', best.y);
+        ring.removeAttribute('hidden');
+        ring.setAttribute('cx', best.x);
+        ring.setAttribute('cy', best.y);
         setText(zoneOut, ZONE[best.zone] || zoneIdle);
       } else leave();
     });
-    function leave() { tick.setAttribute('hidden', ''); setText(zoneOut, zoneIdle); }
+    function leave() { ring.setAttribute('hidden', ''); setText(zoneOut, zoneIdle); }
     fig.addEventListener('pointerleave', leave);
     fig.addEventListener('pointercancel', leave);
 
     return {
       el: fig,
       frame: frame,
-      event: function (kind) {
-        grow = 0;
-        hold = 0.5;
-        go(kind === 'clear' ? 'empty' : 'short');
-      },
-      onReduce: function () { if (reduce.matches) { from = null; fade = 1; show(); } }
+      event: event,
+      onReduce: function () { if (reduce.matches) { after = null; settle(); blade.setAttribute('hidden', ''); } }
     };
   }
 
@@ -778,9 +1050,13 @@
       var kind = btn.getAttribute('data-event');
       var id = btn.getAttribute('data-for');
       plates.forEach(function (p) {
-        if (p.event && (!id || p.el.getAttribute('data-plate') === id)) p.event(kind);
+        if (!p.event || (id && p.el.getAttribute('data-plate') !== id)) return;
+        // The figure records what was fired on it: the last event and a running count.
+        p.el.setAttribute('data-last-event', kind);
+        p.el.setAttribute('data-events', String((parseInt(p.el.getAttribute('data-events'), 10) || 0) + 1));
+        p.event(kind);
       });
-      flash(btn);
+      if (id !== 'c') flash(btn);               // plate C holds its own button for as long as its state lasts
     });
   });
   var pauseBtn = $('button[data-plates-pause]');

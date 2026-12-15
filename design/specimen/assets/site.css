@@ -14,11 +14,11 @@
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 @font-face {
-  font-family: "JetBrains Mono";
+  font-family: "Geist Mono";
   font-style: normal;
   font-display: swap;
-  font-weight: 100 800;
-  src: url(/assets/fonts/jetbrains-mono-latin-wght-normal.woff2) format("woff2");
+  font-weight: 100 900;
+  src: url(/assets/fonts/geist-mono-latin-wght-normal.woff2) format("woff2");
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
@@ -37,7 +37,7 @@
   --print-cobalt: #0A3FCF;
 
   --font-sans: "Archivo", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  --font-mono: "Geist Mono", ui-monospace, "SFMono-Regular", Consolas, "Liberation Mono", monospace;
 
   --gutter: clamp(16px, 4.2vw, 60px);
   --page: min(82.5rem, 100% - 2 * var(--gutter));
@@ -45,11 +45,13 @@
   --col: 43rem;
   --body: 1.0625rem;
   --display: clamp(3.25rem, 1.6rem + 3.4vw, 4.25rem);
+  --title: calc(var(--display) * 0.6);
   --label: 0.75rem;
   --stretch: 100%;
 }
-/* Three sizes only: display, body, mono label. Display stays at least three
-   times the body size at every width. */
+/* Four sizes only: display (the page's one h1), section title (0.6 of
+   display), body, mono label. Display stays at least three times the body
+   size at every width. */
 @media (min-width: 1100px) { :root { --body: 1.125rem; } }
 @media (max-width: 1099px) { :root { --stretch: 86%; } }
 @media (max-width: 639px)  { :root { --stretch: 70%; --body: 1rem; --label: 0.71875rem; } }
@@ -117,14 +119,26 @@ code {
 }
 .label { color: var(--graphite); font-weight: 500; margin: 0; }
 
-/* Display: one size for the page title and every section title. */
-h1, .section > h2 {
+/* Display: the page title, and nothing else. */
+h1 {
   font-family: var(--font-sans);
   font-size: var(--display);
   font-stretch: var(--stretch);
   font-weight: 800;
   line-height: 0.98;
   letter-spacing: -0.028em;
+  margin: 0;
+  text-wrap: balance;
+}
+/* Section title: the second level. It opens a section under the steel rule
+   and its numbered label. */
+.section > h2, .titlerow h2 {
+  font-family: var(--font-sans);
+  font-size: var(--title);
+  font-stretch: var(--stretch);
+  font-weight: 800;
+  line-height: 1.04;
+  letter-spacing: -0.022em;
   margin: 0;
   text-wrap: balance;
 }
@@ -179,12 +193,17 @@ nav.toc a.guide-link { color: var(--ink); }
   white-space: nowrap;
 }
 .toolbtn:hover, .evbtn:hover, .copybtn:hover { background: var(--faint); }
-/* Cobalt marks a control that drives a machine: here, the pause being held. */
-.toolbtn[aria-pressed="true"], .evbtn.is-firing {
+/* Cobalt marks a control that drives a machine: the pause being held, an
+   event button while it is pressed and while its event is still on the plate. */
+.toolbtn[aria-pressed="true"], .toolbtn[aria-pressed="true"]:hover,
+.evbtn:active, .evbtn.is-firing, .evbtn.is-firing:hover, .evbtn.is-held, .evbtn.is-held:hover {
   background: var(--machine);
   border-color: var(--machine);
   color: var(--paper);
 }
+/* Controls that need the script stay out of the page until it runs. The head
+   script sets .js on the root element before first paint. */
+html:not(.js) .needs-js { display: none !important; }
 .menubtn { display: none; }
 @media (max-width: 899px) {
   .topbar-inner { position: relative; gap: 0.5rem; }
@@ -206,6 +225,10 @@ nav.toc a.guide-link { color: var(--ink); }
   nav.toc a { padding: 0.85rem 0; border-bottom: 1px solid var(--rule); }
   nav.toc a:last-child { border-bottom: 0; }
   nav.toc a.active { border-bottom-color: var(--rule); }
+  /* Without the script there is no Menu button: the links sit in the bar. */
+  html:not(.js) .topbar-inner { flex-wrap: wrap; padding: 0.6rem 0 0.2rem; }
+  html:not(.js) nav.toc { display: flex; position: static; flex-direction: row; flex-wrap: wrap; gap: 0 1rem; padding: 0; border: 0; width: 100%; }
+  html:not(.js) nav.toc a { padding: 0.45rem 0; border-bottom: 0; }
 }
 @media (max-width: 639px) {
   .brand span { display: none; }
@@ -226,10 +249,14 @@ nav.toc a.guide-link { color: var(--ink); }
   overflow: hidden;
   touch-action: pan-y;
 }
+/* The home hero gives up some height so the correction line and the page title
+   both sit on the first screen. */
+.hero > .plate[data-plate="a"] { height: clamp(15rem, min(82.5rem, 100vw - 2 * var(--gutter)) / var(--ar), max(17rem, 100vh - 25.5rem)); }
 .plate svg { display: block; width: 100%; height: 100%; }
+.plate svg:focus-visible { outline: 2px solid var(--ink); outline-offset: -4px; }
 .plate + .strip, .plate-band + .strip { border-top: 1px solid var(--ink); }
 @media (max-width: 639px) {
-  .plate { height: calc(100vw / var(--ar-s)); }
+  .plate, .hero > .plate[data-plate="a"] { height: max(15.125rem, 100vw / var(--ar-s)); }
 }
 .plate .ext-paper { fill: var(--print); }
 .plate .ext-grid { fill: none; stroke-width: 1; }
@@ -273,9 +300,21 @@ nav.toc a.guide-link { color: var(--ink); }
 .plate-sec > .section { margin-top: 3.5rem; }
 
 /* ---------- Hero ---------- */
+/* The correction line: the notice's own first words, boxed in the same 2 px
+   ink rule, on the first screen. It links to the full notice. */
+.corrline {
+  width: var(--page);
+  margin: 1.1rem auto 0;
+  border: 2px solid var(--ink);
+  padding: 0.6rem 1rem 0.65rem;
+  line-height: 1.4;
+}
+.corrline strong { font-weight: 800; }
+.corrline a { font-weight: 700; white-space: nowrap; }
+@media (max-width: 639px) { .corrline { margin-top: 0.9rem; padding: 0.55rem 0.75rem 0.6rem; } }
 .hero-head {
   width: var(--page);
-  margin: 2.25rem auto 0;
+  margin: 1.6rem auto 0;
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 24rem);
   gap: 2rem 3.5rem;
@@ -347,8 +386,8 @@ nav.toc a.guide-link { color: var(--ink); }
 :root[data-theme="dark"] .scale { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='13'%3E%3Cpath d='M.5 0v11M8.5 0v4M16.5 0v4M24.5 0v4M32.5 0v4' stroke='%23ECEAE2' stroke-width='1' fill='none'/%3E%3C/svg%3E"); }
 .section > .seclabel { grid-column: 1 / -1; display: flex; gap: 0.9rem; color: var(--ink); margin: 0.5rem 0 1.5rem; }
 .seclabel span + span::before { content: "/"; color: var(--graphite); margin-right: 0.9rem; }
-.section > h2 { margin-bottom: 2rem; max-width: 20ch; }
-.section > h2.long { max-width: 26ch; }
+.section > h2 { margin-bottom: 1.6rem; max-width: 26ch; }
+.section > h2.long { max-width: 32ch; }
 .section h3 { margin: 1.75rem 0 0.4rem; }
 
 .prose > :last-child, .margin > :last-child { margin-bottom: 0; }
@@ -432,16 +471,15 @@ p .fig { font-family: var(--font-mono); font-weight: 600; }
   .figs > .figcell:first-child { border-top: 0; }
 }
 
-/* Counts beside a title: mono numerals at display size, a label under each. */
+/* Counts beside a title: mono numerals at the section-title size, a label under each. */
 .tally { display: flex; align-items: flex-end; justify-content: flex-end; margin: 0; }
 .tally div { padding: 0 1.6rem; border-left: 1px solid var(--ink); text-align: center; }
 .tally div:first-child { border-left: 0; padding-left: 0; }
 .tally div:last-child { padding-right: 0; }
 .tally dt { order: 2; margin-top: 0.5rem; }
 .tally div { display: flex; flex-direction: column; }
-.tally dd { margin: 0; font-family: var(--font-mono); font-size: var(--display); line-height: 0.9; font-weight: 400; }
-.titlerow { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 1.5rem 3rem; align-items: end; margin-bottom: 2rem; }
-.titlerow h2 { font-family: var(--font-sans); font-size: var(--display); font-stretch: var(--stretch); font-weight: 800; line-height: 0.98; letter-spacing: -0.028em; margin: 0; text-wrap: balance; }
+.tally dd { margin: 0; font-family: var(--font-mono); font-size: var(--title); line-height: 0.95; font-weight: 400; }
+.titlerow { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 1.25rem 3rem; align-items: end; margin-bottom: 1.6rem; }
 @media (max-width: 1023px) {
   .titlerow { grid-template-columns: 1fr; }
   .tally { justify-content: flex-start; }
@@ -591,16 +629,17 @@ a.tapelink {
   border-top: 2px solid var(--print-ink);
   border-bottom: 2px solid var(--print-ink);
   text-decoration: none;
-  padding: 2.6rem 1.6rem 1.5rem;
+  padding: 2.4rem 1.6rem 1.5rem;
 }
 a.tapelink:focus-visible { outline-offset: 4px; }
+.tapelink .termtitle { display: block; color: #595B62; font-weight: 500; margin-bottom: 0.7rem; }
 .tapelink .termcmd {
   display: block;
   font-family: var(--font-mono);
-  font-size: var(--display);
+  font-size: var(--title);
   font-weight: 700;
   line-height: 1;
-  letter-spacing: -0.04em;
+  letter-spacing: -0.03em;
 }
 .tapelink .cmdpath { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 0.12em; }
 .tapelink:hover .cmdpath { text-decoration-thickness: 6px; }
@@ -697,6 +736,9 @@ figure.cachescale { margin: 1.5rem 0 1.75rem; border-top: 1px solid var(--ink); 
    on a run, and a row of code-drawn holes moves along the same centreline. */
 .plate .tape-cover { fill: none; stroke: #FDF1DE; stroke-width: 7.5; }
 .plate .tape-holes { fill: none; stroke: var(--print-ink); stroke-width: 3.3; stroke-linecap: round; mix-blend-mode: multiply; }
+/* Reveal shapes inside the plate C masks: white shows a print, black hides it. Hard edges only. */
+.plate mask .m-on { fill: #fff; stroke: none; }
+.plate mask .m-band { fill: none; stroke: #fff; stroke-linecap: butt; stroke-linejoin: round; }
 .copyblock { border-top: 1px solid var(--ink); border-bottom: 1px solid var(--ink); margin: 1.75rem 0 0.75rem; }
 .copyhead { display: flex; align-items: center; justify-content: space-between; gap: 1rem; border-bottom: 1px solid var(--rule); padding: 0.6rem 0; }
 .cb-label { color: var(--ink); font-weight: 500; }
@@ -742,6 +784,20 @@ figure.cachescale { margin: 1.5rem 0 1.75rem; border-top: 1px solid var(--ink); 
   .toolbtn, .evbtn, .copybtn, a.figcell, a.figlink, .rows a.row { transition: background-color 0.12s linear, color 0.12s linear, border-color 0.12s linear; }
 }
 @media print {
+  /* Paper is white and backgrounds are dropped, so print always uses the light palette. */
+  :root, :root[data-theme="dark"], :root:not([data-theme="light"]) {
+    --paper:    #FDF1DC;
+    --ink:      #15161C;
+    --graphite: #595B62;
+    --rule:     #D8C9AE;
+    --faint:    #F6E8D0;
+    --measured: #147A5C;
+    --machine:  #0A3FCF;
+  }
   .topbar { position: static; }
-  .tools, .evrow { display: none; }
+  .tools, .evrow, .copybtn { display: none; }
+  .scale { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='13'%3E%3Cpath d='M.5 0v11M8.5 0v4M16.5 0v4M24.5 0v4M32.5 0v4' stroke='%2315161C' stroke-width='1' fill='none'/%3E%3C/svg%3E") !important; }
+  .blockdiag .arrow { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='12' preserveAspectRatio='none'%3E%3Cpath d='M0 6h38M33 2l5 4-5 4' stroke='%2315161C' stroke-width='1' fill='none'/%3E%3C/svg%3E") !important; }
+  .plate .ext { display: block !important; }
+  .plate .edge { stroke: none !important; }
 }
