@@ -253,7 +253,11 @@ html:not(.js) .needs-js { display: none !important; }
    both sit on the first screen. */
 .hero > .plate[data-plate="a"] { height: clamp(15rem, min(82.5rem, 100vw - 2 * var(--gutter)) / var(--ar), max(17rem, 100vh - 25.5rem)); }
 .plate svg { display: block; width: 100%; height: 100%; }
-.plate svg:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; }
+/* The focus ring is two lines, because it crosses both the cream print and the page
+   beside it: print ink at the edge, the page's ink just inside. On either ground, in
+   either theme, one of the two stands out. */
+.plate svg:focus-visible { outline: 2px solid var(--print-ink); outline-offset: -2px; }
+.plate:has(svg:focus-visible) { outline: 2px solid var(--ink); outline-offset: -4px; }
 .plate + .strip, .plate-band + .strip { border-top: 1px solid var(--ink); }
 @media (max-width: 639px) {
   .plate, .hero > .plate[data-plate="a"] { height: max(15.125rem, 100vw / var(--ar-s)); }
@@ -485,6 +489,14 @@ p .fig { font-family: var(--font-mono); font-weight: 600; }
   .tally { justify-content: flex-start; }
   .tally div { padding: 0 1rem; }
 }
+/* On a phone three columns leave a label about nine characters, so the readings
+   stack: a ruled row each, the numeral first, its label beside it on one line. */
+@media (max-width: 479px) {
+  .tally { flex-direction: column; align-items: stretch; border-top: 1px solid var(--ink); }
+  .tally div, .tally div:first-child, .tally div:last-child { flex-direction: row; align-items: baseline; gap: 1rem; padding: 0.6rem 0 0.5rem; border-left: 0; border-bottom: 1px solid var(--rule); text-align: left; }
+  .tally dt { margin-top: 0; }
+  .tally dd { min-width: 1.1em; }
+}
 
 /* ---------- Rows: ruled lists with a square marker ---------- */
 .rows { border-top: 1px solid var(--ink); }
@@ -611,7 +623,9 @@ table.plain tr.row-m td:first-child::before { background: var(--measured); }
 :root[data-theme="dark"] .blockdiag .arrow { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='12' preserveAspectRatio='none'%3E%3Cpath d='M0 6h38M33 2l5 4-5 4' stroke='%23ECEAE2' stroke-width='1' fill='none'/%3E%3C/svg%3E"); }
 @media (max-width: 639px) {
   .blockdiag { grid-template-columns: 1fr; }
-  .blockdiag .arrow { height: 1.75rem; background-image: none; position: relative; }
+  /* The dark theme's arrow rules above are more specific, so they are named here too:
+     stacked, the boxes are joined by the vertical line alone in both themes. */
+  .blockdiag .arrow, :root:not([data-theme="light"]) .blockdiag .arrow, :root[data-theme="dark"] .blockdiag .arrow { height: 1.75rem; background-image: none; position: relative; }
   .blockdiag .arrow::after { content: ""; position: absolute; left: 1.25rem; top: 0; bottom: 0; border-left: 1px solid var(--ink); }
 }
 

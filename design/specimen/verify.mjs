@@ -572,6 +572,107 @@ if (!errors.some((e) => /assets|plates|event buttons|pause control|another origi
       if (!noticeText.includes("they are withdrawn")) errors.push("#correction: the notice no longer says \"they are withdrawn\".");
       if (!noticeText.includes("RTK is no longer recommended here")) errors.push("#correction: the notice no longer says \"RTK is no longer recommended here\".");
       if (noticeText !== NOTICE_AT_6D917B4) errors.push(`#correction: the notice's text differs from the text published at commit 6d917b4. It reads: "${noticeText.slice(0, 120)}..."`);
+
+      // (d) The notice's frame and place (added 2026-12-15, round 4). Why this check
+      // exists: a review made 13 broken copies of the page and this script passed 8 of
+      // them. The notice was hidden by a class the list above does not name, by a class
+      // on the element around it, inside a closed <details>, in paper-coloured text and
+      // in 1 px text, and it was moved below the tests table and into the footer. This
+      // script has no browser, so it cannot work out what a rule does on screen. It pins
+      // the structure instead: the notice's opening tag, the elements around it up to
+      // <main>, its place in the page, and the properties site.css declares for the
+      // classes on that chain. Any change to one of them fails here and becomes a
+      // deliberate edit of the constant beside it, made in the same commit, with the
+      // reason in that commit's message.
+      // What stays out of reach here is the rendered result: the computed colour, the
+      // size on screen and the position in the viewport. Those are measured in a browser
+      // by check S8 of the acceptance script (check.mjs). So are the ways to hide the
+      // notice that name none of these classes: a tag-only selector (div, p), a changed
+      // colour variable, a script.
+      const NOTICE_TAG = '<div class="notice-body" id="correction">';
+      const NOTICE_CHAIN = ["<main>", '<section class="hero">', '<div class="lead">', '<div class="notice wide">'];
+      // Every rule in site.css whose selector names a class of the notice or of its chain
+      // (notice-body, notice, wide, lead, hero) or #correction, with the properties it
+      // declares, in file order. Produced from site.css by the parser below, not typed in.
+      const NOTICE_CSS = [
+        [".hero > .plate[data-plate=\"a\"]", "height"],
+        ["@media (max-width: 639px) .plate, .hero > .plate[data-plate=\"a\"]", "height"],
+        [".section, .lead", "column-gap display grid-template-columns margin scroll-margin-top width"],
+        [".lead", "margin-top"],
+        [".section > *, .lead > *", "grid-column min-width"],
+        [".section > .wide, .lead > .wide, .section > h2, .section > .scale", "grid-column"],
+        [".section > .rail, .lead > .rail", "grid-column"],
+        [".section > .margin, .lead > .margin", "grid-column"],
+        ["@media (max-width: 1099px) .section, .lead", "grid-template-columns margin-top"],
+        ["@media (max-width: 1099px) .lead", "margin-top"],
+        ["@media (max-width: 1099px) .section > *, .lead > *, .section > .rail, .lead > .rail, .section > .margin, .lead > .margin", "grid-column"],
+        ["@media (max-width: 1099px) .section > .rail, .lead > .rail", "margin-bottom"],
+        [".notice", "border column-gap display grid-template-columns padding"],
+        [".notice .label", "color font-weight padding-top"],
+        [".notice-body", "max-width scroll-margin-top"],
+        [".notice-body > :last-child", "margin-bottom"],
+        [".notice.quiet", "border-width"],
+        ["@media (max-width: 1099px) .notice", "grid-template-columns padding row-gap"],
+        [".section > .moves, .section > .tablewrap + .notice", "margin-top"],
+        [".lead > h2.steps-title", "color padding-top"],
+        ["@media (max-width: 1099px) .lead > h2.steps-title", "padding-top"],
+      ];
+      // 1. the notice's own opening tag: tag name, class list, no other attribute
+      if (open[0] !== NOTICE_TAG) errors.push(`#correction: the notice's opening tag is ${open[0]} and must be exactly ${NOTICE_TAG}. A new class or attribute on it can hide or demote the notice.`);
+      // 2. the elements around it, from <main> inward, each by its whole opening tag
+      const mainAt = stack.map((s) => s.name).lastIndexOf("main");
+      const chain = mainAt < 0 ? [] : stack.slice(mainAt).map((s) => s.tag);
+      if (chain.join(" ") !== NOTICE_CHAIN.join(" ")) errors.push(`#correction: the notice sits inside ${chain.join(" ") || "no <main>"} and must sit inside exactly ${NOTICE_CHAIN.join(" ")}.`);
+      for (const s of stack) {
+        if (/^(details|dialog|template|noscript)$/i.test(s.name)) errors.push(`#correction: the notice is inside a <${s.name}> element.`);
+        if (/\s(hidden|inert|style)(?=[\s>=])/i.test(s.tag)) errors.push(`#correction: an element around the notice carries hidden, inert or an inline style (${s.tag.slice(0, 80)}).`);
+      }
+      // 3. its place in the page: first-screen line, notice, estimates, tests
+      const at = { line: html.indexOf('<p class="corrline">'), notice: open.index, estimates: html.indexOf("<!-- LIVE:hero-stats -->"), tests: html.search(/<section\b[^>]*\bid="numbers"/) };
+      if (!(at.line >= 0 && at.line < at.notice && at.notice < at.estimates && at.estimates < at.tests)) {
+        errors.push(`#correction: the page order must be the first-screen line, the notice, the estimates, then the tests (#numbers). Offsets found: line ${at.line}, notice ${at.notice}, estimates ${at.estimates}, tests ${at.tests}.`);
+      }
+      // 4. what site.css declares for the classes on that chain
+      const TOUCHES = /(?:^|[^\w-])\.(?:notice-body|notice|wide|lead|hero)(?![\w-])|#correction(?![\w-])/;
+      const rulesOf = (source) => {
+        const out = [];
+        const walk = (block, media) => {
+          let i = 0;
+          while (i < block.length) {
+            const brace = block.indexOf("{", i);
+            if (brace < 0) break;
+            let depth = 1;
+            let j = brace + 1;
+            while (j < block.length && depth) { if (block[j] === "{") depth++; else if (block[j] === "}") depth--; j++; }
+            const head = block.slice(i, brace).replace(/\s+/g, " ").trim();
+            const body = block.slice(brace + 1, j - 1);
+            if (/^@(media|supports)\b/.test(head)) walk(body, (media ? media + " " : "") + head);
+            else if (!head.startsWith("@")) out.push([(media ? media + " " : "") + head, body]);
+            i = j;
+          }
+        };
+        walk(source.replace(/\/\*[\s\S]*?\*\//g, ""), "");
+        return out;
+      };
+      const propsOf = (body) => [...new Set(body.replace(/"[^"]*"|'[^']*'/g, '""').split(";").map((d) => d.split(":")[0].trim().toLowerCase()).filter(Boolean))].sort().join(" ");
+      const pinned = NOTICE_CSS.map(([sel, props]) => ({ sel, props }));
+      for (const [sel, body] of rulesOf(css)) {
+        if (!TOUCHES.test(sel)) continue;
+        const props = propsOf(body);
+        const same = pinned.findIndex((p) => p.sel === sel && p.props === props);
+        if (same >= 0) { pinned.splice(same, 1); continue; }
+        const old = pinned.findIndex((p) => p.sel === sel);
+        if (old < 0) {
+          errors.push(`#correction: site.css has a rule this check does not know, on a class of the notice or of the elements around it: "${sel}" declares ${props || "nothing"}. If it is meant, add it to NOTICE_CSS.`);
+          continue;
+        }
+        const was = pinned.splice(old, 1)[0].props.split(" ");
+        const now = props.split(" ");
+        const added = now.filter((p) => !was.includes(p));
+        const gone = was.filter((p) => !now.includes(p));
+        errors.push(`#correction: site.css rule "${sel}" changed its declared properties${added.length ? `; new: ${added.join(", ")}` : ""}${gone.length ? `; removed: ${gone.join(", ")}` : ""}. If it is meant, update NOTICE_CSS.`);
+      }
+      for (const p of pinned) errors.push(`#correction: site.css no longer has the rule "${p.sel}" (${p.props}). If it is meant, remove it from NOTICE_CSS.`);
     }
   }
   const costCells = [...html.matchAll(/<td class="n cost"[^>]*>([^<]+)<\/td>/g)].map((m) => Number(m[1].replace(/&minus;|−/g, "-").replace(/[%+\s]/g, "")));
@@ -585,7 +686,7 @@ if (!errors.some((e) => /assets|plates|event buttons|pause control|another origi
     for (let i = 1; i < byValue.length; i++) if (!(byValue[i].cy < byValue[i - 1].cy)) errors.push("Plate B still: dot heights do not follow the values (a higher cost must sit higher on the paper).");
   }
   if (!errors.some((e) => /Correction line|Plate B still|Tests table|#correction/.test(e))) {
-    notes.push(`Correction line on the first screen holds the date, 3 struck figures and a link to the notice; the notice (#correction) is not hidden and reads as it did at commit 6d917b4; plate B still: ${stillDots.length} dots equal the table's cost cells.`);
+    notes.push(`Correction line on the first screen holds the date, 3 struck figures and a link to the notice; the notice (#correction) is not hidden and reads as it did at commit 6d917b4, and its tag, the elements around it, its place in the page and the site.css rules for its classes match the pinned structure; plate B still: ${stillDots.length} dots equal the table's cost cells.`);
   }
 }
 

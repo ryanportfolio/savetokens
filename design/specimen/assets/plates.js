@@ -162,6 +162,8 @@
       cancelAnimationFrame(rafId);
       rafId = 0;
     }
+    // A plate may want to know whether its frames are being drawn (plate C's busy marks).
+    for (var i = 0; i < plates.length; i++) if (plates[i].onRun) plates[i].onRun(rafId !== 0 && plates[i].visible);
   }
   window.__plates = {
     running: function () { return rafId !== 0; },
@@ -697,6 +699,10 @@
       drawPen();
     }
     if (reduce.matches) finish(); else drawPen();
+    // The print and the pen are decoded at an idle moment after load, ahead of the
+    // scroll that brings the plate in, so its first frame on screen is the whole print.
+    function decodeAhead() { $$('image', svg).forEach(function (im) { if (im.decode) im.decode().catch(function () {}); }); }
+    if (window.requestIdleCallback) window.requestIdleCallback(decodeAhead, { timeout: 2500 }); else setTimeout(decodeAhead, 800);
 
     rows.forEach(function (tr) {
       function on() { var r = -1; dots.forEach(function (d, i) { if (d.tr === tr) r = i; }); source = 'table'; link(r); }
@@ -788,7 +794,10 @@
       }
     }
 
-    var state = 'full';                       // full | short | empty: also data-state on the figure
+    // full | short | empty. A press sets it to where the plate is going, at once. The figure's
+    // data-state is written in finish() only, so it names the picture last settled on and is
+    // never ahead of the drawing.
+    var state = 'full';
     var how = '';                             // the event that last shortened the loop: compact | clear | new
     var phase = '';                           // '' at rest, 'out' while a press is carried out, 'thread' while a leader threads, 'grow' while the pile grows
     // Which basket is drawn: 'S' the one the short and full prints share, 'E' the empty
@@ -834,7 +843,6 @@
       else if (phase === 'thread') w = ['threading', w[1], 'empty'];
       else if (phase === 'grow') w = ['growing', how === 'compact' ? WORDS.short[1] : 'the new turns', 'filling'];
       for (var i = 0; i < outs.length; i++) setText(outs[i], w[i]);
-      fig.setAttribute('data-state', state);
       // The button of the event that shortened the loop stays held until the pile is back.
       buttons.forEach(function (b) {
         var held = state !== 'full' && b.getAttribute('data-event') === how;
@@ -851,11 +859,14 @@
       setTimeout(function () { sayEl.textContent = line; }, 60);
     }
     // While a change runs the figure is marked busy, for assistive technology and for
-    // tools: aria-busy, and a Web Animation that lasts as long as the change does.
+    // tools: aria-busy, and a Web Animation that lasts as long as the change does. The
+    // marks follow the drawing. With the plates paused or the plate off screen a change
+    // that has started stands still, so both marks come off, and go back on when the
+    // frames run again. A press still waiting for its prints keeps them on.
     var mark = null;
-    function setBusy(on) {
-      busy = on;
-      if (on) {
+    var drawing = false;                      // frames are being drawn for this plate
+    function markBusy() {
+      if (busy && (drawing || !running)) {
         fig.setAttribute('aria-busy', 'true');
         if (!mark && fig.animate) mark = fig.animate([], { duration: 6e5 });
       } else {
@@ -863,6 +874,7 @@
         if (mark) { mark.cancel(); mark = null; }
       }
     }
+    function setBusy(on) { busy = on; markBusy(); }
     function show(p, on) {
       if (p && p.on !== on) { p.on = on; p.g.style.display = on ? '' : 'none'; }
     }
@@ -913,6 +925,7 @@
       else if (!how) how = state === 'short' ? 'compact' : 'clear';
       // After /compact the short loop rests a moment; after a fresh leader it grows at once.
       phase = state === 'short' && how !== 'compact' ? 'grow' : '';
+      fig.setAttribute('data-state', state);
       setBusy(false);
       words();
       draw();
@@ -960,6 +973,29 @@
     if (panel) {
       panel.addEventListener('pointerenter', loadVariants);
       panel.addEventListener('focusin', loadVariants);
+    }
+    // They are also fetched ahead, at an idle moment, so a press from the keyboard or a
+    // touch does not wait for them on a slow link: once the page's own files are in, the
+    // plate is within a screen of the window, and the reader has scrolled or has stayed
+    // six seconds. Never in the first seconds of a visit with no input.
+    var near = false, stirred = false, pageIn = doc.readyState === 'complete';
+    function ahead() {
+      if (loading || !near || !stirred || !pageIn) return;
+      if (window.requestIdleCallback) window.requestIdleCallback(function () { loadVariants(); }, { timeout: 3000 });
+      else setTimeout(loadVariants, 200);
+    }
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(function (entries) {
+        near = entries[entries.length - 1].isIntersecting;
+        ahead();
+      }, { rootMargin: '100% 0px' }).observe(fig);
+      window.addEventListener('scroll', function () { stirred = true; ahead(); }, { passive: true, once: true });
+      var stayed = function () {
+        pageIn = true;
+        ahead();
+        setTimeout(function () { stirred = true; ahead(); }, Math.max(0, 6000 - performance.now()));
+      };
+      if (pageIn) stayed(); else window.addEventListener('load', stayed);
     }
 
     function easeInOut(t) { return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
@@ -1027,6 +1063,9 @@
     // button is held, and a screen reader hears the result. The drawing follows in start().
     function answer(kind) {
       rest = 0;
+      // With motion off nothing grows back, so a press would leave the plate empty for the
+      // rest of the visit. Each press there shows its event's end state on the full loop.
+      if (reduce.matches) { state = 'full'; how = ''; phase = ''; setText(outs[1], WORDS.full[1]); }
       var going = running;
       var acts = kind === 'compact'
         ? state === 'full' || (state === 'short' && !going && v.lv > 0.5)
@@ -1050,6 +1089,8 @@
         if (reduce.matches || !rafId) runOut(); else rate = 9;
         return;
       }
+      // Motion off: the event is applied to the full loop (see answer()).
+      if (reduce.matches) { mode = 'S'; v.lv = STEPS; v.s0 = 0; v.s1 = 1; v.ex = 1; v.z = 1; }
       plan(kind);
       if (reduce.matches || !rafId) { runOut(); return; }
       if (!queue.length) finish(); else { running = true; setBusy(true); draw(); }
@@ -1163,6 +1204,7 @@
       el: fig,
       frame: frame,
       event: event,
+      onRun: function (on) { drawing = on; markBusy(); },
       onReduce: function () { if (reduce.matches) { if (busy) runOut(); blade.setAttribute('hidden', ''); } }
     };
   }
