@@ -217,8 +217,7 @@ html:not(.js) .needs-js { display: none !important; }
    script. The event buttons, Pause and the copy buttons get their handlers from
    plates.js, which sets .plates-on when it has attached them; until then they
    hold their place and stay out of sight, so nothing moves when they appear. */
-html:not(.plates-on) .evbtn, html:not(.plates-on) .copybtn, html:not(.plates-on) [data-plates-pause],
-html:not(.plates-on) .panel > .label:first-child { visibility: hidden; }
+html:not(.plates-on) .evbtn, html:not(.plates-on) .copybtn, html:not(.plates-on) [data-plates-pause] { visibility: hidden; }
 .menubtn { display: none; }
 @media (max-width: 899px) {
   .topbar-inner { position: relative; gap: 0.5rem; }
@@ -310,8 +309,6 @@ html:not(.plates-on) .panel > .label:first-child { visibility: hidden; }
   gap: 0.2rem 0.9rem;
 }
 .strip-inner > span:not(:last-child)::after { content: "/"; color: var(--graphite); margin-left: 0.9rem; }
-.strip.readline { color: var(--graphite); }
-.strip.readline .strip-inner { min-height: 2.6rem; }
 
 /* A section that opens on a plate: the band runs edge to edge under an ink rule. */
 .plate-sec { margin-top: 6rem; scroll-margin-top: 3.5rem; }
@@ -323,7 +320,8 @@ html:not(.plates-on) .panel > .label:first-child { visibility: hidden; }
    strip and the page title. Its ink rule takes the place of the strip's pale
    one. The label sits in the rail, as on the guide's three steps; the four
    rows run down two columns, numbered by a counter. Each row is one link. */
-.hero > .plate[data-plate="a"] + .strip .strip-inner { border-bottom: 0; }
+/* Plate C has no block under it that carries a rule, so it draws its own. */
+.hero > .plate[data-plate="c"] { border-bottom: 1px solid var(--ink); }
 .reco {
   width: var(--page);
   margin: 0 auto;
@@ -393,6 +391,9 @@ html:not(.plates-on) .panel > .label:first-child { visibility: hidden; }
 .panel { border-top: 1px solid var(--ink); padding-top: 0.75rem; }
 .panel .label { color: var(--ink); }
 .evrow { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0.6rem 0 0; }
+.panel > .evrow:first-child { margin-top: 0; }
+/* The caption's two parts get a slash only when both have something to say. */
+[data-readout-mode]:not(:empty) + [data-readout-event]:not(:empty)::before { content: "/ "; color: var(--graphite); }
 .evbtn { text-transform: none; letter-spacing: 0.04em; font-weight: 600; padding: 0.6rem 0.9rem; flex: 1 1 auto; text-align: center; }
 .readout {
   margin: 0.9rem 0 0;
@@ -452,8 +453,7 @@ html:not(.plates-on) .panel > .label:first-child { visibility: hidden; }
   :root:not([data-theme="light"]) .scale { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='13'%3E%3Cpath d='M.5 0v11M8.5 0v4M16.5 0v4M24.5 0v4M32.5 0v4' stroke='%23ECEAE2' stroke-width='1' fill='none'/%3E%3C/svg%3E"); }
 }
 :root[data-theme="dark"] .scale { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='13'%3E%3Cpath d='M.5 0v11M8.5 0v4M16.5 0v4M24.5 0v4M32.5 0v4' stroke='%23ECEAE2' stroke-width='1' fill='none'/%3E%3C/svg%3E"); }
-.section > .seclabel { grid-column: 1 / -1; display: flex; gap: 0.9rem; color: var(--ink); margin: 0.5rem 0 1.5rem; }
-.seclabel span + span::before { content: "/"; color: var(--graphite); margin-right: 0.9rem; }
+.section > .scale { margin-bottom: 1.1rem; }
 .section > h2 { margin-bottom: 1.6rem; max-width: 26ch; }
 .section > h2.long { max-width: 32ch; }
 .section h3 { margin: 1.75rem 0 0.4rem; }
@@ -479,12 +479,11 @@ html:not(.plates-on) .panel > .label:first-child { visibility: hidden; }
   border: 2px solid var(--ink);
   padding: 1.25rem 1.5rem 1.35rem;
 }
-.notice .label { color: var(--ink); font-weight: 700; padding-top: 0.25rem; }
 .notice-body { max-width: 52rem; }
 .notice-body > :last-child { margin-bottom: 0; }
 .notice.quiet { border-width: 1px; }
 @media (max-width: 1099px) {
-  .notice { grid-template-columns: 1fr; padding: 1rem 1.1rem 1.1rem; row-gap: 0.5rem; }
+  .notice { padding: 1rem 1.1rem 1.1rem; }
 }
 
 /* ---------- Figures: number drums ----------
@@ -575,6 +574,7 @@ p .fig { font-family: var(--font-mono); font-weight: 600; }
 .rows a.row:hover { background: var(--faint); }
 .rows .row .meta { color: var(--graphite); text-align: right; }
 .rows .row p { margin: 0; }
+.rows .row > p:only-child { grid-column: 1 / -1; }
 .rows .row strong a { text-decoration-thickness: 1px; }
 @media (max-width: 639px) {
   .rows .row { grid-template-columns: 1fr; }
@@ -874,7 +874,6 @@ strong .arr, b .arr { stroke-width: 1.6; }
 /* ---------- About ---------- */
 .about h1 { margin: 1rem 0 1rem; }
 .about .meta { margin: 0 0 2.5rem; color: var(--graphite); }
-.about .strip { border-top: 0; }
 .about .sub { grid-column: 1 / -1; display: grid; grid-template-columns: var(--rail) minmax(0, var(--col)) minmax(0, 1fr); column-gap: 2.5rem; border-top: 1px solid var(--rule); padding: 1.35rem 0 1.5rem; }
 .about .sub:first-of-type { border-top: 1px solid var(--ink); }
 .about .sub h2 { grid-column: 1; font-size: 1em; font-weight: 700; line-height: 1.3; margin: 0 0 0.5rem; }

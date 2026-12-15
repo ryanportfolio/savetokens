@@ -510,8 +510,7 @@
 
     // The scale: percent per minor grid row, the finest step on a fixed ladder
     // that keeps every dot on the paper and inside the pen arm's reach. It places
-    // the dots and is printed nowhere: the strip under the plate states the scale
-    // in words, and the six values stay in the table.
+    // the dots and is printed nowhere: the six values stay in the table.
     var REACH = 88;
     var lo = Math.min.apply(null, read.map(function (d) { return d.v; }));
     var hi = Math.max.apply(null, read.map(function (d) { return d.v; }));
@@ -818,9 +817,9 @@
     var zoneOut = out ? $('[data-c-zone]', out.parentNode) : null;
     var zoneIdle = zoneOut ? zoneOut.textContent : '';
     var ZONE = {
-      back: 'Under the pointer: earlier turns, on their way back to the read head',
-      head: 'Under the pointer: at the read head, being read again this turn',
-      out: 'Under the pointer: read once more, dropping into the basket until the next turn'
+      back: 'Earlier turns, on their way back',
+      head: 'At the head: reread this turn',
+      out: 'Just read, dropping to the basket'
     };
     var buttons = $$('button[data-event][data-for="c"]');
 
